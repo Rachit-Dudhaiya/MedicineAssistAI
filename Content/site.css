@@ -1,0 +1,336 @@
+/* Modern CSS Design System for MedicineAssist AI */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary-color: #0b63e5;
+    --primary-hover: #084db8;
+    --primary-dark: #063b82;
+    --primary-gradient: linear-gradient(135deg, #0b63e5 0%, #0047ab 100%);
+    --bg-footer: #06408e;
+    --bg-footer-dark: #042e66;
+    
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --text-white: #ffffff;
+    --text-footer-muted: #bdcfef;
+
+    --border-color: #e2e8f0;
+    --border-footer: rgba(255, 255, 255, 0.15);
+    
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 12px rgba(11, 99, 229, 0.08);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+    
+    --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --container-max-width: 1240px;
+    --transition-fast: all 0.2s ease-in-out;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    color: var(--text-main);
+    background-color: #f8fafc;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.main-container {
+    flex: 1;
+    width: 100%;
+}
+
+/* ==========================================================================
+   Header Styles
+   ========================================================================== */
+.site-header {
+    background-color: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.header-container {
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Brand Logo */
+.brand-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    user-select: none;
+}
+
+.logo-text {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0056b3;
+    letter-spacing: -0.4px;
+}
+
+/* Navigation Menu */
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 44px;
+    list-style: none;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: #475569;
+    font-weight: 500;
+    font-size: 16px;
+    padding: 4px 0;
+    position: relative;
+    transition: var(--transition-fast);
+}
+
+.nav-link:hover {
+    color: #0056b3;
+}
+
+.nav-link.active {
+    color: #0056b3;
+    font-weight: 700;
+}
+
+.nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: #0056b3;
+    border-radius: 2px;
+}
+
+/* Header Actions & CTA */
+.header-actions {
+    display: flex;
+    align-items: center;
+}
+
+.btn-get-started {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, #0052cc 0%, #007a8c 100%);
+    color: var(--text-white);
+    padding: 10px 26px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: var(--transition-fast);
+    box-shadow: 0 4px 14px rgba(0, 82, 204, 0.35);
+    border: none;
+    cursor: pointer;
+}
+
+.btn-get-started:hover {
+    background: linear-gradient(90deg, #0042b3 0%, #006978 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0, 82, 204, 0.45);
+    color: var(--text-white);
+}
+
+/* Mobile Toggle */
+.mobile-nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: #334155;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px;
+}
+
+/* ==========================================================================
+   Footer Styles
+   ========================================================================== */
+.site-footer {
+    background: linear-gradient(135deg, #033682 0%, #0047ab 100%);
+    color: #ffffff;
+    padding-top: 64px;
+    padding-bottom: 32px;
+    margin-top: auto;
+}
+
+.footer-container {
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+.footer-main-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 40px;
+}
+
+/* Footer Brand Column */
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 300px;
+}
+
+.footer-brand-logo {
+    text-decoration: none;
+}
+
+.footer-logo-text {
+    font-size: 26px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.4px;
+}
+
+.footer-description {
+    color: #8da4cb;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+/* Footer Links Columns */
+.footer-col-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #4cd0ce;
+    margin-bottom: 24px;
+    letter-spacing: 0.2px;
+}
+
+.footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.footer-links a {
+    color: #8da4cb;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 400;
+    transition: var(--transition-fast);
+}
+
+.footer-links a:hover {
+    color: #ffffff;
+}
+
+/* Footer Stay Informed Column */
+.stay-informed-text {
+    color: #8da4cb;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 280px;
+}
+
+/* Footer Bottom Bar */
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    margin-top: 50px;
+    padding-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.copyright-text {
+    color: #8da4cb;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.compliance-badges {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.badge-pill {
+    display: inline-block;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 6px 16px;
+    border-radius: 50px;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+/* ==========================================================================
+   Responsive Utilities
+   ========================================================================== */
+@media (max-width: 992px) {
+    .footer-main-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        flex-direction: column;
+        padding: 20px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        border-bottom: 1px solid var(--border-color);
+        gap: 16px;
+    }
+
+    .nav-menu.show {
+        display: flex;
+    }
+
+    .mobile-nav-toggle {
+        display: block;
+    }
+
+    .footer-main-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
