@@ -7,123 +7,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%: Page.Title %> - MedicineAssist AI</title>
     <link href="~/Content/site.css" rel="stylesheet" type="text/css" />
-    <asp:ContentPlaceHolder ID="head" runat="server">
+    <link href="~/Content/authenticated.css" rel="stylesheet" type="text/css" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
     </asp:ContentPlaceHolder>
 </head>
-<body>
+<body class="auth-body">
     <form id="form1" runat="server">
-        <!-- Header -->
-        <header class="site-header">
-            <div class="header-container">
-                <!-- Logo -->
-                <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="brand-logo">
-                    <span class="logo-text">MedAssist AI</span>
+        <!-- Top Navigation Bar for Authenticated Pages -->
+        <header class="auth-topbar">
+            <div class="auth-topbar-inner">
+                <a href='<%= ResolveUrl("~/Admin/Dashboard.aspx") %>' class="auth-brand">
+                    <div class="auth-brand-icon">✦</div>
+                    <div>
+                        <span class="auth-brand-name">MedAssist AI</span>
+                        <span class="auth-brand-sub">Clinical Telemetry System</span>
+                    </div>
                 </a>
 
-                <!-- Mobile Navigation Toggle -->
-                <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle menu">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
-                    </svg>
-                </button>
+                <div class="auth-search-wrap">
+                    <span class="auth-search-icon">🔍</span>
+                    <input type="text" class="auth-search-input" placeholder="Search patients, records, or clinical insights... (Press '/' to search)" />
+                </div>
 
-                <!-- Navigation Links -->
-                <nav>
-                    <ul class="nav-menu" id="navMenu">
-                        <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="nav-link <%= GetActiveClass("Home.aspx") %>">Home</a></li>
-                        <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>' class="nav-link <%= GetActiveClass("About.aspx") %>">About</a></li>
-                        <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>' class="nav-link <%= GetActiveClass("Features.aspx") %>">Features</a></li>
-                        <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>' class="nav-link <%= GetActiveClass("HowItWorks.aspx") %>">How It Works</a></li>
-                        <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>' class="nav-link <%= GetActiveClass("Contact.aspx") %>">Contact</a></li>
-                    </ul>
-                </nav>
-
-                <!-- Header Right Actions -->
-                <div class="header-actions">
-                    <a href='<%= ResolveUrl("~/Guest/SignUp.aspx") %>' class="btn-get-started">Get Started</a>
+                <div class="auth-topbar-actions">
+                    <button type="button" class="topbar-icon-btn" title="Notifications">🔔</button>
+                    <button type="button" class="topbar-icon-btn" title="Settings">⚙</button>
+                    <a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="topbar-user" style="text-decoration:none;">
+                        <div class="topbar-avatar">A</div>
+                        <span class="topbar-user-name">Admin User</span>
+                    </a>
                 </div>
             </div>
         </header>
 
-        <!-- Page Specific Content -->
-        <main class="main-container">
-            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
-            </asp:ContentPlaceHolder>
-        </main>
+        <!-- Sidebar + Main Content Layout -->
+        <div class="auth-layout">
+            <aside class="auth-sidebar">
+                <nav class="sidebar-nav">
+                    <ul class="sidebar-menu">
+                        <asp:ContentPlaceHolder ID="SidebarContent" runat="server">
+                        </asp:ContentPlaceHolder>
+                    </ul>
+                </nav>
+            </aside>
 
-        <!-- Footer -->
-        <footer class="site-footer">
-            <div class="footer-container">
-                <!-- Main Footer Content Grid -->
-                <div class="footer-main-grid">
-                    <!-- Column 1: Brand Info -->
-                    <div class="footer-brand">
-                        <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="footer-brand-logo">
-                            <span class="footer-logo-text">MedAssist AI</span>
-                        </a>
-                        <p class="footer-description">
-                            Precision care through technology. We build the bridges between data and human empathy.
-                        </p>
-                    </div>
-
-                    <!-- Column 2: Platform Links -->
-                    <div>
-                        <h4 class="footer-col-title">Platform</h4>
-                        <ul class="footer-links">
-                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Clinical Dashboard</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Precision Scanners</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>AI Scribe Assistant</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Integrations Hub</a></li>
-                        </ul>
-                    </div>
-
-                    <!-- Column 3: Company Links -->
-                    <div>
-                        <h4 class="footer-col-title">Company</h4>
-                        <ul class="footer-links">
-                            <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>'>Home</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>'>About</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>'>Features</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>'>How it Works</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>'>Contact</a></li>
-                        </ul>
-                    </div>
-
-                    <!-- Column 4: Stay Informed -->
-                    <div>
-                        <h4 class="footer-col-title">Stay Informed</h4>
-                        <p class="stay-informed-text">
-                            Get the latest clinical AI research delivered to your inbox.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Footer Bottom Bar -->
-                <div class="footer-bottom">
-                    <p class="copyright-text">
-                        &copy; 2024 HealAI Systems. Clinical excellence through machine intelligence.
-                    </p>
-                    <div class="compliance-badges">
-                        <span class="badge-pill">HIPAA COMPLIANT</span>
-                        <span class="badge-pill">GDPR CERTIFIED</span>
-                    </div>
-                </div>
-            </div>
-        </footer>
+            <main class="auth-main-content" style="flex:1;padding:24px;background:#f8fafc;min-height:calc(100vh - 62px);">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+            </main>
+        </div>
     </form>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var toggleBtn = document.getElementById('mobileNavToggle');
-            var navMenu = document.getElementById('navMenu');
-            if (toggleBtn && navMenu) {
-                toggleBtn.addEventListener('click', function () {
-                    navMenu.classList.toggle('show');
-                });
-            }
-        });
-    </script>
 </body>
 </html>
