@@ -1,5 +1,5 @@
-# MedicineAssist AI — Developer 2 Task Sheet
-### Role: Admin Module + Shared Infrastructure + Integration
+﻿# MedicineAssist AI — Developer 2 Task Sheet
+### Role: Admin Module + Patient (Feature Pages) + Shared Infrastructure + Integration
 
 **Platform:** ASP.NET Framework Web Forms | **IDE:** Visual Studio | **DB:** MySQL
 **Validation:** ASP.NET Web Forms validation controls only (no jQuery validation)
@@ -9,14 +9,14 @@
 
 ## Overall Responsibility
 
-Developer 2 is responsible for the **entire Admin module**, the **shared Master Page and common infrastructure**, **MySQL database integration layer**, and **authentication/authorization support**.  
+Developer 2 is responsible for the **entire Admin module**, **5 Patient feature pages** (MedicineScan, ReportScan, ChatBot, NearClinic, MedicineReminder), the **shared Master Page and common infrastructure**, **MySQL database integration layer**, and **authentication/authorization support**.
 Both members integrate through Git branches and test against the same Web Forms project structure.
 
 ---
 
-## FIRST HALF — Shared Infrastructure + Admin Dashboard & User Management
+## FIRST HALF — Shared Infrastructure + Admin Pages
 
-> Screens: Admin Dashboard (both), User Management | Source Images: `Admin-Dashborad.png`, `Dashborad-1.png`, `User Manage.png`
+> Screens: Admin Dashboard, Admin Profile, User Management | Source Images: `All Pages/Admin/Admin-Dashborad.png`, `All Pages/Admin/Admin-Profile.png`, `All Pages/Admin/User Manage.png`
 
 ---
 
@@ -44,26 +44,54 @@ Both members integrate through Git branches and test against the same Web Forms 
   │   ├── SignUp.aspx
   │   └── ForgotPassword.aspx
   ├── Patient/
-  │   ├── Dashboard.aspx
-  │   ├── MedicineScan.aspx
-  │   ├── ReportScan.aspx
-  │   ├── HealthRecord.aspx
-  │   ├── HealthAnalytics.aspx
-  │   ├── ChatBot.aspx
-  │   ├── Profile.aspx
-  │   ├── NearClinic.aspx
-  │   └── MedicineReminder.aspx
+  │   ├── Dashboard.aspx          ← Dev 1
+  │   ├── HealthRecord.aspx       ← Dev 1
+  │   ├── Profile.aspx            ← Dev 1
+  │   ├── HealthAnalytics.aspx    ← Dev 1
+  │   ├── MedicineScan.aspx       ← Dev 2
+  │   ├── ReportScan.aspx         ← Dev 2
+  │   ├── ChatBot.aspx            ← Dev 2
+  │   ├── NearClinic.aspx         ← Dev 2
+  │   └── MedicineReminder.aspx   ← Dev 2
   ├── Admin/
   │   ├── Dashboard.aspx
+  │   ├── Profile.aspx
   │   ├── UserManagement.aspx
   │   ├── Clinical.aspx
   │   └── ContactManagement.aspx
+  ├── All Pages/
+  │   ├── Admin/
+  │   │   ├── Admin-Dashborad.png
+  │   │   ├── Admin-Profile.png
+  │   │   ├── Clinical.png
+  │   │   ├── Contact manage.png
+  │   │   └── User Manage.png
+  │   ├── Guest/
+  │   │   ├── Home.png
+  │   │   ├── About.png
+  │   │   ├── Features.png
+  │   │   ├── How It Works.png
+  │   │   ├── Contact.png
+  │   │   ├── Sign In.png
+  │   │   ├── Sign Up.png
+  │   │   └── Forgot.png
+  │   └── Patient/
+  │       ├── Patient-Dashborad.png
+  │       ├── medicine  scan.png
+  │       ├── Report Scan.png
+  │       ├── Health record.png
+  │       ├── health analytic.png
+  │       ├── chat bot.png
+  │       ├── Profile.png
+  │       ├── Near Clinic.png
+  │       ├── medicine reminder.png
+  │       └── Create Medicine Reminder.png
   ├── App-Data/
   │   └── Database.df
   └── File Uploading/
   ```
 - [ ] Create `App-Data/Database.df` — project database file
-- [ ] Create `File Uploading/` folder — used by MedicineScan and ReportScan pages (Developer 1)
+- [ ] Create `File Uploading/` folder — used by MedicineScan and ReportScan pages
 - [ ] Define MySQL database schema — coordinate with Developer 1 for shared tables:
   - `Users` table (UserID, Name, Email, PasswordHash, Role, CreatedAt)
   - `ContactInquiries` table
@@ -84,26 +112,21 @@ Both members integrate through Git branches and test against the same Web Forms 
 > These support the login system built by Developer 1.
 
 - [ ] Implement role-based redirect logic in `Site.Master` or a base page class:
-  - If `Session["Role"] == "Admin"` → allow access to `Admin/` pages
-  - If `Session["Role"] == "Patient"` → allow access to `Patient/` pages
-  - Otherwise → redirect to `Guest/SignIn.aspx`
-- [ ] Create a `BasePage.cs` in `Helpers/` that all authenticated pages can inherit to enforce session checks:
-  ```csharp
-  protected override void OnInit(EventArgs e) {
-      if (Session["UserID"] == null) Response.Redirect("~/Guest/SignIn.aspx");
-  }
-  ```
+  - If `Session["Role"] == "Admin"` — allow access to `Admin/` pages
+  - If `Session["Role"] == "Patient"` — allow access to `Patient/` pages
+  - Otherwise — redirect to `Guest/SignIn.aspx`
+- [ ] Create a `BasePage.cs` in `Helpers/` that all authenticated pages can inherit to enforce session checks
 - [ ] Create `AdminBasePage.cs` for admin-only access enforcement
-- [ ] Test session flow end-to-end with Developer 1's Sign In page
+- [ ] Test session flow end-to-end with Developer 1s Sign In page
 
 ---
 
-### 3. Admin Dashboard (Main)
+### 3. Admin Dashboard
 
 | Item | Detail |
 |------|--------|
 | **File** | `Admin/Dashboard.aspx` + `Admin/Dashboard.aspx.cs` |
-| **Source** | `Admin-Dashborad.png` |
+| **Source** | `All Pages/Admin/Admin-Dashborad.png` |
 | **Module** | Admin |
 | **Purpose** | Main authenticated entry point for administration |
 
@@ -116,20 +139,25 @@ Both members integrate through Git branches and test against the same Web Forms 
 
 ---
 
-### 4. Admin Dashboard (Alternate)
+### 4. Admin Profile
 
 | Item | Detail |
 |------|--------|
-| **File** | `Admin/DashboardAlt.aspx` + `Admin/DashboardAlt.aspx.cs` |
-| **Source** | `Dashborad-1.png` |
+| **File** | `Admin/Profile.aspx` + `Admin/Profile.aspx.cs` |
+| **Source** | `All Pages/Admin/Admin-Profile.png` |
 | **Module** | Admin |
-| **Purpose** | Additional/alternate administration overview screen |
+| **Purpose** | Admin profile view and management screen |
 
 **Tasks:**
-- [ ] Create `Admin/DashboardAlt.aspx` using `Site.Master`
-- [ ] Implement admin auth guard
-- [ ] Implement UI matching `Dashborad-1.png` — may show different analytics or a different view of admin data
-- [ ] Fetch data via parameterized MySQL queries
+- [ ] Create `Admin/Profile.aspx` using `Site.Master`
+- [ ] Implement admin auth guard using `AdminBasePage.cs`
+- [ ] Load admin profile data via parameterized MySQL SELECT using `Session["UserID"]`
+- [ ] Implement profile UI matching `All Pages/Admin/Admin-Profile.png`
+- [ ] Allow profile update with ASP.NET validation controls:
+  - `RequiredFieldValidator` for all required fields
+  - `RegularExpressionValidator` for Email format
+  - `ValidationSummary`
+- [ ] Check `Page.IsValid` before parameterized MySQL UPDATE
 
 ---
 
@@ -138,7 +166,7 @@ Both members integrate through Git branches and test against the same Web Forms 
 | Item | Detail |
 |------|--------|
 | **File** | `Admin/UserManagement.aspx` + `Admin/UserManagement.aspx.cs` |
-| **Source** | `User Manage.png` |
+| **Source** | `All Pages/Admin/User Manage.png` |
 | **Module** | Admin |
 | **Purpose** | Administration of application users |
 
@@ -157,26 +185,124 @@ Both members integrate through Git branches and test against the same Web Forms 
 
 ---
 
-## SECOND HALF — Clinical, Contact Management + Final Integration
+## SECOND HALF — Patient Feature Pages + Clinical + Contact Management + Integration
 
-> Screens: Clinical, Contact Management | Source Images: `Clinical.png`, `Contact manage.png`
-> Plus: end-to-end integration, reference screens, and project finalization
+> Screens: Medicine Scan, Report Scan, Chat Bot, Near Clinic, Medicine Reminder, Clinical, Contact Management
+> Source Images: `All Pages/Patient/medicine  scan.png`, `All Pages/Patient/Report Scan.png`, `All Pages/Patient/chat bot.png`, `All Pages/Patient/Near Clinic.png`, `All Pages/Patient/medicine reminder.png`, `All Pages/Patient/Create Medicine Reminder.png`, `All Pages/Admin/Clinical.png`, `All Pages/Admin/Contact manage.png`
 
 ---
 
-### 6. Clinical (Admin)
+### 6. Medicine Scan
+
+| Item | Detail |
+|------|--------|
+| **File** | `Patient/MedicineScan.aspx` + `Patient/MedicineScan.aspx.cs` |
+| **Source** | `All Pages/Patient/medicine  scan.png` |
+| **Module** | Patient |
+| **Purpose** | Medicine-scanning workflow |
+
+**Tasks:**
+- [ ] Create `Patient/MedicineScan.aspx` using `Site.Master`
+- [ ] Implement session/auth guard — redirect to `Guest/SignIn.aspx` if not logged in
+- [ ] Implement file upload / scan UI matching `All Pages/Patient/medicine  scan.png`
+- [ ] Use ASP.NET `FileUpload` control + `CustomValidator`
+- [ ] Save uploaded files to the `File Uploading/` folder
+- [ ] Check `Page.IsValid` before processing
+- [ ] Store scan metadata via parameterized MySQL command
+
+---
+
+### 7. Report Scan
+
+| Item | Detail |
+|------|--------|
+| **File** | `Patient/ReportScan.aspx` + `Patient/ReportScan.aspx.cs` |
+| **Source** | `All Pages/Patient/Report Scan.png` |
+| **Module** | Patient |
+| **Purpose** | Medical-report scanning workflow |
+
+**Tasks:**
+- [ ] Create `Patient/ReportScan.aspx` using `Site.Master`
+- [ ] Implement session/auth guard — redirect to `Guest/SignIn.aspx` if not logged in
+- [ ] Implement report scan UI matching `All Pages/Patient/Report Scan.png`
+- [ ] Use ASP.NET `FileUpload` control + validation
+- [ ] Save uploaded files to the `File Uploading/` folder
+- [ ] Check `Page.IsValid` before processing
+- [ ] Store scan metadata via parameterized MySQL command
+
+---
+
+### 8. Chat Bot
+
+| Item | Detail |
+|------|--------|
+| **File** | `Patient/ChatBot.aspx` + `Patient/ChatBot.aspx.cs` |
+| **Source** | `All Pages/Patient/chat bot.png` |
+| **Module** | Patient |
+| **Purpose** | Patient-facing AI chatbot experience |
+
+**Tasks:**
+- [ ] Create `Patient/ChatBot.aspx` using `Site.Master`
+- [ ] Implement session/auth guard
+- [ ] Build chat UI matching `All Pages/Patient/chat bot.png`
+- [ ] Handle message input with `RequiredFieldValidator`
+- [ ] Check `Page.IsValid` before processing message
+- [ ] Implement chatbot response logic in code-behind or `Services/` layer
+
+---
+
+### 9. Near Clinic
+
+| Item | Detail |
+|------|--------|
+| **File** | `Patient/NearClinic.aspx` + `Patient/NearClinic.aspx.cs` |
+| **Source** | `All Pages/Patient/Near Clinic.png` |
+| **Module** | Patient |
+| **Purpose** | Nearby clinic discovery |
+
+**Tasks:**
+- [ ] Create `Patient/NearClinic.aspx` using `Site.Master`
+- [ ] Implement session/auth guard
+- [ ] Display clinic list/map UI matching `All Pages/Patient/Near Clinic.png`
+- [ ] Retrieve clinic data via parameterized MySQL queries
+
+---
+
+### 10. Medicine Reminder
+
+| Item | Detail |
+|------|--------|
+| **File** | `Patient/MedicineReminder.aspx` + `Patient/MedicineReminder.aspx.cs` |
+| **Source** | `All Pages/Patient/medicine reminder.png`, `All Pages/Patient/Create Medicine Reminder.png` |
+| **Module** | Patient |
+| **Purpose** | Medicine reminder / medication scheduling |
+
+**Tasks:**
+- [ ] Create `Patient/MedicineReminder.aspx` using `Site.Master`
+- [ ] Implement session/auth guard
+- [ ] Display reminder list matching `All Pages/Patient/medicine reminder.png`
+- [ ] Implement create/edit reminder form matching `All Pages/Patient/Create Medicine Reminder.png`:
+  - `RequiredFieldValidator` for medicine name and time
+  - `RangeValidator` for valid time/date ranges
+  - `ValidationSummary`
+- [ ] Check `Page.IsValid` before parameterized MySQL INSERT/UPDATE
+- [ ] List existing reminders via parameterized MySQL SELECT
+
+---
+
+### 11. Clinical (Admin)
 
 | Item | Detail |
 |------|--------|
 | **File** | `Admin/Clinical.aspx` + `Admin/Clinical.aspx.cs` |
-| **Source** | `Clinical.png` |
+| **Source** | `All Pages/Admin/Clinical.png` |
 | **Module** | Admin |
 | **Purpose** | Clinical administration area |
 
 **Tasks:**
 - [ ] Create `Admin/Clinical.aspx` using `Site.Master`
 - [ ] Implement admin auth guard
-- [ ] Implement clinical management UI matching `Clinical.png`
+- [ ] Implement clinical management UI matching `All Pages/Admin/Clinical.png`
 - [ ] Display clinical records/data via parameterized MySQL SELECT
 - [ ] Allow adding/editing clinical entries with:
   - `RequiredFieldValidator` for all required fields
@@ -186,12 +312,12 @@ Both members integrate through Git branches and test against the same Web Forms 
 
 ---
 
-### 7. Contact Management (Admin)
+### 12. Contact Management (Admin)
 
 | Item | Detail |
 |------|--------|
 | **File** | `Admin/ContactManagement.aspx` + `Admin/ContactManagement.aspx.cs` |
-| **Source** | `Contact manage.png` |
+| **Source** | `All Pages/Admin/Contact manage.png` |
 | **Module** | Admin |
 | **Purpose** | Manage contact/inquiry records submitted by users |
 
@@ -208,26 +334,7 @@ Both members integrate through Git branches and test against the same Web Forms 
 
 ---
 
-### 8. Reference / Role Label Screens
-
-> These screens (`Guest User.png`, `Patient User.png`, `Admin User.png`, `Frame 28.png`) are reference/labeling images, not functional pages.  
-> Implement them as informational or role-overview pages if the Figma design contains actual UI content.
-
-| Screen | File (if needed) | Note |
-|--------|-----------------|------|
-| Guest User | `GuestUser.aspx` | Role reference — implement if design shows actual UI |
-| Patient User | `PatientUser.aspx` | Role reference — implement if design shows actual UI |
-| Admin User | `AdminUser.aspx` | Role reference — implement if design shows actual UI |
-| Frame 28 | `Frame28.aspx` | Additional design frame — implement based on actual image content |
-
-**Tasks:**
-- [ ] Review each source image (`Guest User.png`, `Patient User.png`, `Admin User.png`, `Frame 28.png`)
-- [ ] If image contains a real UI screen: create the corresponding `.aspx` page using `Site.Master`
-- [ ] If image is only a label/reference: document it as a design reference — no page required
-
----
-
-### 9. Shared MySQL Integration Layer (Finalize)
+### 13. Shared MySQL Integration Layer (Finalize)
 
 > Ensure all DB operations across the project follow the same pattern.
 
@@ -241,12 +348,12 @@ Both members integrate through Git branches and test against the same Web Forms 
 
 ---
 
-### 10. Integration & Final Testing
+### 14. Integration & Final Testing
 
 - [ ] Merge all branches from Developer 1 and Developer 2 into `main`
 - [ ] Test the full user flow:
-  - Guest → `Guest/SignUp.aspx` → `Guest/SignIn.aspx` → `Patient/Dashboard.aspx` → all Patient pages → Sign Out
-  - Admin `Guest/SignIn.aspx` → `Admin/Dashboard.aspx` → User Management → Clinical → Contact Management → Sign Out
+  - Guest — SignUp — SignIn — Patient Dashboard — all Patient pages — Sign Out
+  - Admin — SignIn — Admin Dashboard — Admin Profile — User Management — Clinical — Contact Management — Sign Out
 - [ ] Verify `Site.Master` renders correctly on all pages
 - [ ] Verify session/auth guard on all authenticated pages
 - [ ] Verify all form validation works without jQuery (ASP.NET controls only)
@@ -263,7 +370,7 @@ Both members integrate through Git branches and test against the same Web Forms 
 | Validation | ASP.NET Web Forms controls only — NO jQuery validation |
 | DB access | All MySQL operations must use parameterized queries |
 | Form processing | Always check `Page.IsValid` before any DB or business operation |
-| Admin auth guard | All Admin pages must check `Session["Role"] == "Admin"` and redirect to `Guest/SignIn.aspx` otherwise |
+| Admin auth guard | All Admin pages must check Session Role == Admin and redirect to `Guest/SignIn.aspx` otherwise |
 | Code organization | Business logic in `Services/`, DB code in `Data/`, utilities in `Helpers/` |
 | Collaboration | Use Git branches; coordinate with Developer 1 on shared `Site.Master` and DB schema |
 
@@ -271,18 +378,19 @@ Both members integrate through Git branches and test against the same Web Forms 
 
 ## Pages Owned by Developer 2
 
-| Page | ASPX File | Module | Half |
-|------|-----------|--------|------|
-| Site.Master (shared) | `Site.Master` | Shared | First |
-| DB Helper (shared) | `Data/DBHelper.cs` | Shared | First |
-| Auth Service (shared) | `Services/AuthService.cs` | Shared | First |
-| Admin Dashboard | `Admin/Dashboard.aspx` | Admin | First |
-| Admin Dashboard Alt | `Admin/DashboardAlt.aspx` | Admin | First |
-| User Management | `Admin/UserManagement.aspx` | Admin | First |
-| Clinical | `Admin/Clinical.aspx` | Admin | Second |
-| Contact Management | `Admin/ContactManagement.aspx` | Admin | Second |
-| Guest User (ref) | `GuestUser.aspx` (if needed) | Reference | Second |
-| Patient User (ref) | `PatientUser.aspx` (if needed) | Reference | Second |
-| Admin User (ref) | `AdminUser.aspx` (if needed) | Reference | Second |
-| Frame 28 (ref) | `Frame28.aspx` (if needed) | Reference | Second |
-| Integration & Testing | — | Shared | Second |
+| Page | ASPX File | Source Image | Module | Half |
+|------|-----------|--------------|--------|------|
+| Site.Master (shared) | `Site.Master` | — | Shared | First |
+| DB Helper (shared) | `Data/DBHelper.cs` | — | Shared | First |
+| Auth Service (shared) | `Services/AuthService.cs` | — | Shared | First |
+| Admin Dashboard | `Admin/Dashboard.aspx` | `All Pages/Admin/Admin-Dashborad.png` | Admin | First |
+| Admin Profile | `Admin/Profile.aspx` | `All Pages/Admin/Admin-Profile.png` | Admin | First |
+| User Management | `Admin/UserManagement.aspx` | `All Pages/Admin/User Manage.png` | Admin | First |
+| Medicine Scan | `Patient/MedicineScan.aspx` | `All Pages/Patient/medicine  scan.png` | Patient | Second |
+| Report Scan | `Patient/ReportScan.aspx` | `All Pages/Patient/Report Scan.png` | Patient | Second |
+| Chat Bot | `Patient/ChatBot.aspx` | `All Pages/Patient/chat bot.png` | Patient | Second |
+| Near Clinic | `Patient/NearClinic.aspx` | `All Pages/Patient/Near Clinic.png` | Patient | Second |
+| Medicine Reminder | `Patient/MedicineReminder.aspx` | `All Pages/Patient/medicine reminder.png` | Patient | Second |
+| Clinical | `Admin/Clinical.aspx` | `All Pages/Admin/Clinical.png` | Admin | Second |
+| Contact Management | `Admin/ContactManagement.aspx` | `All Pages/Admin/Contact manage.png` | Admin | Second |
+| Integration & Testing | — | — | Shared | Second |
