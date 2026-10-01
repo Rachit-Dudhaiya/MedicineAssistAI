@@ -17,11 +17,11 @@ namespace MedicineAssistAI.Patient
                 string userMsg = txtMessage.Text.Trim();
 
                 // 2. Format HTML for user bubble
-                string userBubble = $"<div class=\"msg msg-user\">{Server.HtmlEncode(userMsg)}</div>";
+                string userBubble = string.Format("<div class=\"msg msg-user\">{0}</div>", Server.HtmlEncode(userMsg));
 
                 // 3. Simple Mock AI Response logic
                 string botReply = "I am a mock AI assistant. In a fully integrated system, I would process your request regarding: <em>" + Server.HtmlEncode(userMsg) + "</em> and provide a medical response based on your scans.";
-                string botBubble = $"<div class=\"msg msg-bot\">{botReply}</div>";
+                string botBubble = string.Format("<div class=\"msg msg-bot\">{0}</div>", botReply);
 
                 // 4. Append to Chat History
                 litChatHistory.Text += userBubble + botBubble;
@@ -32,3 +32,4 @@ namespace MedicineAssistAI.Patient
         }
     }
 }
+
