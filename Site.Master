@@ -1,0 +1,45 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.Master.cs" Inherits="MedicineAssistAI.SiteMaster" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <title>MedicineAssist AI</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7f6; color: #333; }
+        .navbar { background-color: #0056b3; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .navbar a { color: white; text-decoration: none; padding: 10px 15px; font-weight: bold; }
+        .navbar a:hover { background-color: #004494; border-radius: 5px; }
+        .nav-logo { font-size: 24px; font-weight: bold; }
+        .container { padding: 40px; min-height: 80vh; max-width: 1200px; margin: 0 auto; }
+        .footer { background-color: #333; color: white; text-align: center; padding: 15px; margin-top: auto; }
+        .error { color: #d9534f; }
+        .success { color: #5cb85c; }
+        .btn { background-color: #0056b3; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-weight:bold; }
+        .btn:hover { background-color: #004494; }
+        /* Forms */
+        .form-container, .form-section { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <nav class="navbar">
+            <div class="nav-logo">MedicineAssist AI</div>
+            <div class="nav-links">
+                <a href="~/Guest/Home.aspx" runat="server">Home</a>
+                <a href="~/Guest/Features.aspx" runat="server">Features</a>
+                <a href="~/Guest/SignUp.aspx" runat="server">Sign Up</a>
+                <a href="~/Guest/SignIn.aspx" runat="server">Sign In</a>
+            </div>
+        </nav>
+        <div class="container">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
+        </div>
+        <div class="footer">
+            &copy; 2026 MedicineAssist AI. All rights reserved.
+        </div>
+    </form>
+</body>
+</html>

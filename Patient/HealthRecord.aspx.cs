@@ -1,0 +1,78 @@
+using System;
+using System.Data;
+using MedicineAssistAI.Data;
+using MedicineAssistAI.Helpers;
+using System.Data.SqlClient;
+
+namespace MedicineAssistAI.Patient
+{
+    public partial class HealthRecord : BasePage
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                LoadRecords();
+            }
+        }
+
+        private void LoadRecords()
+        {
+            try
+            {
+                string query = "SELECT ConditionName, RecordDate, Notes FROM HealthRecords WHERE UserID = @UserID ORDER BY RecordDate DESC";
+                SqlParameter[] parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@UserID", Session["UserID"].ToString())
+                };
+
+                DataTable dt = DBHelper.ExecuteReader(query, parameters);
+                gvRecords.DataSource = dt;
+                gvRecords.DataBind();
+            }
+            catch (Exception ex)
+            {
+                lblMessage.CssClass = "error";
+                lblMessage.Text = "Failed to load records: " + ex.Message;
+            }
+        }
+
+        protected void btnAddRecord_Click(object sender, EventArgs e)
+        {
+            if (Page.IsValid)
+            {
+                try
+                {
+                    string query = "INSERT INTO HealthRecords (UserID, ConditionName, RecordDate, Notes) VALUES (@UserID, @Condition, @Date, @Notes)";
+                    SqlParameter[] parameters = new SqlParameter[]
+                    {
+                        new SqlParameter("@UserID", Session["UserID"].ToString()),
+                        new SqlParameter("@Condition", txtCondition.Text.Trim()),
+                        new SqlParameter("@Date", txtDate.Text),
+                        new SqlParameter("@Notes", txtNotes.Text.Trim())
+                    };
+
+                    int rowsAffected = DBHelper.ExecuteNonQuery(query, parameters);
+
+                    if (rowsAffected > 0)
+                    {
+                        lblMessage.CssClass = "success";
+                        lblMessage.Text = "Health record saved successfully.";
+                        
+                        // Clear form and reload grid
+                        txtCondition.Text = "";
+                        txtDate.Text = "";
+                        txtNotes.Text = "";
+                        LoadRecords();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lblMessage.CssClass = "error";
+                    lblMessage.Text = "Database Error: " + ex.Message;
+                }
+            }
+        }
+    }
+}
+
