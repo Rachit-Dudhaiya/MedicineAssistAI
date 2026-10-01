@@ -30,8 +30,8 @@
             <div class="nav-links">
                 <a href="~/Guest/Home.aspx" runat="server">Home</a>
                 <a href="~/Guest/Features.aspx" runat="server">Features</a>
-                <a href="~/Guest/SignUp.aspx" runat="server">Sign Up</a>
-                <a href="~/Guest/SignIn.aspx" runat="server">Sign In</a>
+                <a href="~/Guest/SignUp.aspx" runat="server" id="navSignUp">Sign Up</a>
+                <a href="~/Guest/SignIn.aspx" runat="server" id="navSignIn">Sign In</a>
             </div>
         </nav>
         <div class="container">
@@ -43,3 +43,4 @@
     </form>
 </body>
 </html>
+
