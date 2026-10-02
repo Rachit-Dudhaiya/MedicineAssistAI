@@ -8,54 +8,194 @@
     <title><%: Page.Title %> - MedicineAssist AI</title>
     <link href="~/Content/site.css" rel="stylesheet" type="text/css" />
     <link href="~/Content/authenticated.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server">
     </asp:ContentPlaceHolder>
+    <style>
+        .common-header-brand-icon {
+            width: 36px;
+            height: 36px;
+            background: #0b63e5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+        .header-v-divider {
+            width: 1px;
+            height: 24px;
+            background: #e2e8f0;
+            margin: 0 8px;
+        }
+        .header-search-rounded {
+            border-radius: 20px !important;
+            padding-left: 36px !important;
+            background: #f1f5f9 !important;
+            border: 1px solid transparent !important;
+        }
+        .header-search-rounded:focus {
+            border-color: #0b63e5 !important;
+            background: #ffffff !important;
+        }
+        .common-blue-footer {
+            background: linear-gradient(135deg, #003db3 0%, #002680 100%);
+            color: #ffffff;
+            padding: 48px 32px 24px;
+            margin: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .common-blue-footer a {
+            color: #93c5fd;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .common-blue-footer a:hover {
+            color: #ffffff;
+        }
+        .footer-badge-pill {
+            border: 1px solid #3b82f6;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 11px;    
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+    </style>
 </head>
-<body class="auth-body">
-    <form id="form1" runat="server">
-        <!-- Top Navigation Bar for Authenticated Pages -->
+<body class="auth-body" style="display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0;width:100%;overflow-x:hidden;">
+    <form id="form1" runat="server" style="display:flex;flex-direction:column;flex:1;width:100%;margin:0;padding:0;">
+        
+        <!-- Common Top Navigation Bar -->
         <header class="auth-topbar">
             <div class="auth-topbar-inner">
                 <a href='<%= ResolveUrl("~/Admin/Dashboard.aspx") %>' class="auth-brand">
-                    <div class="auth-brand-icon">✦</div>
+                    <div class="common-header-brand-icon">
+                        <span class="material-symbols-outlined" style="font-size:22px;">medical_services</span>
+                    </div>
                     <div>
-                        <span class="auth-brand-name">MedAssist AI</span>
-                        <span class="auth-brand-sub">Clinical Telemetry System</span>
+                        <span class="auth-brand-name" style="font-size:16px;font-weight:800;color:#0b63e5;line-height:1.1;">MedAssist AI</span>
+                        <span class="auth-brand-sub" style="font-size:11px;color:#64748b;">Clinical Excellence</span>
                     </div>
                 </a>
 
-                <div class="auth-search-wrap">
-                    <span class="auth-search-icon">🔍</span>
-                    <input type="text" class="auth-search-input" placeholder="Search patients, records, or clinical insights... (Press '/' to search)" />
+                <!-- Search Input -->
+                <div class="auth-search-wrap" style="max-width:540px;">
+                    <span class="material-symbols-outlined auth-search-icon" style="font-size:18px;left:12px;">search</span>
+                    <input type="text" class="auth-search-input header-search-rounded" placeholder="Search system resources..." />
                 </div>
 
+                <!-- Header Actions & Admin User -->
                 <div class="auth-topbar-actions">
-                    <button type="button" class="topbar-icon-btn" title="Notifications">🔔</button>
-                    <button type="button" class="topbar-icon-btn" title="Settings">⚙</button>
-                    <a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="topbar-user" style="text-decoration:none;">
-                        <div class="topbar-avatar">A</div>
-                        <span class="topbar-user-name">Admin User</span>
+                    <button type="button" class="topbar-icon-btn" title="Notifications">
+                        <span class="material-symbols-outlined" style="font-size:20px;color:#475569;">notifications</span>
+                    </button>
+                    <button type="button" class="topbar-icon-btn" title="Calendar">
+                        <span class="material-symbols-outlined" style="font-size:20px;color:#475569;">calendar_month</span>
+                    </button>
+                    <button type="button" class="topbar-icon-btn" title="Theme">
+                        <span class="material-symbols-outlined" style="font-size:20px;color:#475569;">dark_mode</span>
+                    </button>
+                    
+                    <div class="header-v-divider"></div>
+
+                    <a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="topbar-user" style="text-decoration:none;display:flex;align-items:center;gap:10px;">
+                        <span class="topbar-user-name" style="font-weight:700;color:#1e293b;font-size:14px;">Admin User</span>
+                        <div class="topbar-avatar" style="width:36px;height:36px;border-radius:50%;background:#0b63e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">A</div>
                     </a>
                 </div>
             </div>
         </header>
 
         <!-- Sidebar + Main Content Layout -->
-        <div class="auth-layout">
-            <aside class="auth-sidebar">
-                <nav class="sidebar-nav">
+        <div class="auth-layout" style="flex:1;background:#f8fafc;">
+            <aside class="auth-sidebar" style="display:flex;flex-direction:column;justify-space-between;">
+                <nav class="sidebar-nav" style="display:flex;flex-direction:column;justify-space-between;height:100%;">
                     <ul class="sidebar-menu">
                         <asp:ContentPlaceHolder ID="SidebarContent" runat="server">
                         </asp:ContentPlaceHolder>
                     </ul>
+                    <div class="sidebar-bottom" style="padding:10px;margin-top:auto;border-top:1px solid #e8edf3;display:flex;flex-direction:column;gap:2px;">
+                        <a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="sidebar-link" style="color:#475569;">
+                            <span class="material-symbols-outlined" style="font-size:20px;">settings</span>
+                            <span>Settings</span>
+                        </a>
+                        <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="sidebar-link sidebar-logout-link" style="color:#ef4444 !important;font-weight:700;">
+                            <span class="material-symbols-outlined" style="font-size:20px;color:#ef4444;">logout</span>
+                            <span style="color:#ef4444;">Logout</span>
+                        </a>
+                    </div>
                 </nav>
             </aside>
 
-            <main class="auth-main-content" style="flex:1;padding:24px;background:#f8fafc;min-height:calc(100vh - 62px);">
-                <asp:ContentPlaceHolder ID="MainContent" runat="server">
-                </asp:ContentPlaceHolder>
+            <main class="auth-main-content" style="flex:1;padding:24px;background:#f8fafc;display:flex;flex-direction:column;justify-space-between;">
+                <div style="flex:1;">
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                    </asp:ContentPlaceHolder>
+                </div>
             </main>
         </div>
+
+        <!-- Common Footer -->
+        <footer class="common-blue-footer">
+            <div style="/*max-width:1200px;*/margin:0 auto;">
+                <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:40px;margin-bottom:40px;">
+                    <!-- Brand Column -->
+                    <div>
+                        <h2 style="font-size:24px;font-weight:800;color:#ffffff;margin:0 0 12px 0;">MedAssist AI</h2>
+                        <p style="font-size:13px;color:#93c5fd;line-height:1.6;max-width:280px;margin:0;">
+                            Precision care through technology. We build the bridges between data and human empathy.
+                        </p>
+                    </div>
+
+                    <!-- Platform Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Platform</h4>
+                        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Clinical Dashboard</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Precision Scanners</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>AI Scribe Assistant</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Integrations Hub</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Company Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Company</h4>
+                        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                            <li><a href='<%= ResolveUrl("~/Admin/Dashboard.aspx") %>'>Dashboard</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/UserManagement.aspx") %>'>User Management</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/Clinical.aspx") %>'>Clinical</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>'>Security</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/ContactManagement.aspx") %>'>Contact Management</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>'>Profile</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Stay Informed Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Stay Informed</h4>
+                        <p style="font-size:13px;color:#93c5fd;line-height:1.6;margin:0;">
+                            Get the latest clinical AI research delivered to your inbox.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Footer Bottom Bar -->
+                <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:12px;color:#93c5fd;">
+                    <div>&copy; 2024 HealAI Systems. Clinical excellence through machine intelligence.</div>
+                    <div style="display:flex;gap:12px;">
+                        <span class="footer-badge-pill">HIPAA COMPLIANT</span>
+                        <span class="footer-badge-pill">GDPR CERTIFIED</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
     </form>
 </body>
 </html>

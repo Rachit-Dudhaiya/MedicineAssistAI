@@ -72,6 +72,9 @@
     <Content Include="Guest\Home.aspx" />
     <Content Include="Admin\Dashboard.aspx" />
     <Content Include="Admin\Profile.aspx" />
+    <Content Include="Admin\UserManagement.aspx" />
+    <Content Include="Admin\ContactManagement.aspx" />
+    <Content Include="Admin\Clinical.aspx" />
     <Content Include="Site.Master" />
     <Content Include="Site1.Master" />
     <Content Include="Web.config" />
@@ -115,6 +118,27 @@
     </Compile>
     <Compile Include="Admin\Profile.aspx.designer.cs">
       <DependentUpon>Profile.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\UserManagement.aspx.cs">
+      <DependentUpon>UserManagement.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\UserManagement.aspx.designer.cs">
+      <DependentUpon>UserManagement.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\ContactManagement.aspx.cs">
+      <DependentUpon>ContactManagement.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\ContactManagement.aspx.designer.cs">
+      <DependentUpon>ContactManagement.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Clinical.aspx.cs">
+      <DependentUpon>Clinical.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Clinical.aspx.designer.cs">
+      <DependentUpon>Clinical.aspx</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>

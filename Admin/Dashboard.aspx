@@ -6,23 +6,23 @@
 
 <asp:Content ID="SidebarContent" ContentPlaceHolderID="SidebarContent" runat="server">
     <li><a href='<%= ResolveUrl("~/Admin/Dashboard.aspx") %>' class="sidebar-link active">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">dashboard</span>
         <span>Dashboard</span>
     </a></li>
     <li><a href='<%= ResolveUrl("~/Admin/UserManagement.aspx") %>' class="sidebar-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">group</span>
         <span>User Management</span>
     </a></li>
     <li><a href='<%= ResolveUrl("~/Admin/Clinical.aspx") %>' class="sidebar-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">analytics</span>
         <span>Clinical Insights</span>
     </a></li>
     <li><a href='<%= ResolveUrl("~/Admin/ContactManagement.aspx") %>' class="sidebar-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">mail</span>
         <span>Contact Manage</span>
     </a></li>
     <li><a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="sidebar-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">account_circle</span>
         <span>Profile</span>
     </a></li>
 </asp:Content>

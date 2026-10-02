@@ -1,89 +1,574 @@
 <%@ Page Title="Admin Profile" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Profile.aspx.cs" Inherits="MedicineAssistAI.Admin.Profile" %>
 
 <asp:Content ID="HeadContent" ContentPlaceHolderID="HeadContent" runat="server">
+    <style>
+        .profile-top-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 992px) {
+            .profile-top-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .profile-header-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            position: relative;
+        }
+        .user-avatar-wrap {
+            position: relative;
+            width: 90px;
+            flex-shrink: 0;
+        }
+        .user-avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #0b63e5, #0047ab);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: 800;
+        }
+        .avatar-edit-badge {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .user-info-wrap {
+            flex: 1;
+        }
+        .user-title-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .user-fullname {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+        .btn-export-pdf {
+            background: #f0f7ff;
+            color: #0b63e5;
+            border: 1px solid #bfdbfe;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-export-pdf:hover {
+            background: #0b63e5;
+            color: #ffffff;
+            border-color: #0b63e5;
+        }
+
+        .user-meta-sub {
+            font-size: 13px;
+            color: #64748b;
+            margin: 6px 0 12px;
+        }
+
+        .pill-badges-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pill-badge {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Health Passport Card */
+        .passport-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .passport-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .passport-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            line-height: 1.2;
+        }
+        .passport-percent {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0b63e5;
+        }
+        .passport-progress-bg {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .passport-progress-fill {
+            height: 100%;
+            background: #0b63e5;
+            border-radius: 4px;
+        }
+
+        /* Quick Stats Grid */
+        .profile-stat-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 768px) {
+            .profile-stat-grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .stat-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .icon-box-blood { background: #fef2f2; color: #ef4444; }
+        .icon-box-height { background: #ecfeff; color: #06b6d4; }
+        .icon-box-weight { background: #eff6ff; color: #3b82f6; }
+        .icon-box-bmi { background: #f0fdf4; color: #10b981; }
+
+        .stat-card-inner {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .stat-label-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+        }
+        .stat-value-big {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+        .stat-unit {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        /* 2 Column Section: Family Health + Insurance Details */
+        .profile-middle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 992px) {
+            .profile-middle-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mid-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .mid-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0b63e5;
+            margin-bottom: 20px;
+        }
+
+        /* Appointment Item */
+        .appt-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .appt-date-box {
+            width: 48px;
+            height: 48px;
+            background: #e0edff;
+            color: #0b63e5;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            line-height: 1.1;
+            flex-shrink: 0;
+        }
+        .appt-date-day { font-size: 16px; }
+        .appt-date-month { font-size: 10px; text-transform: uppercase; }
+
+        .appt-details-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+        .appt-details-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+        .shared-reminders-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin: 20px 0 10px;
+        }
+        .reminder-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 13px;
+            color: #334155;
+        }
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .reminder-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* BlueShield Digital Insurance Card */
+        .insurance-digital-card {
+            background: linear-gradient(135deg, #0b63e5 0%, #0047ab 100%);
+            border-radius: 16px;
+            padding: 24px;
+            color: #ffffff;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(11, 99, 229, 0.2);
+        }
+        .card-brand-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+        .card-plan-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #bfdbfe;
+        }
+        .card-plan-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 2px;
+            margin-bottom: 20px;
+        }
+        .card-meta-flex {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+        }
+        .card-meta-lbl {
+            color: #bfdbfe;
+            text-transform: uppercase;
+            font-size: 9px;
+            letter-spacing: 0.5px;
+        }
+        .card-meta-val {
+            font-weight: 700;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .deductible-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .deductible-val {
+            font-weight: 700;
+            color: #0f172a;
+        }
+    </style>
 </asp:Content>
 
 <asp:Content ID="SidebarContent" ContentPlaceHolderID="SidebarContent" runat="server">
     <li><a href='<%= ResolveUrl("~/Admin/Dashboard.aspx") %>' class="sidebar-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">dashboard</span>
         <span>Dashboard</span>
     </a></li>
     <li><a href='<%= ResolveUrl("~/Admin/UserManagement.aspx") %>' class="sidebar-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">group</span>
         <span>User Management</span>
     </a></li>
     <li><a href='<%= ResolveUrl("~/Admin/Clinical.aspx") %>' class="sidebar-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">analytics</span>
         <span>Clinical Insights</span>
     </a></li>
     <li><a href='<%= ResolveUrl("~/Admin/ContactManagement.aspx") %>' class="sidebar-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">mail</span>
         <span>Contact Manage</span>
     </a></li>
     <li><a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="sidebar-link active">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span class="material-symbols-outlined" style="font-size:20px;">account_circle</span>
         <span>Profile</span>
     </a></li>
 </asp:Content>
 
 <asp:Content ID="MainContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <!-- Profile Header Card -->
-    <div class="card" style="margin-bottom:20px;">
-        <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
-            <div style="display:flex;gap:20px;align-items:center;flex:1;">
-                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#0b63e5,#0047ab);display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:800;flex-shrink:0;">
-                    <asp:Label ID="lblAvatarInitial" runat="server" Text="A"></asp:Label>
+    <!-- Top Row: User Header Card + Health Passport Progress -->
+    <div class="profile-top-grid">
+        <!-- Left: User Header Card -->
+        <div class="profile-header-card">
+            <div style="display:flex;gap:20px;align-items:flex-start;">
+                <div class="user-avatar-wrap">
+                    <div class="user-avatar-img">
+                        <asp:Label ID="lblAvatarInitial" runat="server" Text="R"></asp:Label>
+                    </div>
+                    <div class="avatar-edit-badge" title="Change Avatar">
+                        <span class="material-symbols-outlined" style="font-size:16px;color:#475569;">edit</span>
+                    </div>
+                </div>
+
+                <div class="user-info-wrap">
+                    <div class="user-title-flex">
+                        <h2 class="user-fullname"><asp:Label ID="lblAdminName" runat="server" Text="Rachit Dudhaiya"></asp:Label></h2>
+                        <a href="#" class="btn-export-pdf">
+                            <span class="material-symbols-outlined" style="font-size:16px;">download</span> Export PDF
+                        </a>
+                    </div>
+                    <div class="user-meta-sub">
+                        <asp:Label ID="lblAdminMeta" runat="server" Text="Age: 65 • Male • Member since Jan 2022"></asp:Label>
+                    </div>
+                    <div class="pill-badges-row">
+                        <span class="pill-badge">
+                            <span class="material-symbols-outlined" style="font-size:15px;color:#0b63e5;">location_on</span>
+                            <asp:Label ID="lblLocation" runat="server" Text="San Francisco, CA"></asp:Label>
+                        </span>
+                        <span class="pill-badge">
+                            <span class="material-symbols-outlined" style="font-size:15px;color:#0b63e5;">verified_user</span>
+                            ID: <asp:Label ID="lblAdminID" runat="server" Text="MED-992011"></asp:Label>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Health Passport Card -->
+        <div class="passport-card">
+            <div class="passport-flex">
+                <div class="passport-title">Health<br />Passport</div>
+                <div class="passport-percent">85% Complete</div>
+            </div>
+            <div class="passport-progress-bg">
+                <div class="passport-progress-fill" style="width: 85%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row: 4 Mini Stat Cards -->
+    <div class="profile-stat-grid-4">
+        <div class="stat-card-inner">
+            <div class="stat-icon-box icon-box-blood">
+                <span class="material-symbols-outlined">bloodtype</span>
+            </div>
+            <div>
+                <div class="stat-label-title">Blood Group</div>
+                <div class="stat-value-big"><asp:Label ID="lblBloodGroup" runat="server" Text="A+"></asp:Label></div>
+            </div>
+        </div>
+
+        <div class="stat-card-inner">
+            <div class="stat-icon-box icon-box-height">
+                <span class="material-symbols-outlined">height</span>
+            </div>
+            <div>
+                <div class="stat-label-title">Height</div>
+                <div class="stat-value-big"><asp:Label ID="lblHeight" runat="server" Text="182"></asp:Label> <span class="stat-unit">cm</span></div>
+            </div>
+        </div>
+
+        <div class="stat-card-inner">
+            <div class="stat-icon-box icon-box-weight">
+                <span class="material-symbols-outlined">monitor_weight</span>
+            </div>
+            <div>
+                <div class="stat-label-title">Weight</div>
+                <div class="stat-value-big"><asp:Label ID="lblWeight" runat="server" Text="78"></asp:Label> <span class="stat-unit">kg</span></div>
+            </div>
+        </div>
+
+        <div class="stat-card-inner">
+            <div class="stat-icon-box icon-box-bmi">
+                <span class="material-symbols-outlined">analytics</span>
+            </div>
+            <div>
+                <div class="stat-label-title">BMI</div>
+                <div class="stat-value-big"><asp:Label ID="lblBMI" runat="server" Text="23.5"></asp:Label></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Third Row: Family Health Summary + Insurance Details -->
+    <div class="profile-middle-grid">
+        <!-- Family Health Summary Card -->
+        <div class="mid-card">
+            <div class="mid-card-header">
+                <span class="material-symbols-outlined">calendar_today</span>
+                <span>Family Health Summary</span>
+            </div>
+
+            <!-- Appt 1 -->
+            <div class="appt-item">
+                <div class="appt-date-box">
+                    <span class="appt-date-day">12</span>
+                    <span class="appt-date-month">OCT</span>
                 </div>
                 <div>
-                    <div style="font-size:22px;font-weight:800;color:#0f172a;"><asp:Label ID="lblAdminName" runat="server" Text="Admin User"></asp:Label></div>
-                    <div style="font-size:13px;color:#64748b;margin-top:2px;">
-                        <asp:Label ID="lblAdminMeta" runat="server" Text="Age: — • Member since Jan 2022"></asp:Label>
+                    <div class="appt-details-title">Maya's Dentist Appointment</div>
+                    <div class="appt-details-sub">Clinical Excellence • Dental Care • 09:00 AM</div>
+                </div>
+            </div>
+
+            <!-- Appt 2 -->
+            <div class="appt-item">
+                <div class="appt-date-box" style="background:#f1f5f9;color:#475569;">
+                    <span class="appt-date-day">15</span>
+                    <span class="appt-date-month">OCT</span>
+                </div>
+                <div>
+                    <div class="appt-details-title">David's Blood Work</div>
+                    <div class="appt-details-sub">City General Hospital • 07:30 AM</div>
+                </div>
+            </div>
+
+            <div class="shared-reminders-title">Shared Reminders</div>
+            <ul class="reminder-list">
+                <li class="reminder-item">
+                    <span class="reminder-dot" style="background:#10b981;"></span>
+                    <span>Flu shots for all family members due this month.</span>
+                </li>
+                <li class="reminder-item">
+                    <span class="reminder-dot" style="background:#0b63e5;"></span>
+                    <span>Update Sarah's allergy list for school records.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Insurance Details Card -->
+        <div class="mid-card">
+            <div class="mid-card-header">
+                <span class="material-symbols-outlined">verified</span>
+                <span>INSURANCE DETAILS</span>
+            </div>
+
+            <!-- BlueShield Card -->
+            <div class="insurance-digital-card">
+                <div class="card-brand-flex">
+                    <span>BlueShield</span>
+                    <span class="material-symbols-outlined">contactless</span>
+                </div>
+                <div class="card-plan-label">Plan Name</div>
+                <div class="card-plan-name">Platinum PPO</div>
+                <div class="card-meta-flex">
+                    <div>
+                        <div class="card-meta-lbl">Group #</div>
+                        <div class="card-meta-val">BS-99120</div>
                     </div>
-                    <div style="font-size:12px;color:#94a3b8;margin-top:4px;display:flex;gap:14px;">
-                        <span>📍 <asp:Label ID="lblLocation" runat="server" Text="—"></asp:Label></span>
-                        <span>🆔 ID: <asp:Label ID="lblAdminID" runat="server" Text="ADM-001"></asp:Label></span>
+                    <div>
+                        <div class="card-meta-lbl">Member ID</div>
+                        <div class="card-meta-val">9982-1102-AQ</div>
                     </div>
                 </div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
-                <a href="#" class="btn-secondary btn-sm">⬆ Export PDF</a>
-                <div style="font-size:12px;color:#94a3b8;margin-top:8px;">Health Passport</div>
-                <div style="font-size:14px;font-weight:700;color:#0b63e5;">85% Complete</div>
-                <div style="width:120px;height:6px;background:#e2e8f0;border-radius:3px;"><div style="width:85%;height:100%;background:#0b63e5;border-radius:3px;"></div></div>
+
+            <div class="deductible-flex">
+                <span>Deductible</span>
+                <span class="deductible-val">₹500.00 / ₹2,000.00</span>
+            </div>
+            <div class="passport-progress-bg" style="margin-bottom:16px;">
+                <div class="passport-progress-fill" style="width:25%;background:#10b981;"></div>
+            </div>
+
+            <div class="deductible-flex">
+                <span>Co-pay (Primary)</span>
+                <span class="deductible-val">₹20.00</span>
             </div>
         </div>
     </div>
 
-    <!-- Quick Stats -->
-    <div class="profile-stat-row" style="margin-bottom:20px;">
-        <div class="profile-stat-mini">
-            <div style="color:#ef4444;font-size:18px;">🩸</div>
-            <div class="profile-stat-mini-label">Blood Group</div>
-            <div class="profile-stat-mini-value"><asp:Label ID="lblBloodGroup" runat="server" Text="A+"></asp:Label></div>
-        </div>
-        <div class="profile-stat-mini">
-            <div style="color:#0b63e5;font-size:18px;">↕</div>
-            <div class="profile-stat-mini-label">Height</div>
-            <div class="profile-stat-mini-value"><asp:Label ID="lblHeight" runat="server" Text="—"></asp:Label> <span style="font-size:12px;font-weight:400;">cm</span></div>
-        </div>
-        <div class="profile-stat-mini">
-            <div style="color:#10b981;font-size:18px;">⚖</div>
-            <div class="profile-stat-mini-label">Weight</div>
-            <div class="profile-stat-mini-value"><asp:Label ID="lblWeight" runat="server" Text="—"></asp:Label> <span style="font-size:12px;font-weight:400;">kg</span></div>
-        </div>
-        <div class="profile-stat-mini">
-            <div style="color:#f59e0b;font-size:18px;">📊</div>
-            <div class="profile-stat-mini-label">BMI</div>
-            <div class="profile-stat-mini-value"><asp:Label ID="lblBMI" runat="server" Text="—"></asp:Label></div>
-        </div>
-    </div>
-
-    <!-- Profile Edit Form -->
+    <!-- Fourth Row: Profile & Personal Information Form (Preserved & Editable) -->
     <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-            <div class="card-title">
-                👤 Profile &amp; Personal Information
+            <div class="card-title" style="display:flex;align-items:center;gap:8px;">
+                <span class="material-symbols-outlined" style="color:#0b63e5;">person</span> Profile &amp; Personal Information
             </div>
             <asp:Button ID="btnSaveDetails" runat="server" Text="Save Details"
                 CssClass="btn-secondary btn-sm" OnClick="btnSaveDetails_Click" />
@@ -143,9 +628,15 @@
             </div>
         </div>
 
-        <div class="form-group">
-            <label class="form-label">Home Address</label>
-            <asp:TextBox ID="txtAddress" runat="server" CssClass="form-control" placeholder="Your home address"></asp:TextBox>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Weight (kg)</label>
+                <asp:TextBox ID="txtWeightInput" runat="server" CssClass="form-control" placeholder="e.g. 78"></asp:TextBox>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Home Address</label>
+                <asp:TextBox ID="txtAddress" runat="server" CssClass="form-control" placeholder="Your home address"></asp:TextBox>
+            </div>
         </div>
     </div>
 

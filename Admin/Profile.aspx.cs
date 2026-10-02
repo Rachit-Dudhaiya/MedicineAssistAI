@@ -1,4 +1,5 @@
 using System;
+using System.Web.UI;
 using MedicineAssistAI.Helpers;
 
 namespace MedicineAssistAI.Admin
@@ -15,34 +16,98 @@ namespace MedicineAssistAI.Admin
 
         private void LoadProfile()
         {
-            // TODO: Load from DB using DBHelper.ExecuteReader with Session["UserID"]
-            // Example:
-            // var dt = DBHelper.ExecuteReader(
-            //     "SELECT Name, Email, Phone, BloodGroup, Height, Weight, Address, DOB FROM Users WHERE UserID = @uid",
-            //     new MySqlParameter("@uid", GetCurrentUserID()));
-            // if (dt.Rows.Count > 0) { ... }
+            // Populate form fields from Session / ViewState state
+            string name = Session["AdminProfile_Name"] != null ? Session["AdminProfile_Name"].ToString() : GetCurrentUserName();
+            string email = Session["AdminProfile_Email"] != null ? Session["AdminProfile_Email"].ToString() : "admin@medassist.ai";
+            string phone = Session["AdminProfile_Phone"] != null ? Session["AdminProfile_Phone"].ToString() : "+91 9876543210";
+            string blood = Session["AdminProfile_BloodGroup"] != null ? Session["AdminProfile_BloodGroup"].ToString() : "A+";
+            string height = Session["AdminProfile_Height"] != null ? Session["AdminProfile_Height"].ToString() : "175";
+            string weight = Session["AdminProfile_Weight"] != null ? Session["AdminProfile_Weight"].ToString() : "70";
+            string address = Session["AdminProfile_Address"] != null ? Session["AdminProfile_Address"].ToString() : "Ahmedabad, Gujarat";
+            string dob = Session["AdminProfile_DOB"] != null ? Session["AdminProfile_DOB"].ToString() : "1995-05-15";
 
-            // Set avatar initial from session
-            lblAvatarInitial.Text = GetCurrentUserName().Length > 0
-                ? GetCurrentUserName()[0].ToString().ToUpper() : "A";
-            lblAdminName.Text = GetCurrentUserName();
-            lblAdminID.Text = "ADM-" + GetCurrentUserID().ToString("D3");
+            txtFullName.Text = name;
+            txtEmail.Text = email;
+            txtPhone.Text = phone;
+            if (ddlBloodGroup.Items.FindByValue(blood) != null)
+            {
+                ddlBloodGroup.SelectedValue = blood;
+            }
+            txtHeightInput.Text = height;
+            txtWeightInput.Text = weight;
+            txtAddress.Text = address;
+            txtDOB.Text = dob;
+
+            UpdateProfileDisplay(name, address, blood, height, weight, dob);
         }
 
         protected void btnSaveDetails_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid) return;
 
-            // TODO: Parameterized MySQL UPDATE using DBHelper
-            // DBHelper.ExecuteNonQuery(
-            //     "UPDATE Users SET Name=@name, Email=@email, Phone=@phone WHERE UserID=@uid",
-            //     new MySqlParameter("@name", txtFullName.Text.Trim()),
-            //     new MySqlParameter("@email", txtEmail.Text.Trim()),
-            //     new MySqlParameter("@phone", txtPhone.Text.Trim()),
-            //     new MySqlParameter("@uid", GetCurrentUserID()));
+            string name = txtFullName.Text.Trim();
+            string email = txtEmail.Text.Trim();
+            string phone = txtPhone.Text.Trim();
+            string blood = ddlBloodGroup.SelectedValue;
+            string height = txtHeightInput.Text.Trim();
+            string weight = txtWeightInput.Text.Trim();
+            string address = txtAddress.Text.Trim();
+            string dob = txtDOB.Text.Trim();
 
-            lblSaveMessage.Text = "✓ Profile updated successfully.";
+            // Save to Session state
+            Session["UserName"] = name;
+            Session["AdminProfile_Name"] = name;
+            Session["AdminProfile_Email"] = email;
+            Session["AdminProfile_Phone"] = phone;
+            Session["AdminProfile_BloodGroup"] = blood;
+            Session["AdminProfile_Height"] = height;
+            Session["AdminProfile_Weight"] = weight;
+            Session["AdminProfile_Address"] = address;
+            Session["AdminProfile_DOB"] = dob;
+
+            // Reflect saved details immediately in profile UI
+            UpdateProfileDisplay(name, address, blood, height, weight, dob);
+
+            lblSaveMessage.Text = "✓ Profile details updated and saved successfully.";
             lblSaveMessage.Visible = true;
+        }
+
+        private void UpdateProfileDisplay(string name, string address, string blood, string height, string weight, string dob)
+        {
+            // Update Avatar & Name
+            lblAdminName.Text = string.IsNullOrEmpty(name) ? "Admin User" : name;
+            lblAvatarInitial.Text = !string.IsNullOrEmpty(name) ? name[0].ToString().ToUpper() : "A";
+
+            // Update Meta & Location
+            string ageText = "—";
+            DateTime dobDate;
+            if (!string.IsNullOrEmpty(dob) && DateTime.TryParse(dob, out dobDate))
+            {
+                int age = DateTime.Today.Year - dobDate.Year;
+                if (dobDate.Date > DateTime.Today.AddYears(-age)) age--;
+                ageText = age + " yrs";
+            }
+            lblAdminMeta.Text = "Age: " + ageText + " • Member since Jan 2022";
+            lblLocation.Text = !string.IsNullOrEmpty(address) ? address : "—";
+            lblAdminID.Text = "ADM-" + GetCurrentUserID().ToString("D3");
+
+            // Update Quick Stats
+            lblBloodGroup.Text = !string.IsNullOrEmpty(blood) ? blood : "—";
+            lblHeight.Text = !string.IsNullOrEmpty(height) ? height : "—";
+            lblWeight.Text = !string.IsNullOrEmpty(weight) ? weight : "—";
+
+            // Calculate BMI dynamically if Height (cm) and Weight (kg) are valid numbers
+            double hCm, wKg;
+            if (double.TryParse(height, out hCm) && double.TryParse(weight, out wKg) && hCm > 0 && wKg > 0)
+            {
+                double hM = hCm / 100.0;
+                double bmi = wKg / (hM * hM);
+                lblBMI.Text = bmi.ToString("F1");
+            }
+            else
+            {
+                lblBMI.Text = "—";
+            }
         }
     }
 }
