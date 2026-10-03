@@ -7,14 +7,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%: Page.Title %> - MedicineAssist AI</title>
     <link href="~/Content/site.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <link href="~/Content/authenticated.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server">
     </asp:ContentPlaceHolder>
     <style>
         .common-header-brand-icon {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             background: #0b63e5;
             border-radius: 10px;
             display: flex;
@@ -22,6 +24,23 @@
             justify-content: center;
             color: #ffffff;
             flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(11, 99, 229, 0.25);
+        }
+        .header-v-divider {
+            width: 1px;
+            height: 24px;
+            background: #e2e8f0;
+            margin: 0 8px;
+        }
+        .header-search-rounded {
+            border-radius: 20px !important;
+            padding-left: 38px !important;
+            background: #f1f5f9 !important;
+            border: 1px solid transparent !important;
+        }
+        .header-search-rounded:focus {
+            border-color: #0b63e5 !important;
+            background: #ffffff !important;
         }
         .common-blue-footer {
             background: linear-gradient(135deg, #003db3 0%, #002680 100%);
@@ -48,55 +67,221 @@
             letter-spacing: 0.5px;
             color: #ffffff;
         }
+        .patient-layout-wrap {
+            display: flex;
+            min-height: calc(100vh - 65px);
+            background: #f8fafc;
+        }
+        .patient-sidebar {
+            width: 240px;
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+        .patient-sidebar-menu {
+            list-style: none;
+            padding: 0 12px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .patient-sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .patient-sidebar-link:hover {
+            background: #f1f5f9;
+            color: #0b63e5;
+        }
+        .patient-sidebar-link.active {
+            background: #eff6ff;
+            color: #0b63e5;
+            border-right: 3px solid #0b63e5;
+        }
+        .patient-sidebar-link .material-symbols-outlined {
+            font-size: 20px;
+        }
+        .patient-quick-upload-btn {
+            background: #006970;
+            color: #ffffff !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            margin: 16px 12px 6px;
+            transition: background 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 105, 112, 0.25);
+        }
+        .patient-quick-upload-btn:hover {
+            background: #00545a;
+        }
+        .patient-logout-link {
+            color: #dc2626 !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            margin: 0 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .patient-logout-link:hover {
+            background: #fef2f2;
+        }
+        .patient-main-content {
+            flex: 1;
+            padding: 28px 36px;
+            background: #f8fafc;
+            min-width: 0;
+        }
     </style>
 </head>
-<body style="display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0;width:100%;overflow-x:hidden;background:#ffffff;">
+<body style="display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0;width:100%;overflow-x:hidden;background:#f8fafc;font-family:'Plus Jakarta Sans', sans-serif;">
     <form id="form1" runat="server" style="display:flex;flex-direction:column;flex:1;width:100%;margin:0;padding:0;">
         
-        <!-- Public Header -->
-        <header class="site-header">
-            <div class="header-container">
-                <!-- Logo -->
-                <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="brand-logo" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
-                    <div class="common-header-brand-icon">
-                        <span class="material-symbols-outlined" style="font-size:22px;">medical_services</span>
+        <% if (IsPatientPage()) { %>
+            <!-- Patient Authenticated Header Topbar -->
+            <header class="auth-topbar" style="background:#ffffff;border-bottom:1px solid #e2e8f0;padding:12px 28px;position:sticky;top:0;z-index:100;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;">
+                    <!-- Logo / Brand -->
+                    <a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>' style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+                        <div class="common-header-brand-icon">
+                            <span class="material-symbols-outlined" style="font-size:22px;">medical_services</span>
+                        </div>
+                        <div>
+                            <span style="font-size:18px;font-weight:800;color:#0b63e5;display:block;line-height:1.1;">MedAssist AI</span>
+                            <span style="font-size:11px;color:#64748b;display:block;">Clinical Excellence</span>
+                        </div>
+                    </a>
+
+                    <!-- Top Search -->
+                    <div style="flex:1;max-width:480px;position:relative;margin:0 20px;">
+                        <span class="material-symbols-outlined" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:20px;">search</span>
+                        <input type="text" class="header-search-rounded" style="width:100%;padding:10px 16px 10px 42px;border-radius:20px;border:1px solid #e2e8f0;background:#f1f5f9;outline:none;font-size:14px;" placeholder="Search medical records, symptoms..." />
                     </div>
-                    <div>
-                        <span class="logo-text" style="font-size:18px;font-weight:800;color:#0b63e5;display:block;line-height:1.1;">MedAssist AI</span>
-                        <span style="font-size:11px;color:#64748b;display:block;">Clinical Excellence</span>
+
+                    <!-- Right Icons + User -->
+                    <div style="display:flex;align-items:center;gap:16px;">
+                        <button type="button" class="topbar-icon-btn" title="Notifications" style="background:none;border:none;cursor:pointer;color:#64748b;">
+                            <span class="material-symbols-outlined" style="font-size:22px;">notifications</span>
+                        </button>
+                        <button type="button" class="topbar-icon-btn" title="Theme" style="background:none;border:none;cursor:pointer;color:#64748b;">
+                            <span class="material-symbols-outlined" style="font-size:22px;">dark_mode</span>
+                        </button>
+                        <button type="button" class="topbar-icon-btn" title="Calendar" style="background:none;border:none;cursor:pointer;color:#64748b;">
+                            <span class="material-symbols-outlined" style="font-size:22px;">calendar_month</span>
+                        </button>
+
+                        <div class="header-v-divider"></div>
+
+                        <a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>' style="text-decoration:none;display:flex;align-items:center;gap:10px;">
+                            <span style="font-weight:700;color:#1e293b;font-size:14px;"><%= GetUserName() %></span>
+                            <div style="width:36px;height:36px;border-radius:50%;background:#0b63e5;color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(11,99,229,0.3);">
+                                R
+                            </div>
+                        </a>
                     </div>
-                </a>
-
-                <!-- Mobile Navigation Toggle -->
-                <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle menu">
-                    <span class="material-symbols-outlined">menu</span>
-                </button>
-
-                <!-- Navigation Links -->
-                <nav>
-                    <ul class="nav-menu" id="navMenu">
-                        <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="nav-link <%= GetActiveClass("Home.aspx") %>">Home</a></li>
-                        <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>' class="nav-link <%= GetActiveClass("About.aspx") %>">About</a></li>
-                        <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>' class="nav-link <%= GetActiveClass("Features.aspx") %>">Features</a></li>
-                        <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>' class="nav-link <%= GetActiveClass("HowItWorks.aspx") %>">How It Works</a></li>
-                        <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>' class="nav-link <%= GetActiveClass("Contact.aspx") %>">Contact</a></li>
-                    </ul>
-                </nav>
-
-                <!-- Header Right Actions -->
-                <div class="header-actions">
-                    <a href='<%= ResolveUrl("~/Guest/SignUp.aspx") %>' class="btn-get-started">Get Started</a>
                 </div>
+            </header>
+
+            <!-- Patient Sidebar + Main Content Layout -->
+            <div class="patient-layout-wrap" style="flex:1;">
+                <aside class="patient-sidebar">
+                    <nav style="display:flex;flex-direction:column;height:100%;justify-space-between;">
+                        <ul class="patient-sidebar-menu">
+                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("Dashboard.aspx") %>'><span class="material-symbols-outlined">grid_view</span><span>Dashboard</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("MedicineScan.aspx") %>'><span class="material-symbols-outlined">qr_code_scanner</span><span>Medicine Scanner</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ReportScan.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("ReportScan.aspx") %>'><span class="material-symbols-outlined">description</span><span>Medical Reports</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("ChatBot.aspx") %>'><span class="material-symbols-outlined">smart_toy</span><span>AI Health Assistant</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("HealthAnalytics.aspx") %>'><span class="material-symbols-outlined">analytics</span><span>Health Analytics</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("MedicineReminder.aspx") %>'><span class="material-symbols-outlined">medication</span><span>Medicine Reminder</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("Profile.aspx") %>'><span class="material-symbols-outlined">group</span><span>Family Profiles & Profile</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/NearClinic.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("NearClinic.aspx") %>'><span class="material-symbols-outlined">location_on</span><span>Clinic Location</span></a></li>
+                        </ul>
+
+                        <div style="margin-top:auto;">
+                            <a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>' class="patient-quick-upload-btn">
+                                <span class="material-symbols-outlined" style="font-size:20px;">upload_file</span>
+                                <span>Quick Upload</span>
+                            </a>
+                            <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="patient-logout-link">
+                                <span class="material-symbols-outlined" style="font-size:20px;">logout</span>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </nav>
+                </aside>
+
+                <main class="patient-main-content">
+        <% } else { %>
+            <!-- Public Guest Header -->
+            <header class="site-header">
+                <div class="header-container">
+                    <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="brand-logo" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+                        <div class="common-header-brand-icon">
+                            <span class="material-symbols-outlined" style="font-size:22px;">medical_services</span>
+                        </div>
+                        <div>
+                            <span class="logo-text" style="font-size:18px;font-weight:800;color:#0b63e5;display:block;line-height:1.1;">MedAssist AI</span>
+                            <span style="font-size:11px;color:#64748b;display:block;">Clinical Excellence</span>
+                        </div>
+                    </a>
+
+                    <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle menu">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+
+                    <nav>
+                        <ul class="nav-menu" id="navMenu">
+                            <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="nav-link <%= GetActiveClass("Home.aspx") %>">Home</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>' class="nav-link <%= GetActiveClass("About.aspx") %>">About</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>' class="nav-link <%= GetActiveClass("Features.aspx") %>">Features</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>' class="nav-link <%= GetActiveClass("HowItWorks.aspx") %>">How It Works</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>' class="nav-link <%= GetActiveClass("Contact.aspx") %>">Contact</a></li>
+                        </ul>
+                    </nav>
+
+                    <div class="header-actions">
+                        <a href='<%= ResolveUrl("~/Guest/SignUp.aspx") %>' class="btn-get-started">Get Started</a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-container" style="flex:1;">
+        <% } %>
+
+        <!-- Single Unique ContentPlaceHolder ID="MainContent" -->
+        <asp:ContentPlaceHolder ID="MainContent" runat="server">
+        </asp:ContentPlaceHolder>
+
+        <% if (IsPatientPage()) { %>
+                </main>
             </div>
-        </header>
+        <% } else { %>
+            </main>
+        <% } %>
 
-        <!-- Page Specific Content -->
-        <main class="main-container" style="flex:1;">
-            <asp:ContentPlaceHolder ID="MainContent" runat="server">
-            </asp:ContentPlaceHolder>
-        </main>
-
-        <!-- Common Blue Footer -->
+        <!-- Common Blue Footer for All Pages -->
         <footer class="common-blue-footer">
             <div style="max-width:1200px;margin:0 auto;">
                 <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:40px;margin-bottom:40px;">
@@ -123,11 +308,13 @@
                     <div>
                         <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Company</h4>
                         <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
-                            <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>'>Home</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>'>About</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>'>Features</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>'>How it Works</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>'>Contact</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Dashboard</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Scanner Hub</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Health Record</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>'>Health Analytic</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>Chat bot</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>'>Medicine Reminder</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>'>Profile</a></li>
                         </ul>
                     </div>
 
@@ -151,17 +338,5 @@
             </div>
         </footer>
     </form>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var toggleBtn = document.getElementById('mobileNavToggle');
-            var navMenu = document.getElementById('navMenu');
-            if (toggleBtn && navMenu) {
-                toggleBtn.addEventListener('click', function () {
-                    navMenu.classList.toggle('show');
-                });
-            }
-        });
-    </script>
 </body>
 </html>

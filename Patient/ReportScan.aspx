@@ -1,46 +1,238 @@
-<%@ Page Title="Report Scan" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ReportScan.aspx.cs" Inherits="MedicineAssistAI.Patient.ReportScan" %>
+<%@ Page Title="Report Scanner & Analysis" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ReportScan.aspx.cs" Inherits="MedicineAssistAI.Patient.ReportScan" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
-        .scan-container { max-width: 500px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
-        .form-group input[type="text"], .form-group input[type="file"] { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-        .error { color: #d9534f; font-size: 0.9em; margin-top: 5px; display: block; }
-        .success { color: #5cb85c; font-size: 1.1em; font-weight: bold; margin-bottom: 20px; display: block; text-align: center; }
-        .btn { background-color: #0056b3; color: white; padding: 12px 20px; border: none; cursor: pointer; width: 100%; font-size: 16px; border-radius: 4px; font-weight: bold; transition: background 0.3s; }
-        .btn:hover { background-color: #004494; }
+        .scanner-header { margin-bottom: 24px; }
+        .scanner-title { font-size: 28px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; letter-spacing: -0.5px; }
+        .scanner-subtitle { font-size: 15px; color: #64748b; margin: 0; }
+
+        .scanner-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; }
+        .scanner-tab { padding: 12px 4px; font-size: 14px; font-weight: 600; color: #64748b; text-decoration: none; position: relative; }
+        .scanner-tab.active { color: #0b63e5; font-weight: 700; }
+        .scanner-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background: #0b63e5; border-radius: 2px; }
+
+        .section-heading-title { font-size: 24px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; }
+        .section-heading-sub { font-size: 14px; color: #64748b; margin: 0 0 24px 0; max-width: 800px; line-height: 1.5; }
+
+        .report-grid { display: grid; grid-template-columns: 360px 1fr; gap: 28px; align-items: start; }
+
+        .upload-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px 24px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.02); margin-bottom: 24px; }
+        .upload-icon-circle { width: 54px; height: 54px; background: #eff6ff; border-radius: 50%; color: #0b63e5; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+
+        .recent-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; }
+        .recent-title { font-size: 11px; font-weight: 700; color: #0b63e5; text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 16px 0; }
+        .recent-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f8fafc; border-radius: 10px; margin-bottom: 10px; text-decoration: none; color: #1e293b; transition: background 0.2s; }
+        .recent-item:hover { background: #f1f5f9; }
+
+        .extracted-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .extracted-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .extracted-title { font-size: 18px; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 8px; }
+
+        .lab-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .lab-table th { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        .lab-table td { padding: 14px 12px; border-bottom: 1px solid #f1f5f9; font-weight: 500; }
+
+        .val-normal { color: #16a34a; font-weight: 700; }
+        .val-alert { color: #dc2626; font-weight: 700; }
+
+        .ai-analysis-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; }
+        .ai-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+        .ai-box { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 12px; padding: 16px; }
+        .ai-box-title { font-size: 13px; font-weight: 700; margin: 0 0 8px 0; display: flex; align-items: center; gap: 6px; }
+
+        .disclaimer-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; text-align: center; margin-top: 32px; }
+        .disclaimer-title { font-size: 13px; font-weight: 800; color: #dc2626; text-transform: uppercase; letter-spacing: 0.6px; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .disclaimer-text { font-size: 12px; color: #64748b; line-height: 1.6; margin: 0; max-width: 900px; margin: 0 auto; }
+
+        .btn-select-files { background: #006970; color: #ffffff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-select-files:hover { background: #005258; }
+
+        .form-control-custom { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 6px; box-sizing: border-box; }
+        .error { color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
+        .success { color: #16a34a; font-size: 14px; font-weight: 700; margin-bottom: 16px; display: block; text-align: center; }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="scan-container">
-        <h2 style="text-align: center; margin-bottom: 10px;">📄 Report Scan</h2>
-        <p style="text-align: center; color: #666; margin-bottom: 25px;">Upload a PDF or image of your clinical lab reports for AI simplification.</p>
-        
-        <asp:ValidationSummary ID="valSummary" runat="server" CssClass="error" HeaderText="Please fix the following errors:" />
-        <asp:Label ID="lblMessage" runat="server"></asp:Label>
+    <!-- Header Title -->
+    <div class="scanner-header">
+        <h1 class="scanner-title">Scanner Hub</h1>
+        <p class="scanner-subtitle">Instant medicine identification and prescription digitization powered by AI.</p>
+    </div>
 
-        <div class="form-group">
-            <label>Report Type / Name:</label>
-            <asp:TextBox ID="txtReportName" runat="server" placeholder="e.g. Complete Blood Count (CBC)"></asp:TextBox>
-            <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtReportName" ErrorMessage="Report name is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
+    <!-- Navigation Tabs -->
+    <div class="scanner-tabs">
+        <a href="MedicineScan.aspx" class="scanner-tab">Medicine Scanner</a>
+        <a href="MedicineScan.aspx" class="scanner-tab">Prescription Digitization</a>
+        <a href="ReportScan.aspx" class="scanner-tab active">Report Scanner</a>
+    </div>
+
+    <!-- Section Title -->
+    <div>
+        <h2 class="section-heading-title">Report Scanner & Analysis</h2>
+        <p class="section-heading-sub">Upload your clinical laboratory reports for instant AI-driven insights and easy-to-understand breakdowns of your health data.</p>
+    </div>
+
+    <asp:ValidationSummary ID="valSummary" runat="server" CssClass="error" HeaderText="Please fix the following errors:" />
+    <asp:Label ID="lblMessage" runat="server"></asp:Label>
+
+    <!-- Main Report Grid -->
+    <div class="report-grid">
+        <!-- Left Column: Upload & Recent -->
+        <div>
+            <div class="upload-card">
+                <div class="upload-icon-circle">
+                    <span class="material-symbols-outlined" style="font-size: 28px;">upload_file</span>
+                </div>
+                <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">Upload Medical Report</h3>
+                <p style="font-size: 13px; color: #64748b; margin: 0 0 20px 0; line-height: 1.5;">Drag and drop your PDF or Image reports (CBC, Liver Function, Lipid Profile, etc.)</p>
+
+                <div style="text-align: left; margin-bottom: 16px;">
+                    <label style="font-size: 12px; font-weight: 700; color: #475569;">Report Title / Name (Optional):</label>
+                    <asp:TextBox ID="txtReportName" runat="server" CssClass="form-control-custom" placeholder="e.g. CBC Blood Test Jan 2024"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtReportName" ErrorMessage="Report name is required." CssClass="error" Display="Dynamic" Enabled="false"></asp:RequiredFieldValidator>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <asp:FileUpload ID="fileUploadReport" runat="server" CssClass="form-control-custom" />
+                    <asp:RequiredFieldValidator ID="reqFile" runat="server" ControlToValidate="fileUploadReport" ErrorMessage="Please select a report file." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
+                    <asp:CustomValidator ID="cvFile" runat="server" ControlToValidate="fileUploadReport" ErrorMessage="Invalid file type. Only PDF, JPG, and PNG are allowed." CssClass="error" Display="Dynamic" OnServerValidate="cvFile_ServerValidate"></asp:CustomValidator>
+                </div>
+
+                <asp:Button ID="btnScan" runat="server" Text="Select & Process Files" CssClass="btn-select-files" OnClick="btnScan_Click" />
+
+                <p style="font-size: 11px; color: #94a3b8; margin: 16px 0 0 0;">Supported: PDF, JPG, PNG (Max 10MB)</p>
+            </div>
+
+            <div class="recent-card">
+                <div class="recent-title">Recent Analyses</div>
+                
+                <a href="#" class="recent-item">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="material-symbols-outlined" style="color: #0b63e5;">description</span>
+                        <div>
+                            <div style="font-size: 13px; font-weight: 700;">CBC_Report_Jan2024.pdf</div>
+                            <div style="font-size: 11px; color: #64748b;">Analyzed 2 days ago</div>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined" style="color: #94a3b8; font-size: 18px;">chevron_right</span>
+                </a>
+
+                <a href="#" class="recent-item">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="material-symbols-outlined" style="color: #0b63e5;">image</span>
+                        <div>
+                            <div style="font-size: 13px; font-weight: 700;">Lipid_Profile_Dec.jpg</div>
+                            <div style="font-size: 11px; color: #64748b;">Analyzed 3 weeks ago</div>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined" style="color: #94a3b8; font-size: 18px;">chevron_right</span>
+                </a>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label>Upload Document (.pdf, .jpg, .png):</label>
-            <asp:FileUpload ID="fileUploadReport" runat="server" />
-            <asp:RequiredFieldValidator ID="reqFile" runat="server" ControlToValidate="fileUploadReport" ErrorMessage="Please select a file to upload." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
-            
-            <asp:CustomValidator ID="cvFile" runat="server" ControlToValidate="fileUploadReport" 
-                ErrorMessage="Invalid file type. Only PDF and images are allowed." 
-                CssClass="error" Display="Dynamic" OnServerValidate="cvFile_ServerValidate"></asp:CustomValidator>
-        </div>
+        <!-- Right Column: Extracted Values & AI Analysis -->
+        <div>
+            <!-- Extracted Values -->
+            <div class="extracted-card">
+                <div class="extracted-header">
+                    <h3 class="extracted-title">
+                        <span class="material-symbols-outlined" style="color: #0b63e5;">analytics</span>
+                        Extracted Lab Values
+                    </h3>
+                    <span style="background: #2563eb; color: #ffffff; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;">Report: Complete Blood Count</span>
+                </div>
 
-        <asp:Button ID="btnScan" runat="server" Text="Upload & Analyze" CssClass="btn" OnClick="btnScan_Click" />
-        
-        <div style="text-align: center; margin-top: 25px;">
-            <a href="Dashboard.aspx" style="color: #666; text-decoration: none; font-weight: bold;">&larr; Back to Dashboard</a>
+                <table class="lab-table">
+                    <thead>
+                        <tr>
+                            <th>Test Description</th>
+                            <th>Value</th>
+                            <th>Normal Range</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight: 700; color: #1e293b;">Hemoglobin (Hb)</td>
+                            <td class="val-normal">14.2 g/dL</td>
+                            <td style="color: #64748b;">13.0 - 17.0 g/dL</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 700; color: #1e293b;">Vitamin D (25-OH)</td>
+                            <td class="val-alert">12.5 ng/mL</td>
+                            <td style="color: #64748b;">30.0 - 100.0 ng/mL</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 700; color: #1e293b;">Total Cholesterol</td>
+                            <td class="val-alert">245 mg/dL</td>
+                            <td style="color: #64748b;">&lt; 200 mg/dL</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: 700; color: #1e293b;">Blood Glucose (Fasting)</td>
+                            <td class="val-normal">88 mg/dL</td>
+                            <td style="color: #64748b;">70 - 100 mg/dL</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- AI Health Analysis -->
+            <div class="ai-analysis-card">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span class="material-symbols-outlined" style="color: #0b63e5;">auto_awesome</span>
+                            AI Health Analysis
+                        </h3>
+                        <p style="font-size: 12px; color: #64748b; margin: 0;">Clinical Insights powered by MedAssist-v4</p>
+                    </div>
+                </div>
+
+                <div class="ai-grid">
+                    <div class="ai-box">
+                        <div class="ai-box-title" style="color: #16a34a;">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">check_circle</span>
+                            Normal Findings
+                        </div>
+                        <p style="font-size: 12px; color: #475569; line-height: 1.5; margin: 0;">Iron levels and RBC count indicate healthy oxygen transport. Glucose levels suggest stable insulin sensitivity.</p>
+                    </div>
+
+                    <div class="ai-box">
+                        <div class="ai-box-title" style="color: #dc2626;">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">warning</span>
+                            Critical Concerns
+                        </div>
+                        <p style="font-size: 12px; color: #475569; line-height: 1.5; margin: 0;">Significant Vitamin D deficiency detected. Elevated cholesterol levels may indicate a risk for cardiovascular stress.</p>
+                    </div>
+
+                    <div class="ai-box">
+                        <div class="ai-box-title" style="color: #0b63e5;">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">lightbulb</span>
+                            Action Plan
+                        </div>
+                        <p style="font-size: 12px; color: #475569; line-height: 1.5; margin: 0 0 6px 0;">☀️ Increased sun exposure & supplements.</p>
+                        <p style="font-size: 12px; color: #475569; line-height: 1.5; margin: 0;">🏃 30 min cardio daily for heart health.</p>
+                    </div>
+                </div>
+
+                <div style="text-align: right;">
+                    <a href="#" style="font-size: 13px; font-weight: 700; color: #0b63e5; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                        <span>Download Full AI Report</span>
+                        <span class="material-symbols-outlined" style="font-size: 18px;">download</span>
+                    </a>
+                </div>
+            </div>
         </div>
+    </div>
+
+    <!-- Medical Disclaimer -->
+    <div class="disclaimer-card">
+        <div class="disclaimer-title">
+            <span class="material-symbols-outlined" style="font-size: 18px;">medical_services</span>
+            Medical Disclaimer
+        </div>
+        <p class="disclaimer-text">
+            This AI-generated analysis is for informational purposes only and does not constitute professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition. Never disregard professional medical advice or delay in seeking it because of something you have read on this platform. MedAssist AI is an assistant tool and is not intended to replace human clinical judgment.
+        </p>
     </div>
 </asp:Content>
