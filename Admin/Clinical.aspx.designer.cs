@@ -4,6 +4,6 @@ namespace MedicineAssistAI.Admin
     {
         protected global::System.Web.UI.WebControls.Label lblMessage;
         protected global::System.Web.UI.WebControls.Repeater rptLogs;
-        protected global::System.Web.UI.WebControls.Button btnViewReport;
+        protected global::System.Web.UI.WebControls.LinkButton btnViewReport;
     }
 }

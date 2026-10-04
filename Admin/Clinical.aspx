@@ -500,8 +500,10 @@
                 </div>
             </div>
 
-            <asp:Button ID="btnViewReport" runat="server" Text="View Detailed Report"
-                CssClass="btn-view-detailed" OnClick="btnViewReport_Click" />
+            <asp:LinkButton ID="btnViewReport" runat="server" CssClass="btn-view-detailed" OnClick="btnViewReport_Click" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:18px;">description</span>
+                <span>View Detailed Report</span>
+            </asp:LinkButton>
         </div>
     </div>
 

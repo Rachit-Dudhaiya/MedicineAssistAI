@@ -16,11 +16,11 @@ namespace MedicineAssistAI.Admin
         protected global::System.Web.UI.WebControls.DropDownList ddlStatusFilter;
         protected global::System.Web.UI.WebControls.DropDownList ddlVerificationFilter;
         protected global::System.Web.UI.WebControls.LinkButton btnOpenCreateModal;
-        protected global::System.Web.UI.WebControls.Button btnExport;
+        protected global::System.Web.UI.WebControls.LinkButton btnExport;
         protected global::System.Web.UI.WebControls.Repeater rptUsers;
         protected global::System.Web.UI.WebControls.Label lblCurrentCount;
         protected global::System.Web.UI.WebControls.Label lblTotalCount;
-        protected global::System.Web.UI.WebControls.Button btnViewQueue;
+        protected global::System.Web.UI.WebControls.LinkButton btnViewQueue;
         protected global::System.Web.UI.WebControls.Panel pnlCreateUserModal;
         protected global::System.Web.UI.WebControls.LinkButton btnCloseModal;
         protected global::System.Web.UI.WebControls.ValidationSummary valSummary;

@@ -8,13 +8,13 @@ namespace MedicineAssistAI.Admin
 {
     public partial class Dashboard
     {
-        protected global::System.Web.UI.WebControls.Button btnDownloadReport;
-        protected global::System.Web.UI.WebControls.Button btnEmergencyLockdown;
+        protected global::System.Web.UI.WebControls.LinkButton btnDownloadReport;
+        protected global::System.Web.UI.WebControls.LinkButton btnEmergencyLockdown;
         protected global::System.Web.UI.WebControls.Label lblMessage;
         protected global::System.Web.UI.WebControls.Label lblSystemHealth;
         protected global::System.Web.UI.WebControls.Label lblActiveSessions;
         protected global::System.Web.UI.WebControls.Label lblInferenceSpeed;
         protected global::System.Web.UI.WebControls.Label lblStorage;
-        protected global::System.Web.UI.WebControls.Button btnBroadcast;
+        protected global::System.Web.UI.WebControls.LinkButton btnBroadcast;
     }
 }

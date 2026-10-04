@@ -480,7 +480,10 @@
                 </div>
             </div>
 
-            <asp:Button ID="btnViewAllPending" runat="server" Text="View All Pending" CssClass="btn-view-all" OnClick="btnViewAllPending_Click" />
+            <asp:LinkButton ID="btnViewAllPending" runat="server" CssClass="btn-view-all" OnClick="btnViewAllPending_Click" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:18px;">pending_actions</span>
+                <span>View All Pending</span>
+            </asp:LinkButton>
         </div>
     </div>
 

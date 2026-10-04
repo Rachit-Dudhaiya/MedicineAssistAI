@@ -16,6 +16,6 @@ namespace MedicineAssistAI.Admin
         protected global::System.Web.UI.WebControls.Repeater rptContacts;
         protected global::System.Web.UI.WebControls.Label lblCurrentCount;
         protected global::System.Web.UI.WebControls.Label lblTotalCount;
-        protected global::System.Web.UI.WebControls.Button btnViewAllPending;
+        protected global::System.Web.UI.WebControls.LinkButton btnViewAllPending;
     }
 }

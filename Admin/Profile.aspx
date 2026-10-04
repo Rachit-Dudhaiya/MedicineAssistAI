@@ -400,8 +400,8 @@
                 <div class="user-info-wrap">
                     <div class="user-title-flex">
                         <h2 class="user-fullname"><asp:Label ID="lblAdminName" runat="server" Text="Rachit Dudhaiya"></asp:Label></h2>
-                        <a href="#" class="btn-export-pdf">
-                            <span class="material-symbols-outlined" style="font-size:16px;">download</span> Export PDF
+                        <a href="#" class="btn-export-pdf" onclick="downloadMyProfilePDF(); return false;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">download</span> Download My Details (PDF)
                         </a>
                     </div>
                     <div class="user-meta-sub">
@@ -431,6 +431,7 @@
                 <div class="passport-progress-fill" style="width: 85%;"></div>
             </div>
         </div>
+
     </div>
 
     <!-- Second Row: 4 Mini Stat Cards -->
@@ -639,5 +640,225 @@
             </div>
         </div>
     </div>
+
+    <script>
+        // Helper to safely resolve or dynamically load jsPDF engine
+        function getJsPdfEngine(callback) {
+            function findEngine() {
+                if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
+                if (typeof window.jsPDF === 'function') return window.jsPDF;
+                if (window.jsPDF && window.jsPDF.jsPDF) return window.jsPDF.jsPDF;
+                return null;
+            }
+
+            var engine = findEngine();
+            if (engine) {
+                callback(engine);
+                return;
+            }
+
+            var script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+            script.onload = function () {
+                var loadedEngine = findEngine();
+                if (loadedEngine) {
+                    callback(loadedEngine);
+                } else {
+                    var backupScript = document.createElement('script');
+                    backupScript.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+                    backupScript.onload = function () {
+                        callback(findEngine());
+                    };
+                    document.head.appendChild(backupScript);
+                }
+            };
+            script.onerror = function () {
+                callback(null);
+            };
+            document.head.appendChild(script);
+        }
+
+        // Helper to safely generate QR code image off-screen
+        function generateQrImageData(text, callback) {
+            function doGen() {
+                try {
+                    var tempDiv = document.createElement('div');
+                    tempDiv.style.position = 'absolute';
+                    tempDiv.style.left = '-9999px';
+                    tempDiv.style.top = '-9999px';
+                    document.body.appendChild(tempDiv);
+
+                    new QRCode(tempDiv, {
+                        text: text,
+                        width: 160,
+                        height: 160,
+                        colorDark: "#0b63e5",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+
+                    setTimeout(function () {
+                        var imgData = null;
+                        var canvas = tempDiv.querySelector('canvas');
+                        var img = tempDiv.querySelector('img');
+
+                        if (canvas && canvas.toDataURL) {
+                            try { imgData = canvas.toDataURL('image/png'); } catch (e) { }
+                        }
+                        if (!imgData && img && img.src && img.src.indexOf('data:image') === 0) {
+                            imgData = img.src;
+                        }
+
+                        if (tempDiv.parentNode) {
+                            document.body.removeChild(tempDiv);
+                        }
+                        callback(imgData);
+                    }, 100);
+                } catch (err) {
+                    console.error('QR code generation error:', err);
+                    callback(null);
+                }
+            }
+
+            if (typeof QRCode === 'undefined') {
+                var script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+                script.onload = doGen;
+                script.onerror = function () { callback(null); };
+                document.head.appendChild(script);
+            } else {
+                doGen();
+            }
+        }
+
+        // Download Profile Details + QR Code natively as PDF using jsPDF
+        function downloadMyProfilePDF() {
+            var nameVal = document.getElementById('<%= txtFullName.ClientID %>') ? document.getElementById('<%= txtFullName.ClientID %>').value : 'Rachit Dudhaiya';
+            var emailVal = document.getElementById('<%= txtEmail.ClientID %>') ? document.getElementById('<%= txtEmail.ClientID %>').value : 'admin@medicineassist.ai';
+            var phoneVal = document.getElementById('<%= txtPhone.ClientID %>') ? document.getElementById('<%= txtPhone.ClientID %>').value : '+1 (555) 019-2834';
+            var dobVal = document.getElementById('<%= txtDOB.ClientID %>') ? document.getElementById('<%= txtDOB.ClientID %>').value : '1985-06-15';
+            
+            var bloodElem = document.getElementById('<%= ddlBloodGroup.ClientID %>');
+            var bloodVal = bloodElem && bloodElem.value ? bloodElem.value : 'A+';
+
+            var heightVal = document.getElementById('<%= txtHeightInput.ClientID %>') ? document.getElementById('<%= txtHeightInput.ClientID %>').value : '182';
+            var weightVal = document.getElementById('<%= txtWeightInput.ClientID %>') ? document.getElementById('<%= txtWeightInput.ClientID %>').value : '78';
+            var addressVal = document.getElementById('<%= txtAddress.ClientID %>') ? document.getElementById('<%= txtAddress.ClientID %>').value : '742 Evergreen Terrace, San Francisco, CA';
+
+            var qrData = "MedicineAssist AI Verified Profile Pass\n" +
+                         "Name: " + (nameVal || 'Rachit Dudhaiya') + "\n" +
+                         "Email: " + (emailVal || 'admin@medicineassist.ai') + "\n" +
+                         "ID: MED-992011\n" +
+                         "Role: Administrator";
+
+            generateQrImageData(qrData, function (qrImgData) {
+                getJsPdfEngine(function (JsPdfClass) {
+                    if (!JsPdfClass) {
+                        alert('Unable to initialize PDF engine. Please check your internet connection.');
+                        return;
+                    }
+
+                    var doc = new JsPdfClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+                    // Blue Top Header Banner Box
+                    doc.setFillColor(11, 99, 229); // #0b63e5
+                    doc.rect(0, 0, 210, 36, 'F');
+
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(22);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('MedicineAssist AI', 15, 18);
+
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('VERIFIED DIGITAL HEALTH & PERSONAL PROFILE PASS', 15, 26);
+
+                    // Draw QR Code image in PDF
+                    if (qrImgData) {
+                        doc.setFillColor(255, 255, 255);
+                        doc.roundedRect(150, 42, 45, 45, 3, 3, 'FD');
+                        doc.addImage(qrImgData, 'PNG', 152.5, 44.5, 40, 40);
+                    }
+
+                    // Section Title
+                    doc.setTextColor(15, 23, 42); // #0f172a
+                    doc.setFontSize(13);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('PERSONAL & CLINICAL INFORMATION', 15, 48);
+
+                    doc.setLineWidth(0.5);
+                    doc.setDrawColor(226, 232, 240);
+                    doc.line(15, 52, 140, 52);
+
+                    // Helper to draw field boxes
+                    function drawFieldBox(x, y, w, h, label, value, valueColor) {
+                        doc.setFillColor(248, 250, 252); // #f8fafc
+                        doc.setDrawColor(226, 232, 240); // #e2e8f0
+                        doc.roundedRect(x, y, w, h, 2, 2, 'FD');
+
+                        doc.setFontSize(8);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setTextColor(100, 116, 139);
+                        doc.text(label.toUpperCase(), x + 4, y + 6);
+
+                        doc.setFontSize(11);
+                        doc.setFont('helvetica', 'bold');
+                        if (valueColor) {
+                            doc.setTextColor(valueColor[0], valueColor[1], valueColor[2]);
+                        } else {
+                            doc.setTextColor(15, 23, 42);
+                        }
+                        doc.text(String(value || 'N/A'), x + 4, y + 14);
+                    }
+
+                    // Grid Fields
+                    drawFieldBox(15, 58, 62, 18, 'Full Name', nameVal);
+                    drawFieldBox(81, 58, 62, 18, 'Email Address', emailVal);
+
+                    drawFieldBox(15, 80, 62, 18, 'Phone Number', phoneVal);
+                    drawFieldBox(81, 80, 62, 18, 'Date of Birth', dobVal);
+
+                    drawFieldBox(15, 102, 62, 18, 'Blood Group', bloodVal, [239, 68, 68]);
+                    drawFieldBox(81, 102, 62, 18, 'Height & Weight', (heightVal || '182') + ' cm / ' + (weightVal || '78') + ' kg');
+
+                    // Address Box
+                    drawFieldBox(15, 124, 128, 18, 'Home Address', addressVal);
+
+                    // Account Meta Box
+                    doc.setFillColor(248, 250, 252);
+                    doc.setDrawColor(226, 232, 240);
+                    doc.roundedRect(150, 92, 45, 50, 2, 2, 'FD');
+
+                    doc.setFontSize(8);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(100, 116, 139);
+                    doc.text('ACCOUNT META', 154, 98);
+
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(15, 23, 42);
+                    doc.text('Role: Admin', 154, 106);
+                    doc.text('ID: MED-992011', 154, 114);
+                    
+                    doc.setTextColor(16, 185, 129); // #10b981
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('● Verified', 154, 122);
+
+                    // Footer Line & Text
+                    doc.setDrawColor(226, 232, 240);
+                    doc.line(15, 155, 195, 155);
+
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(148, 163, 184);
+                    doc.text('MedicineAssist AI Healthcare System • Official Identity Pass', 15, 162);
+                    doc.text('Generated: ' + new Date().toLocaleDateString(), 150, 162);
+
+                    // Save PDF File
+                    doc.save('My_MedicineAssist_Profile_Pass.pdf');
+                });
+            });
+        }
+    </script>
 
 </asp:Content>

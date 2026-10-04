@@ -492,11 +492,15 @@
             </div>
         </div>
 
-        <div class="action-btns">
-            <asp:LinkButton ID="btnOpenCreateModal" runat="server" CssClass="btn-create-user" OnClick="btnOpenCreateModal_Click">
-                <span>👤+</span> Create User
+        <div class="action-btns" style="display:flex;gap:10px;">
+            <asp:LinkButton ID="btnOpenCreateModal" runat="server" CssClass="btn-create-user" OnClick="btnOpenCreateModal_Click" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:18px;">person_add</span>
+                <span>Create User</span>
             </asp:LinkButton>
-            <asp:Button ID="btnExport" runat="server" Text="⤓ Export" CssClass="btn-export" OnClick="btnExport_Click" />
+            <asp:LinkButton ID="btnExport" runat="server" CssClass="btn-export" OnClick="btnExport_Click" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:18px;">download</span>
+                <span>Export</span>
+            </asp:LinkButton>
         </div>
     </div>
 
@@ -624,13 +628,16 @@
                     </div>
                 </div>
 
-                <asp:Button ID="btnViewQueue" runat="server" Text="View Queue →" CssClass="btn-view-queue" OnClick="btnViewQueue_Click" />
+                <asp:LinkButton ID="btnViewQueue" runat="server" CssClass="btn-view-queue" OnClick="btnViewQueue_Click" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;">
+                    <span>View Queue</span>
+                    <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+                </asp:LinkButton>
             </div>
 
             <!-- Security Alerts & Open Tickets -->
             <div class="double-stats">
                 <div class="mini-stat-box">
-                    <div style="font-size:16px;margin-bottom:4px;">🛡</div>
+                    <div style="margin-bottom:4px;"><span class="material-symbols-outlined" style="font-size:22px;color:#0b63e5;">shield</span></div>
                     <div class="mini-stat-val">12</div>
                     <div class="mini-stat-lbl">Security Alerts</div>
                 </div>

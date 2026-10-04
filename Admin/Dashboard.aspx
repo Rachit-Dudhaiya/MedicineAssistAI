@@ -35,12 +35,15 @@
             <h1 class="page-title">Executive Overview</h1>
             <p class="page-subtitle">Live operational telemetry across active clusters</p>
         </div>
-        <div class="page-header-actions">
-            <asp:Button ID="btnDownloadReport" runat="server" Text="⬇ Download System Report"
-                CssClass="btn-primary" OnClick="btnDownloadReport_Click" />
-            <asp:Button ID="btnEmergencyLockdown" runat="server" Text="✦ Emergency Lockdown"
-                CssClass="btn-secondary" OnClick="btnEmergencyLockdown_Click"
-                OnClientClick="return confirm('Activate emergency lockdown?');" />
+        <div class="page-header-actions" style="display:flex;gap:10px;">
+            <asp:LinkButton ID="btnDownloadReport" runat="server" CssClass="btn-primary" OnClick="btnDownloadReport_Click" OnClientClick="downloadDashboardPDF(); return false;" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:18px;">download</span>
+                <span>Download System Report</span>
+            </asp:LinkButton>
+            <asp:LinkButton ID="btnEmergencyLockdown" runat="server" CssClass="btn-secondary" OnClick="btnEmergencyLockdown_Click" OnClientClick="return confirm('Activate emergency lockdown?');" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:18px;">lock</span>
+                <span>Emergency Lockdown</span>
+            </asp:LinkButton>
         </div>
     </div>
 
@@ -176,13 +179,17 @@
     <!-- Broadcast + Node Cluster -->
     <div class="content-grid-2">
         <div class="card" style="display:flex;align-items:center;gap:18px;">
-            <div style="width:44px;height:44px;background:#eff6ff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#0b63e5;font-size:22px;">📢</div>
+            <div style="width:44px;height:44px;background:#eff6ff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#0b63e5;">
+                <span class="material-symbols-outlined" style="font-size:24px;color:#0b63e5;">campaign</span>
+            </div>
             <div style="flex:1;">
                 <div style="font-size:15px;font-weight:700;color:#0f172a;">Broadcast System Message</div>
                 <div style="font-size:12px;color:#94a3b8;">Notify all active users about maintenance or outages</div>
             </div>
-            <asp:Button ID="btnBroadcast" runat="server" Text="Broadcast Message"
-                CssClass="btn-dark" OnClick="btnBroadcast_Click" />
+            <asp:LinkButton ID="btnBroadcast" runat="server" CssClass="btn-dark" OnClick="btnBroadcast_Click" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:18px;">campaign</span>
+                <span>Broadcast Message</span>
+            </asp:LinkButton>
         </div>
         <div class="card" style="background:#f8fafc;">
             <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;color:#10b981;margin-bottom:8px;">● NODE CLUSTER STATUS</div>
@@ -271,6 +278,36 @@
                 });
             }
         });
+
+        // Dynamic Client-Side PDF Generator using html2pdf & jsPDF
+        function downloadDashboardPDF() {
+            var element = document.querySelector('.main-content-area') || document.querySelector('form') || document.body;
+            
+            // Show temporary loading indicator
+            var btn = document.getElementById('<%= btnDownloadReport.ClientID %>');
+            var originalText = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">sync</span> Generating PDF...';
+            }
+
+            var opt = {
+                margin:       [0.4, 0.4, 0.4, 0.4],
+                filename:     'MedicineAssist_Executive_System_Report.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(function() {
+                if (btn) {
+                    btn.innerHTML = originalText;
+                }
+            }).catch(function() {
+                if (btn) {
+                    btn.innerHTML = originalText;
+                }
+            });
+        }
     </script>
 
 </asp:Content>
