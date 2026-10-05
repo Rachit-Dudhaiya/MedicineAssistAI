@@ -7,7 +7,7 @@ using System.Data.SqlClient;
 namespace MedicineAssistAI.Patient
 {
     // Inherits BasePage for Auth verification
-    public partial class Profile : BasePage
+    public partial class PatientProfile : BasePage
     {
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -19,6 +19,7 @@ namespace MedicineAssistAI.Patient
 
         private void LoadUserProfile()
         {
+            if (Session["UserID"] == null) return;
             try
             {
                 // Note: Assumes `Phone` column has been added to Users table
@@ -86,6 +87,16 @@ namespace MedicineAssistAI.Patient
                 }
             }
         }
+
+        public string GetPatientFullName()
+        {
+            if (Session["UserName"] != null && !string.IsNullOrWhiteSpace(Session["UserName"].ToString()))
+            {
+                return Session["UserName"].ToString();
+            }
+            return "Rachit Dudhaiya";
+        }
     }
 }
+
 

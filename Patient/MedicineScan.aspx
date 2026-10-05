@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
         .scanner-header { margin-bottom: 24px; }
-        .scanner-title { font-size: 28px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; letter-spacing: -0.5px; }
+        .scanner-title { font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; letter-spacing: -0.5px; }
         .scanner-subtitle { font-size: 15px; color: #64748b; margin: 0; }
 
         .scanner-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; }
@@ -13,43 +13,63 @@
 
         .scan-grid { display: grid; grid-template-columns: 1fr 380px; gap: 28px; align-items: start; }
 
-        .camera-box { background: #6b6360; border-radius: 16px; padding: 48px 24px; text-align: center; color: #ffffff; position: relative; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
-        .camera-icon-wrap { width: 56px; height: 56px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
-        .camera-title { font-size: 20px; font-weight: 700; margin: 0 0 6px 0; }
-        .camera-sub { font-size: 13px; color: #cbd5e1; margin: 0; }
+        .camera-box { background: #847a76; border-radius: 16px; padding: 54px 24px; text-align: center; color: #ffffff; position: relative; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+        .camera-icon-wrap { width: 56px; height: 56px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+        .camera-title { font-size: 20px; font-weight: 800; margin: 0 0 6px 0; }
+        .camera-sub { font-size: 13px; color: #e2e8f0; margin: 0; }
 
         .camera-actions { display: flex; gap: 12px; align-items: center; justify-content: center; }
-        .btn-take-photo { background: #006970; color: #ffffff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.2s; }
-        .btn-take-photo:hover { background: #005258; }
+        .btn-take-photo { background: #006970; color: #ffffff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.2); }
+        .btn-take-photo:hover { background: #00545a; }
         .btn-flash { width: 44px; height: 44px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #0b63e5; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-        .dropzone-box { border: 2px dashed #93c5fd; background: #f0f7ff; border-radius: 16px; padding: 32px 24px; text-align: center; transition: all 0.2s; }
+        .dropzone-box { border: 2px dashed #93c5fd; background: #f0f7ff; border-radius: 16px; padding: 36px 24px; text-align: center; transition: all 0.2s; }
         .dropzone-box:hover { border-color: #0b63e5; background: #e0f2fe; }
 
-        .result-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
+        .result-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 28px; box-shadow: 0 4px 14px rgba(0,0,0,0.02); }
         .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
         .result-title { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0; }
-        .match-badge { background: #dcfce7; color: #15803d; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+        .match-badge { background: #dcfce7; color: #15803d; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
 
-        .med-name { font-size: 20px; font-weight: 800; color: #0b63e5; margin: 0 0 16px 0; }
+        .med-name { font-size: 20px; font-weight: 800; color: #0b63e5; margin: 0 0 20px 0; }
         .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-        .meta-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-        .meta-val { font-size: 14px; font-weight: 700; color: #1e293b; }
+        .meta-label { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+        .meta-val { font-size: 14px; font-weight: 800; color: #0f172a; }
 
         .uses-box { background: #f0f4ff; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
-        .uses-title { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-        .uses-text { font-size: 13px; color: #334155; line-height: 1.5; margin: 0; }
+        .uses-title { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+        .uses-text { font-size: 12px; color: #334155; line-height: 1.5; margin: 0; }
 
-        .side-effects-title { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
-        .side-effects-list { list-style: none; padding: 0; margin: 0 0 24px 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #475569; }
-        .side-effects-list li::before { content: '• '; color: #ef4444; font-weight: bold; }
+        .side-effects-title { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+        .side-effects-list { list-style: none; padding: 0; margin: 0 0 24px 0; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #475569; }
+        .side-effects-list li { display: flex; align-items: center; gap: 6px; }
+        .side-effects-list li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; display: inline-block; }
 
-        .btn-add-medicine { width: 100%; background: #0b63e5; color: #ffffff; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 0.2s; text-decoration: none; }
+        .btn-add-medicine { width: 100%; background: #0b63e5; color: #ffffff; border: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 0.2s; text-decoration: none; box-shadow: 0 4px 12px rgba(11,99,229,0.25); }
         .btn-add-medicine:hover { background: #084db8; }
 
         .form-control-custom { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 6px; box-sizing: border-box; }
         .error { color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
         .success { color: #16a34a; font-size: 14px; font-weight: 700; margin-bottom: 16px; display: block; text-align: center; }
+
+        .floating-chat-fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #006970;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 105, 112, 0.4);
+            text-decoration: none;
+            z-index: 900;
+            transition: transform 0.2s;
+        }
+        .floating-chat-fab:hover { transform: scale(1.08); }
     </style>
 </asp:Content>
 
@@ -101,12 +121,12 @@
                 </div>
                 <h4 style="font-size: 15px; font-weight: 700; color: #1e293b; margin: 0 0 4px 0;">Drag & drop medicine photos here</h4>
                 <p style="font-size: 12px; color: #64748b; margin: 0 0 16px 0;">Supports JPG, PNG (Max 10MB)</p>
+                <a href="javascript:void(0);" onclick="document.getElementById('<%= fileUploadMedicine.ClientID %>').click();" style="font-size:13px;font-weight:700;color:#0b63e5;text-decoration:none;">Browse Files</a>
 
-                <div style="max-width: 320px; margin: 0 auto; text-align: left;">
+                <div style="max-width: 320px; margin: 16px auto 0; text-align: left;">
                     <div style="margin-bottom: 12px;">
-                        <label style="font-size: 12px; font-weight: 700; color: #475569;">Medicine Name or Description (Optional):</label>
+                        <label style="font-size: 12px; font-weight: 700; color: #475569;">Medicine Name (Optional):</label>
                         <asp:TextBox ID="txtMedicineName" runat="server" CssClass="form-control-custom" placeholder="e.g. Lipitor (Atorvastatin)"></asp:TextBox>
-                        <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtMedicineName" ErrorMessage="Medicine name is required." CssClass="error" Display="Dynamic" Enabled="false"></asp:RequiredFieldValidator>
                     </div>
 
                     <div style="margin-bottom: 16px;">
@@ -134,22 +154,22 @@
 
             <div class="meta-row">
                 <div>
-                    <div class="meta-label">Manufacturer</div>
+                    <div class="meta-label">MANUFACTURER</div>
                     <div class="meta-val">Pfizer Inc.</div>
                 </div>
                 <div>
-                    <div class="meta-label">Dose Type</div>
+                    <div class="meta-label">DOSE TYPE</div>
                     <div class="meta-val">Tablet (20mg)</div>
                 </div>
             </div>
 
             <div class="uses-box">
-                <div class="uses-title">Primary Uses</div>
+                <div class="uses-title">PRIMARY USES</div>
                 <p class="uses-text">Used to treat high cholesterol and to lower the risk of stroke, heart attack, or other heart complications in people with type 2 diabetes.</p>
             </div>
 
             <div>
-                <div class="side-effects-title">Common Side Effects</div>
+                <div class="side-effects-title">COMMON SIDE EFFECTS</div>
                 <ul class="side-effects-list">
                     <li>Muscle pain or weakness</li>
                     <li>Mild nausea or stomach pain</li>
@@ -163,4 +183,10 @@
             </button>
         </div>
     </div>
+
+    <!-- Floating Chat FAB -->
+    <a href="ChatBot.aspx" class="floating-chat-fab" title="AI Health Assistant">
+        <span class="material-symbols-outlined" style="font-size:26px;">smart_toy</span>
+    </a>
 </asp:Content>
+

@@ -13,7 +13,7 @@ namespace MedicineAssistAI.Data
             {
                 return ConfigurationManager.ConnectionStrings["SqlConnection"].ConnectionString;
             }
-            return @"Server=(localdb)\mssqllocaldb;Database=MedicineAssistDB;Trusted_Connection=True;";
+            return @"Server=(localdb)\mssqllocaldb;Database=MedicineAssistDB;Trusted_Connection=True;Connect Timeout=2;";
         }
 
         public static SqlConnection GetConnection()
