@@ -258,16 +258,10 @@
                 <main class="patient-main-content">
         <% } else { %>
             <!-- Public Guest Header -->
-            <header class="site-header">
-                <div class="header-container">
-                    <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="brand-logo" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
-                        <div class="common-header-brand-icon">
-                            <span class="material-symbols-outlined" style="font-size:22px;">medical_services</span>
-                        </div>
-                        <div>
-                            <span class="logo-text" style="font-size:18px;font-weight:800;color:#0b63e5;display:block;line-height:1.1;">MedAssist AI</span>
-                            <span style="font-size:11px;color:#64748b;display:block;">Clinical Excellence</span>
-                        </div>
+            <header class="site-header" style="background:#ffffff; border-bottom:1px solid #e2e8f0; position:sticky; top:0; z-index:1000;">
+                <div class="header-container" style="max-width:100%; margin:0 auto; padding:16px 15%; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box;">
+                    <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="brand-logo" style="display:flex; align-items:center; text-decoration:none; gap:6px;">
+                        <span style="font-size:22px; font-weight:800; color:#004bb5; letter-spacing:-0.5px;">MedAssist <span style="color:#00a896;">AI</span></span>
                     </a>
 
                     <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle menu">
@@ -275,22 +269,22 @@
                     </button>
 
                     <nav>
-                        <ul class="nav-menu" id="navMenu">
-                            <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="nav-link <%= GetActiveClass("Home.aspx") %>">Home</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>' class="nav-link <%= GetActiveClass("About.aspx") %>">About</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>' class="nav-link <%= GetActiveClass("Features.aspx") %>">Features</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>' class="nav-link <%= GetActiveClass("HowItWorks.aspx") %>">How It Works</a></li>
-                            <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>' class="nav-link <%= GetActiveClass("Contact.aspx") %>">Contact</a></li>
+                        <ul class="nav-menu" id="navMenu" style="display:flex; align-items:center; gap:36px; list-style:none; margin:0; padding:0;">
+                            <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="nav-link <%= GetActiveClass("Home.aspx") %>" style="text-decoration:none; font-size:15px; font-weight:600; color:#475569;">Home</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>' class="nav-link <%= GetActiveClass("About.aspx") %>" style="text-decoration:none; font-size:15px; font-weight:600; color:#475569;">About</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>' class="nav-link <%= GetActiveClass("Features.aspx") %>" style="text-decoration:none; font-size:15px; font-weight:600; color:#475569;">Features</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>' class="nav-link <%= GetActiveClass("HowItWorks.aspx") %>" style="text-decoration:none; font-size:15px; font-weight:600; color:#475569;">How It Works</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>' class="nav-link <%= GetActiveClass("Contact.aspx") %>" style="text-decoration:none; font-size:15px; font-weight:600; color:#475569;">Contact</a></li>
                         </ul>
                     </nav>
 
                     <div class="header-actions">
-                        <a href='<%= ResolveUrl("~/Guest/SignUp.aspx") %>' class="btn-get-started">Get Started</a>
+                        <a href='<%= ResolveUrl("~/Guest/SignIn.aspx") %>' class="btn-get-started" style="background:#006970; color:#ffffff; padding:10px 24px; border-radius:30px; font-weight:700; font-size:14px; text-decoration:none; transition:all 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.25);">Get Started</a>
                     </div>
                 </div>
             </header>
 
-            <main class="main-container" style="flex:1;">
+            <main class="main-container guest-main-layout" style="flex:1; padding:40px 15%; box-sizing:border-box; width:100%;">
         <% } %>
 
         <!-- Single Unique ContentPlaceHolder ID="MainContent" -->
@@ -305,12 +299,12 @@
         <% } %>
 
         <!-- Common Blue Footer for All Pages -->
-        <footer class="common-blue-footer">
+        <footer class="common-blue-footer" style="background: linear-gradient(135deg, #003db3 0%, #002680 100%); color: #ffffff; padding: 48px 15% 24px; margin-top: auto; width: 100%; box-sizing: border-box;">
             <div style="max-width:1200px;margin:0 auto;">
                 <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:40px;margin-bottom:40px;">
                     <!-- Brand Column -->
                     <div>
-                        <h2 style="font-size:24px;font-weight:800;color:#ffffff;margin:0 0 12px 0;">MedAssist AI</h2>
+                        <h2 style="font-size:24px;font-weight:800;color:#ffffff;margin:0 0 12px 0;">MedAssist <span style="color:#2dd4bf;">AI</span></h2>
                         <p style="font-size:13px;color:#93c5fd;line-height:1.6;max-width:280px;margin:0;">
                             Precision care through technology. We build the bridges between data and human empathy.
                         </p>
@@ -320,10 +314,10 @@
                     <div>
                         <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Platform</h4>
                         <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
-                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Clinical Dashboard</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Precision Scanners</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>AI Scribe Assistant</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Integrations Hub</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>' style="color:#93c5fd;text-decoration:none;">Clinical Dashboard</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>' style="color:#93c5fd;text-decoration:none;">Precision Scanners</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>' style="color:#93c5fd;text-decoration:none;">AI Scribe Assistant</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>' style="color:#93c5fd;text-decoration:none;">Integrations Hub</a></li>
                         </ul>
                     </div>
 
@@ -331,13 +325,11 @@
                     <div>
                         <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Company</h4>
                         <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
-                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Dashboard</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Scanner Hub</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Health Record</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>'>Health Analytic</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>Chat bot</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>'>Medicine Reminder</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>'>Profile</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' style="color:#93c5fd;text-decoration:none;">Home</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>' style="color:#93c5fd;text-decoration:none;">About</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>' style="color:#93c5fd;text-decoration:none;">Features</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>' style="color:#93c5fd;text-decoration:none;">How it Works</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>' style="color:#93c5fd;text-decoration:none;">Contact</a></li>
                         </ul>
                     </div>
 
@@ -354,8 +346,8 @@
                 <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:12px;color:#93c5fd;">
                     <div>&copy; 2024 HealAI Systems. Clinical excellence through machine intelligence.</div>
                     <div style="display:flex;gap:12px;">
-                        <span class="footer-badge-pill">HIPAA COMPLIANT</span>
-                        <span class="footer-badge-pill">GDPR CERTIFIED</span>
+                        <span class="footer-badge-pill" style="border: 1px solid #3b82f6; border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 700; color: #ffffff;">HIPAA COMPLIANT</span>
+                        <span class="footer-badge-pill" style="border: 1px solid #3b82f6; border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 700; color: #ffffff;">GDPR CERTIFIED</span>
                     </div>
                 </div>
             </div>

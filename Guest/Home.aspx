@@ -98,7 +98,7 @@
                 </p>
 
                 <div class="hero-action-btns">
-                    <a href="SignUp.aspx" class="btn-hero-primary">Get Started</a>
+                    <a href="SignIn.aspx" class="btn-hero-primary">Get Started</a>
                     <a href="HowItWorks.aspx" class="btn-hero-outline">Learn More</a>
                 </div>
             </div>
@@ -297,36 +297,49 @@
                 <p class="section-subtitle">Seamlessly transition to a tech-enabled health lifestyle in four simple steps.</p>
             </div>
 
-            <div class="how-timeline-wrap">
-                <div class="timeline-step-row">
-                    <div class="timeline-num">1</div>
-                    <div>
-                        <h4 class="timeline-step-title">Create Account</h4>
-                        <p class="timeline-step-desc">Securely register with your email and set up your private health profile.</p>
-                    </div>
-                </div>
+            <div style="max-width: 800px; margin: 0 auto; position: relative; padding: 20px 0;">
+                <!-- Vertical Line -->
+                <div style="position: absolute; left: 50%; top: 40px; bottom: 40px; width: 3px; background: #cbd5e1; transform: translateX(-50%); z-index: 1;"></div>
 
-                <div class="timeline-step-row">
-                    <div class="timeline-num" style="background: #006970;">2</div>
-                    <div>
-                        <h4 class="timeline-step-title">Add Medicines</h4>
-                        <p class="timeline-step-desc">Input current prescriptions manually or scan the packaging with your camera.</p>
+                <div style="display: flex; flex-direction: column; gap: 40px; position: relative; z-index: 2;">
+                    <!-- Step 1 -->
+                    <div style="display: grid; grid-template-columns: 1fr 60px 1fr; align-items: center; gap: 20px;">
+                        <div style="text-align: right;">
+                            <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Create Account</h4>
+                            <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.5;">Securely register with your email and set up your private health profile.</p>
+                        </div>
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: #0b63e5; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; margin: 0 auto; box-shadow: 0 4px 10px rgba(11,99,229,0.25);">1</div>
+                        <div></div>
                     </div>
-                </div>
 
-                <div class="timeline-step-row">
-                    <div class="timeline-num" style="background: #16a34a;">3</div>
-                    <div>
-                        <h4 class="timeline-step-title">Upload Reports</h4>
-                        <p class="timeline-step-desc">Digitize medical records, lab reports, and doctor's notes for AI analysis.</p>
+                    <!-- Step 2 -->
+                    <div style="display: grid; grid-template-columns: 1fr 60px 1fr; align-items: center; gap: 20px;">
+                        <div></div>
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: #006970; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; margin: 0 auto; box-shadow: 0 4px 10px rgba(0,105,112,0.25);">2</div>
+                        <div style="text-align: left;">
+                            <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Add Medicines</h4>
+                            <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.5;">Input current prescriptions manually or scan the packaging with your camera.</p>
+                        </div>
                     </div>
-                </div>
 
-                <div class="timeline-step-row">
-                    <div class="timeline-num" style="background: #0284c7;">4</div>
-                    <div>
-                        <h4 class="timeline-step-title">Receive Insights</h4>
-                        <p class="timeline-step-desc">Get a clear understanding of your health data with actionable AI-driven summaries.</p>
+                    <!-- Step 3 -->
+                    <div style="display: grid; grid-template-columns: 1fr 60px 1fr; align-items: center; gap: 20px;">
+                        <div style="text-align: right;">
+                            <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Upload Reports</h4>
+                            <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.5;">Digitize medical records, lab reports, and doctor's notes for AI analysis.</p>
+                        </div>
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: #16a34a; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; margin: 0 auto; box-shadow: 0 4px 10px rgba(22,163,74,0.25);">3</div>
+                        <div></div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div style="display: grid; grid-template-columns: 1fr 60px 1fr; align-items: center; gap: 20px;">
+                        <div></div>
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: #0284c7; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; margin: 0 auto; box-shadow: 0 4px 10px rgba(2,132,199,0.25);">4</div>
+                        <div style="text-align: left;">
+                            <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Receive Insights</h4>
+                            <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.5;">Get a clear understanding of your health data with actionable AI-driven summaries.</p>
+                        </div>
                     </div>
                 </div>
             </div>

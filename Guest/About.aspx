@@ -132,27 +132,39 @@
 
             <div class="team-grid">
                 <div class="team-card">
-                    <div class="team-avatar-box">SC</div>
+                    <div style="width: 100%; height: 220px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); display: flex; align-items: center; justify-content: center;">
+                        <span class="material-symbols-outlined" style="font-size: 72px; color: #0284c7;">account_circle</span>
+                    </div>
                     <h3 class="team-name">Dr. Sarah Chen</h3>
                     <p class="team-role">CEO & Founder</p>
+                    <div style="margin-top: 8px;"><span class="material-symbols-outlined" style="font-size: 16px; color: #94a3b8; cursor: pointer;">share</span></div>
                 </div>
 
                 <div class="team-card">
-                    <div class="team-avatar-box" style="background: #eff6ff;">MT</div>
+                    <div style="width: 100%; height: 220px; background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); display: flex; align-items: center; justify-content: center;">
+                        <span class="material-symbols-outlined" style="font-size: 72px; color: #475569;">account_circle</span>
+                    </div>
                     <h3 class="team-name">Marcus Thorne</h3>
                     <p class="team-role">CTO</p>
+                    <div style="margin-top: 8px;"><span class="material-symbols-outlined" style="font-size: 16px; color: #94a3b8; cursor: pointer;">share</span></div>
                 </div>
 
                 <div class="team-card">
-                    <div class="team-avatar-box">ER</div>
+                    <div style="width: 100%; height: 220px; background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%); display: flex; align-items: center; justify-content: center;">
+                        <span class="material-symbols-outlined" style="font-size: 72px; color: #0d9488;">account_circle</span>
+                    </div>
                     <h3 class="team-name">Dr. Elena Rodriguez</h3>
                     <p class="team-role">Chief Medical Officer</p>
+                    <div style="margin-top: 8px;"><span class="material-symbols-outlined" style="font-size: 16px; color: #94a3b8; cursor: pointer;">share</span></div>
                 </div>
 
                 <div class="team-card">
-                    <div class="team-avatar-box" style="background: #eff6ff;">JV</div>
+                    <div style="width: 100%; height: 220px; background: linear-gradient(135deg, #fae8ff 0%, #f5d0fe 100%); display: flex; align-items: center; justify-content: center;">
+                        <span class="material-symbols-outlined" style="font-size: 72px; color: #c084fc;">account_circle</span>
+                    </div>
                     <h3 class="team-name">Julian Vane</h3>
                     <p class="team-role">Head of Design</p>
+                    <div style="margin-top: 8px;"><span class="material-symbols-outlined" style="font-size: 16px; color: #94a3b8; cursor: pointer;">share</span></div>
                 </div>
             </div>
         </div>
@@ -163,33 +175,54 @@
                 <h2 style="font-size: 32px; font-weight: 800; color: #0f172a; margin: 0;">The Journey</h2>
             </div>
 
-            <div class="journey-timeline-wrap">
-                <div style="position: relative;">
-                    <div class="journey-node"></div>
-                    <div class="journey-year-tag">2021 — THE GENESIS</div>
-                    <h4 class="journey-event-title">Founded in Palo Alto</h4>
-                    <p class="journey-event-desc">A team of 5 doctors and engineers starts building the first LLM trained exclusively on peer-reviewed medical journals.</p>
-                </div>
+            <div style="max-width: 800px; margin: 0 auto; position: relative; padding: 20px 0;">
+                <!-- Center Line -->
+                <div style="position: absolute; left: 50%; top: 20px; bottom: 20px; width: 2px; background: #006970; transform: translateX(-50%); z-index: 1;"></div>
 
-                <div style="position: relative;">
-                    <div class="journey-node" style="background: #006970;"></div>
-                    <div class="journey-year-tag" style="color: #006970;">2022 — ALPHA TESTING</div>
-                    <h4 class="journey-event-title">Clinical Pilot Programs</h4>
-                    <p class="journey-event-desc">First implementation in 3 major regional hospitals, reducing administrative charting time by 45%.</p>
-                </div>
+                <div style="display: flex; flex-direction: column; gap: 40px; position: relative; z-index: 2;">
+                    <!-- 2021 -->
+                    <div style="display: grid; grid-template-columns: 1fr 40px 1fr; align-items: center; gap: 20px;">
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div style="font-size: 11px; font-weight: 800; color: #16a34a; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">2021 — THE GENESIS</div>
+                            <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">Founded in Palo Alto</h4>
+                            <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">A team of 5 doctors and engineers starts building the first LLM trained exclusively on peer-reviewed medical journals.</p>
+                        </div>
+                        <div style="width: 14px; height: 14px; border-radius: 50%; background: #ffffff; border: 3px solid #16a34a; margin: 0 auto;"></div>
+                        <div></div>
+                    </div>
 
-                <div style="position: relative;">
-                    <div class="journey-node" style="background: #16a34a;"></div>
-                    <div class="journey-year-tag" style="color: #16a34a;">2023 — EXPANSION</div>
-                    <h4 class="journey-event-title">Series A & Global Launch</h4>
-                    <p class="journey-event-desc">Secured $25M in funding to scale AI infrastructure and launch the consumer-facing health organizer app.</p>
-                </div>
+                    <!-- 2022 -->
+                    <div style="display: grid; grid-template-columns: 1fr 40px 1fr; align-items: center; gap: 20px;">
+                        <div></div>
+                        <div style="width: 14px; height: 14px; border-radius: 50%; background: #ffffff; border: 3px solid #0b63e5; margin: 0 auto;"></div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div style="font-size: 11px; font-weight: 800; color: #0b63e5; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">2022 — ALPHA TESTING</div>
+                            <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">Clinical Pilot Programs</h4>
+                            <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">First implementation in 3 major regional hospitals, reducing administrative charting time by 45%.</p>
+                        </div>
+                    </div>
 
-                <div style="position: relative;">
-                    <div class="journey-node" style="background: #0284c7;"></div>
-                    <div class="journey-year-tag" style="color: #0284c7;">PRESENT — THE STANDARD</div>
-                    <h4 class="journey-event-title">Precision Care for All</h4>
-                    <p class="journey-event-desc">Serving over 1M users and 500+ clinics worldwide with HIPAA-compliant intelligence.</p>
+                    <!-- 2023 -->
+                    <div style="display: grid; grid-template-columns: 1fr 40px 1fr; align-items: center; gap: 20px;">
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div style="font-size: 11px; font-weight: 800; color: #16a34a; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">2023 — EXPANSION</div>
+                            <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">Series A & Global Launch</h4>
+                            <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">Secured $25M in funding to scale AI infrastructure and launch the consumer-facing health organizer app.</p>
+                        </div>
+                        <div style="width: 14px; height: 14px; border-radius: 50%; background: #ffffff; border: 3px solid #16a34a; margin: 0 auto;"></div>
+                        <div></div>
+                    </div>
+
+                    <!-- Present -->
+                    <div style="display: grid; grid-template-columns: 1fr 40px 1fr; align-items: center; gap: 20px;">
+                        <div></div>
+                        <div style="width: 14px; height: 14px; border-radius: 50%; background: #ffffff; border: 3px solid #0b63e5; margin: 0 auto;"></div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div style="font-size: 11px; font-weight: 800; color: #0b63e5; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">PRESENT — THE STANDARD</div>
+                            <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">Precision Care for All</h4>
+                            <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">Serving over 1M users and 500+ clinics worldwide with HIPAA-compliant intelligence.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -199,7 +232,7 @@
             <h2 class="callout-title">Ready to organize your health?</h2>
             <p class="callout-sub">Join thousands of patients and providers who have switched to the future of healthcare data management.</p>
             <div class="callout-btns">
-                <a href="SignUp.aspx" class="btn-hero-primary">Get Started Free</a>
+                <a href="SignIn.aspx" class="btn-hero-primary">Get Started Free</a>
                 <a href="HowItWorks.aspx" class="btn-hero-outline" style="border-color: #ffffff; color: #ffffff;">How It Works</a>
             </div>
         </div>

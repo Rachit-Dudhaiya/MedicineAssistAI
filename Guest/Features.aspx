@@ -216,7 +216,7 @@
             <h2 style="font-size:32px; font-weight:800; margin:0 0 12px 0;">Ready for Smarter Care?</h2>
             <p style="font-size:15px; opacity:0.9; margin:0 0 28px 0;">Join thousands of healthcare professionals and patients who trust MedAssist AI for precision medical management.</p>
             <div style="display:flex; justify-content:center; gap:14px;">
-                <a href="SignUp.aspx" style="background:#ffffff; color:#0b63e5; padding:12px 28px; border-radius:30px; font-weight:800; text-decoration:none;">Get Started Free</a>
+                <a href="SignIn.aspx" style="background:#ffffff; color:#0b63e5; padding:12px 28px; border-radius:30px; font-weight:800; text-decoration:none;">Get Started Free</a>
                 <a href="HowItWorks.aspx" style="border:1px solid #ffffff; color:#ffffff; padding:12px 28px; border-radius:30px; font-weight:700; text-decoration:none;">How It Works</a>
             </div>
         </div>
