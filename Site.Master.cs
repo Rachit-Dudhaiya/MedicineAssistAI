@@ -10,6 +10,12 @@ namespace MedicineAssistAI
         {
         }
 
+        public bool IsPatientPage()
+        {
+            string path = Request.Url.AbsolutePath;
+            return path.IndexOf("/Patient/", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         public string GetActiveClass(string pageName)
         {
             string currentPath = Request.Url.AbsolutePath;
@@ -28,5 +34,28 @@ namespace MedicineAssistAI
 
             return string.Empty;
         }
+
+        public string GetSidebarActiveClass(string pageName)
+        {
+            string currentPath = Request.Url.AbsolutePath;
+            string currentPage = Path.GetFileName(currentPath);
+
+            if (string.Equals(currentPage, pageName, StringComparison.OrdinalIgnoreCase))
+            {
+                return "active";
+            }
+
+            return string.Empty;
+        }
+
+        public string GetUserName()
+        {
+            if (Session["UserName"] != null && !string.IsNullOrWhiteSpace(Session["UserName"].ToString()))
+            {
+                return Session["UserName"].ToString();
+            }
+            return "Rachit";
+        }
     }
 }
+

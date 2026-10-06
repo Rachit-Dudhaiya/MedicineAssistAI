@@ -61,31 +61,8 @@ Both members integrate through Git branches and test against the same Web Forms 
   │   └── ContactManagement.aspx
   ├── All Pages/
   │   ├── Admin/
-  │   │   ├── Admin-Dashborad.png
-  │   │   ├── Admin-Profile.png
-  │   │   ├── Clinical.png
-  │   │   ├── Contact manage.png
-  │   │   └── User Manage.png
   │   ├── Guest/
-  │   │   ├── Home.png
-  │   │   ├── About.png
-  │   │   ├── Features.png
-  │   │   ├── How It Works.png
-  │   │   ├── Contact.png
-  │   │   ├── Sign In.png
-  │   │   ├── Sign Up.png
-  │   │   └── Forgot.png
   │   └── Patient/
-  │       ├── Patient-Dashborad.png
-  │       ├── medicine  scan.png
-  │       ├── Report Scan.png
-  │       ├── Health record.png
-  │       ├── health analytic.png
-  │       ├── chat bot.png
-  │       ├── Profile.png
-  │       ├── Near Clinic.png
-  │       ├── medicine reminder.png
-  │       └── Create Medicine Reminder.png
   ├── App-Data/
   │   └── Database.df
   └── File Uploading/

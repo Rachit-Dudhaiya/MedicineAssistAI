@@ -18,6 +18,7 @@ namespace MedicineAssistAI.Patient
 
         private void LoadReminders()
         {
+            if (Session["UserID"] == null) return;
             try
             {
                 string query = "SELECT MedicineName, ReminderTime, Dosage FROM MedicineReminders WHERE UserID = @UserID ORDER BY ReminderTime ASC";

@@ -334,3 +334,69 @@ form {
         align-items: flex-start;
     }
 }
+
+/* ==========================================================================
+   Guest Layout Side Margins & Responsive Containers
+   ========================================================================== */
+.guest-main-layout {
+    padding: 40px 15%;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+@media (max-width: 1400px) {
+    .guest-main-layout,
+    .header-container,
+    .common-blue-footer {
+        padding-left: 8% !important;
+        padding-right: 8% !important;
+    }
+}
+
+@media (max-width: 1024px) {
+    .guest-main-layout,
+    .header-container,
+    .common-blue-footer {
+        padding-left: 5% !important;
+        padding-right: 5% !important;
+    }
+
+    .home-hero-grid,
+    .struggle-grid,
+    .vision-mission-grid,
+    .feature-hero-card,
+    .split-feature-grid,
+    .step-showcase-row,
+    .contact-main-grid,
+    .auth-card-container {
+        grid-template-columns: 1fr !important;
+    }
+
+    .why-cards-grid,
+    .team-grid,
+    .features-grid-12,
+    .core-suite-grid,
+    .trust-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .guest-main-layout,
+    .header-container,
+    .common-blue-footer {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    .why-cards-grid,
+    .team-grid,
+    .features-grid-12,
+    .core-suite-grid,
+    .trust-grid,
+    .faq-categories-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+

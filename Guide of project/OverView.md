@@ -217,9 +217,9 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 9. Dashborad
+### 9. Patient-Dashborad
 
-**Source image:** `Dashborad.png`
+**Source image:** `Patient-Dashborad.png`
 
 **Module:** Patient
 
@@ -357,9 +357,9 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 16. Admin-Dashborad
+### 16. Admin-Proflie
 
-**Source image:** `Admin-Dashborad.png`
+**Source image:** `Admin-Profile.png`
 
 **Module:** Admin
 
@@ -377,69 +377,9 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 17. Guest User
+### 17. Admin-Dashborad
 
-**Source image:** `Guest User.png`
-
-**Module:** Reference / Role label
-
-**Basic description:** Reference image/label supplied with the Guest
-User section.
-
-**Primary purpose:** Role reference
-
-**Web Forms implementation:** - Create the corresponding `.aspx` page
-and use the shared Master Page where the design belongs to the
-authenticated/public application layout. - Put page-specific server-side
-processing in the `.aspx.cs` code-behind. - Use ASP.NET Web Forms
-controls where server-side interaction or validation is required. - Use
-parameterized MySQL commands for database operations. - For forms,
-validate with ASP.NET validation controls and check `Page.IsValid`
-before saving or processing data.
-
-### 18. Patient User
-
-**Source image:** `Patient User.png`
-
-**Module:** Reference / Role label
-
-**Basic description:** Reference image/label supplied with the Patient
-User section.
-
-**Primary purpose:** Role reference
-
-**Web Forms implementation:** - Create the corresponding `.aspx` page
-and use the shared Master Page where the design belongs to the
-authenticated/public application layout. - Put page-specific server-side
-processing in the `.aspx.cs` code-behind. - Use ASP.NET Web Forms
-controls where server-side interaction or validation is required. - Use
-parameterized MySQL commands for database operations. - For forms,
-validate with ASP.NET validation controls and check `Page.IsValid`
-before saving or processing data.
-
-### 19. Admin User
-
-**Source image:** `Admin User.png`
-
-**Module:** Reference / Role label
-
-**Basic description:** Reference image/label supplied with the Admin
-User section.
-
-**Primary purpose:** Role reference
-
-**Web Forms implementation:** - Create the corresponding `.aspx` page
-and use the shared Master Page where the design belongs to the
-authenticated/public application layout. - Put page-specific server-side
-processing in the `.aspx.cs` code-behind. - Use ASP.NET Web Forms
-controls where server-side interaction or validation is required. - Use
-parameterized MySQL commands for database operations. - For forms,
-validate with ASP.NET validation controls and check `Page.IsValid`
-before saving or processing data.
-
-### 20. Dashborad-1
-
-**Source image:** `Dashborad-1.png`
+**Source image:** `Admin-Dashborad.png`
 
 **Module:** Admin
 
@@ -457,7 +397,7 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 21. User Manage
+### 18. User Manage
 
 **Source image:** `User Manage.png`
 
@@ -477,7 +417,7 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 22. Clinical
+### 19. Clinical
 
 **Source image:** `Clinical.png`
 
@@ -497,7 +437,7 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 23. Contact manage
+### 20. Contact manage
 
 **Source image:** `Contact manage.png`
 
@@ -517,7 +457,7 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 24. Near Clinic
+### 21. Near Clinic
 
 **Source image:** `Near Clinic.png`
 
@@ -537,7 +477,7 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 25. medicine reminder
+### 22. medicine reminder
 
 **Source image:** `medicine reminder.png`
 
@@ -557,9 +497,9 @@ parameterized MySQL commands for database operations. - For forms,
 validate with ASP.NET validation controls and check `Page.IsValid`
 before saving or processing data.
 
-### 26. Frame 28
+### 23.Create Medicine Reminder
 
-**Source image:** `Frame 28.png`
+**Source image:** `Create Medicine Reminder.png`
 
 **Module:** Reference / Additional screen
 
@@ -601,6 +541,7 @@ before saving or processing data.
   Dashborad-1         `Admin/DashboardAlt.aspx`
   User Manage         `Admin/UserManagement.aspx`
   Clinical            `Admin/Clinical.aspx`
+  profile             `Admin/Profile.aspx`
   Contact manage      `Admin/ContactManagement.aspx`
   Near Clinic         `Patient/NearClinic.aspx`
   medicine reminder   `Patient/MedicineReminder.aspx`
@@ -642,6 +583,7 @@ MedicineAssistAI/
 ├── Admin/
 │   ├── Dashboard.aspx
 │   ├── UserManagement.aspx
+│   ├── Profile.aspx
 │   ├── Clinical.aspx
 │   └── ContactManagement.aspx
 ├── App-Data/

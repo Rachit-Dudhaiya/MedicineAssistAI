@@ -18,6 +18,7 @@ namespace MedicineAssistAI.Patient
 
         private void LoadRecords()
         {
+            if (Session["UserID"] == null) return;
             try
             {
                 string query = "SELECT ConditionName, RecordDate, Notes FROM HealthRecords WHERE UserID = @UserID ORDER BY RecordDate DESC";
