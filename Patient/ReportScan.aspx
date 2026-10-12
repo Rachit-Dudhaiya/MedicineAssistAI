@@ -6,8 +6,8 @@
         .scanner-title { font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; letter-spacing: -0.5px; }
         .scanner-subtitle { font-size: 15px; color: #64748b; margin: 0; }
 
-        .scanner-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; }
-        .scanner-tab { padding: 12px 4px; font-size: 14px; font-weight: 600; color: #64748b; text-decoration: none; position: relative; }
+        .scanner-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .scanner-tab { padding: 12px 4px; font-size: 14px; font-weight: 600; color: #64748b; text-decoration: none; position: relative; white-space: nowrap; }
         .scanner-tab.active { color: #0b63e5; font-weight: 700; }
         .scanner-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background: #0b63e5; border-radius: 2px; }
 
@@ -21,14 +21,14 @@
 
         .recent-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 24px; }
         .recent-title { font-size: 11px; font-weight: 800; color: #0b63e5; text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 16px 0; }
-        .recent-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f8fafc; border-radius: 10px; margin-bottom: 10px; text-decoration: none; color: #1e293b; transition: background 0.2s; }
+        .recent-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f8fafc; border-radius: 10px; margin-bottom: 10px; text-decoration: none; color: #1e293b; transition: background 0.2s; min-height: 44px; }
         .recent-item:hover { background: #f1f5f9; }
 
         .extracted-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-        .extracted-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .extracted-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 8px; }
         .extracted-title { font-size: 18px; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 8px; }
 
-        .lab-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .lab-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 480px; }
         .lab-table th { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
         .lab-table td { padding: 14px 12px; border-bottom: 1px solid #f1f5f9; font-weight: 600; }
 
@@ -44,10 +44,10 @@
         .disclaimer-title { font-size: 12px; font-weight: 800; color: #dc2626; text-transform: uppercase; letter-spacing: 0.6px; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .disclaimer-text { font-size: 12px; color: #64748b; line-height: 1.6; margin: 0; max-width: 900px; margin: 0 auto; }
 
-        .btn-select-files { background: #006970; color: #ffffff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,105,112,0.2); }
+        .btn-select-files { background: #006970; color: #ffffff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,105,112,0.2); min-height: 44px; width: 100%; }
         .btn-select-files:hover { background: #00545a; }
 
-        .form-control-custom { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 6px; box-sizing: border-box; }
+        .form-control-custom { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 6px; box-sizing: border-box; }
         .error { color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
         .success { color: #16a34a; font-size: 14px; font-weight: 700; margin-bottom: 16px; display: block; text-align: center; }
 
@@ -69,6 +69,17 @@
             transition: transform 0.2s;
         }
         .floating-chat-fab:hover { transform: scale(1.08); }
+
+        @media (max-width: 992px) {
+            .report-grid { grid-template-columns: 1fr; }
+            .ai-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 576px) {
+            .scanner-title { font-size: 24px; }
+            .section-heading-title { font-size: 20px; }
+            .upload-card, .recent-card, .extracted-card, .ai-analysis-card, .disclaimer-card { padding: 18px; }
+        }
     </style>
 </asp:Content>
 
@@ -161,37 +172,39 @@
                     <span style="background: #2563eb; color: #ffffff; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;">Report: Complete Blood Count</span>
                 </div>
 
-                <table class="lab-table">
-                    <thead>
-                        <tr>
-                            <th>TEST DESCRIPTION</th>
-                            <th>VALUE</th>
-                            <th>NORMAL RANGE</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td style="font-weight: 700; color: #1e293b;">Hemoglobin (Hb)</td>
-                            <td class="val-normal">14.2 g/dL</td>
-                            <td style="color: #64748b;">13.0 - 17.0 g/dL</td>
-                        </tr>
-                        <tr>
-                            <td style="font-weight: 700; color: #1e293b;">Vitamin D (25-OH)</td>
-                            <td class="val-alert">12.5 ng/mL</td>
-                            <td style="color: #64748b;">30.0 - 100.0 ng/mL</td>
-                        </tr>
-                        <tr>
-                            <td style="font-weight: 700; color: #1e293b;">Total Cholesterol</td>
-                            <td class="val-alert">245 mg/dL</td>
-                            <td style="color: #64748b;">&lt; 200 mg/dL</td>
-                        </tr>
-                        <tr>
-                            <td style="font-weight: 700; color: #1e293b;">Blood Glucose (Fasting)</td>
-                            <td class="val-normal">88 mg/dL</td>
-                            <td style="color: #64748b;">70 - 100 mg/dL</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="lab-table">
+                        <thead>
+                            <tr>
+                                <th>TEST DESCRIPTION</th>
+                                <th>VALUE</th>
+                                <th>NORMAL RANGE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: 700; color: #1e293b;">Hemoglobin (Hb)</td>
+                                <td class="val-normal">14.2 g/dL</td>
+                                <td style="color: #64748b;">13.0 - 17.0 g/dL</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 700; color: #1e293b;">Vitamin D (25-OH)</td>
+                                <td class="val-alert">12.5 ng/mL</td>
+                                <td style="color: #64748b;">30.0 - 100.0 ng/mL</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 700; color: #1e293b;">Total Cholesterol</td>
+                                <td class="val-alert">245 mg/dL</td>
+                                <td style="color: #64748b;">&lt; 200 mg/dL</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 700; color: #1e293b;">Blood Glucose (Fasting)</td>
+                                <td class="val-normal">88 mg/dL</td>
+                                <td style="color: #64748b;">70 - 100 mg/dL</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- AI Health Analysis -->
@@ -228,8 +241,8 @@
                             <span class="material-symbols-outlined" style="font-size: 18px;">lightbulb</span>
                             Action Plan
                         </div>
-                        <p style="font-size: 12px; color: #475569; line-height: 1.5; margin: 0 0 6px 0;">☀️ Increased sun exposure & supplements.</p>
-                        <p style="font-size: 12px; color: #475569; line-height: 1.5; margin: 0;">🏃 30 min cardio daily for heart health.</p>
+                        <p style="font-size: 12px; color: #475569; line-height: 1.5; margin: 0 0 6px 0;"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;color:#d97706;margin-right:4px;">wb_sunny</span>Increased sun exposure &amp; supplements.</p>
+                        <p style="font-size: 12px; color: #475569; line-height: 1.5; margin: 0;"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;color:#0b63e5;margin-right:4px;">directions_run</span>30 min cardio daily for heart health.</p>
                     </div>
                 </div>
 

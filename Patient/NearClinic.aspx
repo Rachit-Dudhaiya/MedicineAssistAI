@@ -36,12 +36,14 @@
         .metric-val { font-size: 13px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 4px; }
 
         .card-actions { display: flex; gap: 8px; }
-        .btn-book { flex: 1; background: #0b63e5; color: #ffffff; border: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; transition: background 0.2s; }
+        .btn-book { flex: 1; background: #0b63e5; color: #ffffff; border: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; transition: background 0.2s; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
         .btn-book:hover { background: #084db8; }
-        .btn-dir { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 4px; transition: background 0.2s; }
+        .btn-dir { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 4px; transition: background 0.2s; min-height: 44px; }
         .btn-dir:hover { background: #f1f5f9; }
-        .btn-phone { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+        .btn-phone { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; transition: background 0.2s; flex-shrink: 0; }
         .btn-phone:hover { background: #f1f5f9; color: #0b63e5; }
+
+        .btn-use-location, .filter-pill { min-height: 44px; display: inline-flex; align-items: center; }
 
         /* Map styling */
         .map-container-wrap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; height: 100%; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
@@ -55,6 +57,21 @@
         .dot-green { background: #16a34a; }
         .dot-yellow { background: #d97706; }
         .dot-red { background: #dc2626; }
+
+        @media (max-width: 992px) {
+            .clinic-split-layout { grid-template-columns: 1fr; height: auto; min-height: auto; }
+            .clinic-cards-list { max-height: 500px; padding-right: 0; }
+            .map-container-wrap { height: 380px; }
+            #clinicMap { min-height: 380px; }
+        }
+
+        @media (max-width: 576px) {
+            .clinic-page-title { font-size: 24px; }
+            .clinic-header-row { flex-direction: column; align-items: stretch; gap: 12px; }
+            .btn-use-location { width: 100%; justify-content: center; }
+            .card-actions { flex-wrap: wrap; }
+            .btn-book { width: 100%; flex: auto; }
+        }
     </style>
 </asp:Content>
 
@@ -74,13 +91,13 @@
 
     <!-- Filters Bar -->
     <div class="filters-bar">
-        <a href="#" class="filter-pill active">
+        <a href="javascript:void(0);" class="filter-pill active">
             <span>Open Now</span>
-            <span style="font-size: 14px; font-weight: 700;">✕</span>
+            <span class="material-symbols-outlined" style="font-size: 14px; font-weight: 700; vertical-align: middle;">close</span>
         </a>
-        <a href="#" class="filter-pill">Accepting New</a>
-        <a href="#" class="filter-pill">Specialty ▾</a>
-        <a href="#" class="filter-pill">Wait Time ▾</a>
+        <a href="javascript:void(0);" class="filter-pill">Accepting New</a>
+        <a href="javascript:void(0);" class="filter-pill">Specialty <span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle;">expand_more</span></a>
+        <a href="javascript:void(0);" class="filter-pill">Wait Time <span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle;">expand_more</span></a>
     </div>
 
     <asp:Label ID="lblMessage" runat="server" CssClass="error" Style="color: #dc2626; font-weight: bold; margin-bottom: 16px; display: block;"></asp:Label>
@@ -98,7 +115,7 @@
                         <div style="margin-top: 2px;"><span class="badge-open">OPEN NOW</span></div>
                     </div>
                 </div>
-                <div class="clinic-specs">Urgent Care • General Medicine</div>
+                <div class="clinic-specs">Urgent Care &bull; General Medicine</div>
 
                 <div class="card-metrics">
                     <div>
@@ -135,7 +152,7 @@
                         <div style="margin-top: 2px;"><span class="badge-open">OPEN NOW</span></div>
                     </div>
                 </div>
-                <div class="clinic-specs">Pediatrics • Immunizations</div>
+                <div class="clinic-specs">Pediatrics &bull; Immunizations</div>
 
                 <div class="card-metrics">
                     <div>
@@ -172,7 +189,7 @@
                         <div style="margin-top: 2px;"><span class="badge-closed">CLOSED</span></div>
                     </div>
                 </div>
-                <div class="clinic-specs">General Hospital • Surgery</div>
+                <div class="clinic-specs">General Hospital &bull; Surgery</div>
 
                 <div style="font-size: 12px; color: #64748b; margin-top: 10px;">
                     Opens tomorrow at 8:00 AM
@@ -227,14 +244,14 @@
 
             // Add pins for clinics
             var marker1 = L.marker([22.3080, 70.8000]).addTo(map)
-                .bindPopup('<b>City Health Urgent Care</b><br>1.2 mi • High Availability')
+                .bindPopup('<b>City Health Urgent Care</b><br>1.2 mi &bull; High Availability')
                 .openPopup();
 
             var marker2 = L.marker([22.2950, 70.8150]).addTo(map)
-                .bindPopup('<b>Metro Pediatrics Clinic</b><br>2.4 mi • Moderate');
+                .bindPopup('<b>Metro Pediatrics Clinic</b><br>2.4 mi &bull; Moderate');
 
             var marker3 = L.marker([22.2850, 70.7900]).addTo(map)
-                .bindPopup('<b>Westside General Hospital</b><br>5.1 mi • Closed');
+                .bindPopup('<b>Westside General Hospital</b><br>5.1 mi &bull; Closed');
         });
 
         function getLocation() {

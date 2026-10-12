@@ -403,9 +403,31 @@
             margin-top: 32px;
         }
         
-        .form-control-custom { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 4px; box-sizing: border-box; }
+        .form-control-custom { width: 100%; min-height: 44px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 4px; box-sizing: border-box; }
         .error { color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
         .success { color: #16a34a; font-size: 14px; font-weight: 700; margin-bottom: 16px; display: block; text-align: center; }
+
+        .btn-download-passport, .btn-filter-pill, .btn-detailed-analysis, .btn-add-past-med { min-height: 44px; }
+
+        @media (max-width: 992px) {
+            .records-main-grid { grid-template-columns: 1fr; }
+            .stats-cards-row { grid-template-columns: repeat(2, 1fr); }
+            .page-top-bar { flex-direction: column; align-items: stretch; }
+            .btn-download-passport { width: 100%; justify-content: center; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-cards-row { grid-template-columns: 1fr; }
+            .filter-pills-row { justify-content: flex-start; flex-wrap: wrap; }
+            .form-grid-2 { grid-template-columns: 1fr !important; }
+        }
+
+        @media (max-width: 576px) {
+            .page-main-title { font-size: 24px; }
+            .timeline-card-body { padding: 16px; }
+            .lab-values-row { grid-template-columns: 1fr; }
+            .timeline-links-row { flex-direction: column; gap: 8px; }
+        }
     </style>
 </asp:Content>
 
@@ -490,7 +512,7 @@
                                 </div>
                                 <div>
                                     <h4 class="card-heading">New Prescription: Amoxicillin</h4>
-                                    <p class="card-date-meta">June 24, 2024 • 10:30 AM</p>
+                                    <p class="card-date-meta">June 24, 2024 &bull; 10:30 AM</p>
                                 </div>
                             </div>
                             <span class="badge-type-pill">Prescription</span>
@@ -524,7 +546,7 @@
                                 </div>
                                 <div>
                                     <h4 class="card-heading">Comprehensive Blood Panel</h4>
-                                    <p class="card-date-meta">June 12, 2024 • 08:15 AM</p>
+                                    <p class="card-date-meta">June 12, 2024 &bull; 08:15 AM</p>
                                 </div>
                             </div>
                             <span class="badge-type-pill badge-lab">Lab Report</span>
@@ -556,7 +578,7 @@
                                 </div>
                                 <div>
                                     <h4 class="card-heading">General Consultation</h4>
-                                    <p class="card-date-meta">June 05, 2024 • 02:00 PM</p>
+                                    <p class="card-date-meta">June 05, 2024 &bull; 02:00 PM</p>
                                 </div>
                             </div>
                             <span class="badge-type-pill badge-visit">Doctor Visit</span>
@@ -564,7 +586,7 @@
 
                         <p class="timeline-card-text" style="font-style:italic;color:#475569;background:#f8fafc;padding:12px;border-radius:8px;">
                             "Patient reports mild fatigue and seasonal allergies. Vital signs normal. Recommended follow-up in 3 months."
-                            <br /><strong style="font-style:normal;font-size:11px;color:#0f172a;display:block;margin-top:6px;">— Dr. Michael Zhang, Internal Medicine</strong>
+                            <br /><strong style="font-style:normal;font-size:11px;color:#0f172a;display:block;margin-top:6px;">&mdash; Dr. Michael Zhang, Internal Medicine</strong>
                         </p>
                     </div>
                 </div>
@@ -580,9 +602,9 @@
 
             <!-- Current Lisinopril Card -->
             <div class="med-log-card">
-                <span class="med-status-badge badge-current">• CURRENT</span>
+                <span class="med-status-badge badge-current"><span class="material-symbols-outlined" style="font-size:12px;vertical-align:middle;margin-right:2px;">check_circle</span> CURRENT</span>
                 <h4 class="med-log-name">Lisinopril</h4>
-                <p class="med-log-sub">10mg Oral Tablet • Once Daily</p>
+                <p class="med-log-sub">10mg Oral Tablet &bull; Once Daily</p>
 
                 <div class="med-doc-row">
                     <div class="doc-avatar">Dr</div>
@@ -640,7 +662,7 @@
         <asp:ValidationSummary ID="valSummary" runat="server" CssClass="error" HeaderText="Please fix the errors below:" />
         <asp:Label ID="lblMessage" runat="server"></asp:Label>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div>
                 <label style="font-size:12px;font-weight:700;color:#475569;">Condition / Diagnosis:</label>
                 <asp:TextBox ID="txtCondition" runat="server" CssClass="form-control-custom" placeholder="e.g. Hypertension"></asp:TextBox>
@@ -662,13 +684,15 @@
 
         <div style="margin-top:24px;">
             <h4 style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:12px;">Database Records View:</h4>
-            <asp:GridView ID="gvRecords" runat="server" AutoGenerateColumns="False" EmptyDataText="No custom records found in database." CssClass="data-table">
-                <Columns>
-                    <asp:BoundField DataField="ConditionName" HeaderText="Condition" />
-                    <asp:BoundField DataField="RecordDate" HeaderText="Date" DataFormatString="{0:MMM dd, yyyy}" />
-                    <asp:BoundField DataField="Notes" HeaderText="Notes" />
-                </Columns>
-            </asp:GridView>
+            <div class="table-responsive">
+                <asp:GridView ID="gvRecords" runat="server" AutoGenerateColumns="False" EmptyDataText="No custom records found in database." CssClass="data-table">
+                    <Columns>
+                        <asp:BoundField DataField="ConditionName" HeaderText="Condition" />
+                        <asp:BoundField DataField="RecordDate" HeaderText="Date" DataFormatString="{0:MMM dd, yyyy}" />
+                        <asp:BoundField DataField="Notes" HeaderText="Notes" />
+                    </Columns>
+                </asp:GridView>
+            </div>
         </div>
     </div>
 </asp:Content>

@@ -19,7 +19,7 @@
         .form-input-ctrl { width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; background: #f8fafc; color: #0f172a; outline: none; transition: border-color 0.2s; box-sizing: border-box; }
         .form-input-ctrl:focus { border-color: #0b63e5; background: #ffffff; }
 
-        .btn-submit-contact { background: #006970; color: #ffffff; width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.25); }
+        .btn-submit-contact { background: #006970; color: #ffffff; width: 100%; min-height: 44px; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.25); display: inline-flex; align-items: center; justify-content: center; }
         .btn-submit-contact:hover { background: #00545a; }
 
         .contact-info-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 36px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); display: flex; flex-direction: column; justify-content: space-between; }
@@ -30,19 +30,36 @@
         .faq-categories-grid { display: grid; grid-template-columns: 280px 1fr; gap: 36px; margin-top: 20px; }
         
         .cat-nav-menu { list-style: none; padding: 0; margin: 0 0 24px 0; display: flex; flex-direction: column; gap: 8px; }
-        .cat-nav-btn { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #475569; text-decoration: none; cursor: pointer; transition: all 0.2s; }
+        .cat-nav-btn { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #475569; text-decoration: none; cursor: pointer; transition: all 0.2s; }
         .cat-nav-btn.active { background: #0b63e5; color: #ffffff; }
         .cat-nav-btn:hover:not(.active) { background: #f1f5f9; color: #0b63e5; }
 
         .accuracy-callout-box { background: #e0f2fe; border-radius: 14px; padding: 20px; color: #0369a1; border: 1px solid #bae6fd; }
 
         .faq-card-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.2s; }
-        .faq-card-item:hover { border-color: #0b63e5; }
+        .faq-card-item:hover, .faq-card-item:focus-visible { border-color: #0b63e5; outline: 2px solid #0b63e5; outline-offset: 2px; }
         .faq-card-question { font-size: 16px; font-weight: 700; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
         .faq-card-answer { font-size: 14px; color: #64748b; margin-top: 12px; line-height: 1.6; display: none; }
         .faq-card-item.active .faq-card-answer { display: block; }
 
         .error-msg { color: #dc2626; font-size: 12px; margin-top: 4px; display: block; }
+
+        @media (max-width: 992px) {
+            .contact-main-grid { grid-template-columns: 1fr; }
+            .faq-categories-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .contact-hero-title { font-size: 32px; }
+            .contact-page-wrap { gap: 40px; }
+            .form-row-2 { grid-template-columns: 1fr; gap: 0; }
+            .contact-form-card, .contact-info-card { padding: 24px; }
+        }
+
+        @media (max-width: 576px) {
+            .contact-hero-title { font-size: 26px; }
+            .contact-form-card, .contact-info-card { padding: 18px; }
+        }
     </style>
 </asp:Content>
 
@@ -216,7 +233,7 @@
                         <span class="material-symbols-outlined">expand_more</span>
                     </div>
                     <div class="faq-card-answer">
-                        Yes, our core patient features—including medication tracking and basic report summaries—are completely free for individual users.
+                        Yes, our core patient features&mdash;including medication tracking and basic report summaries&mdash;are completely free for individual users.
                     </div>
                 </div>
             </div>

@@ -17,7 +17,18 @@ namespace MedicineAssistAI.Guest
                 try
                 {
                     // Parameterized Query to prevent SQL Injection
-                    string query = "INSERT INTO Users (Name, Email, PasswordHash, Role, CreatedAt) VALUES (@Name, @Email, @Password, 'Patient', GETDATE())";
+                    string query = @"
+IF COLUMNPROPERTY(OBJECT_ID('Users'), 'Id', 'IsIdentity') = 1
+BEGIN
+    INSERT INTO Users (FullName, Email, PasswordHash, PhoneNumber, Role) 
+    VALUES (@Name, @Email, @Password, '', 'Patient');
+END
+ELSE
+BEGIN
+    DECLARE @NextId INT = ISNULL((SELECT MAX(Id) FROM Users), 0) + 1;
+    INSERT INTO Users (Id, FullName, Email, PasswordHash, PhoneNumber, Role) 
+    VALUES (@NextId, @Name, @Email, @Password, '', 'Patient');
+END";
                     
                     SqlParameter[] parameters = new SqlParameter[]
                     {

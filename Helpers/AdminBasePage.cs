@@ -8,10 +8,11 @@ namespace MedicineAssistAI.Helpers
         {
             base.OnInit(e);
 
-            if (Session["Role"] == null || Session["Role"].ToString() != "Admin")
+            string role = Session["Role"] != null ? Session["Role"].ToString().Trim() : string.Empty;
+
+            if (Session["UserID"] == null || !string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
             {
-                // In production, redirects to SignIn if not Admin
-                // Response.Redirect("~/Guest/SignIn.aspx");
+                Response.Redirect("~/Guest/SignIn.aspx");
             }
         }
     }

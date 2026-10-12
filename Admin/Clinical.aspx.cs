@@ -41,7 +41,7 @@ namespace MedicineAssistAI.Admin
 
         protected void btnViewReport_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "✓ Detailed AI performance benchmark report requested.";
+            lblMessage.Text = "Detailed AI performance benchmark report requested.";
             lblMessage.CssClass = "alert-info";
             lblMessage.Visible = true;
         }

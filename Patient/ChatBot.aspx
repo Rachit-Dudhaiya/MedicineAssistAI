@@ -38,7 +38,7 @@
         .icon-btn { background: none; border: none; color: #64748b; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; transition: color 0.2s; }
         .icon-btn:hover { color: #0b63e5; }
 
-        .btn-chat-send { width: 40px; height: 40px; border-radius: 50%; background: #006970; color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; text-decoration: none; flex-shrink: 0; }
+        .btn-chat-send { width: 44px; height: 44px; border-radius: 50%; background: #006970; color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; text-decoration: none; flex-shrink: 0; }
         .btn-chat-send:hover { background: #005258; color: #ffffff; }
 
         /* Right Sidebar */
@@ -46,7 +46,7 @@
         .side-panel-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; }
         .side-panel-title { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 14px 0; display: flex; align-items: center; gap: 6px; }
 
-        .prompt-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; text-decoration: none; display: block; }
+        .prompt-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; text-decoration: none; display: block; min-height: 44px; }
         .prompt-card:hover { border-color: #0b63e5; background: #f0f7ff; transform: translateY(-1px); }
         .prompt-q { font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 2px 0; }
         .prompt-sub { font-size: 11px; color: #64748b; margin: 0; }
@@ -62,8 +62,21 @@
         .progress-bar-fill { height: 100%; border-radius: 10px; }
 
         .shared-files-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .file-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; text-decoration: none; color: #1e293b; transition: background 0.2s; }
+        .file-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; text-decoration: none; color: #1e293b; transition: background 0.2s; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .file-tile:hover { background: #eff6ff; border-color: #bfdbfe; }
+
+        @media (max-width: 992px) {
+            .chat-page-layout { grid-template-columns: 1fr; height: auto; min-height: auto; }
+            .chat-main-area { height: 500px; }
+        }
+
+        @media (max-width: 576px) {
+            .chat-main-area { height: 440px; border-radius: 14px; }
+            .msg-row { max-width: 95%; }
+            .msg-bubble { padding: 12px 14px; font-size: 13px; }
+            .chat-input-bar { padding: 12px 14px; }
+            .chat-input-inner { padding: 4px 8px 4px 12px; }
+        }
     </style>
 </asp:Content>
 
@@ -123,7 +136,7 @@
                                 </p>
                                 <div class="interaction-btns">
                                     <a href="ReportScan.aspx" class="interaction-btn">View Lab History</a>
-                                    <a href="#" class="interaction-btn">Adjust Dosage AI Tool</a>
+                                    <a href="MedicineReminder.aspx" class="interaction-btn">Adjust Dosage AI Tool</a>
                                 </div>
                             </div>
                         </div>
@@ -199,14 +212,14 @@
                     <div class="context-avatar">J</div>
                     <div>
                         <h4 class="context-name">James T. Wilson</h4>
-                        <p class="context-details">64 Y.O. Male • Type 2 Diabetes</p>
+                        <p class="context-details">64 Y.O. Male &bull; Type 2 Diabetes</p>
                     </div>
                 </div>
 
                 <div class="metric-row">
                     <div class="metric-header">
                         <span style="color: #64748b;">A1C</span>
-                        <span style="color: #dc2626;">7.8% ↑</span>
+                        <span style="color: #dc2626;">7.8% <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">arrow_upward</span></span>
                     </div>
                     <div class="progress-bar-bg">
                         <div class="progress-bar-fill" style="width: 78%; background: #dc2626;"></div>
@@ -232,11 +245,11 @@
                 </div>
 
                 <div class="shared-files-grid">
-                    <a href="#" class="file-tile">
+                    <a href="ReportScan.aspx" class="file-tile">
                         <span class="material-symbols-outlined" style="color: #0b63e5; font-size: 24px; display: block; margin-bottom: 4px;">picture_as_pdf</span>
                         <span style="font-size: 10px; font-weight: 700;">LAB_OCT24</span>
                     </a>
-                    <a href="#" class="file-tile">
+                    <a href="ReportScan.aspx" class="file-tile">
                         <span class="material-symbols-outlined" style="color: #16a34a; font-size: 24px; display: block; margin-bottom: 4px;">image</span>
                         <span style="font-size: 10px; font-weight: 700;">XRAY_CHEST</span>
                     </a>

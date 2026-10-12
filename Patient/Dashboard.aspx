@@ -436,6 +436,26 @@
             transition: transform 0.2s;
         }
         .floating-chat-fab:hover { transform: scale(1.08); }
+
+        @media (max-width: 992px) {
+            .dash-top-grid { grid-template-columns: 1fr; }
+            .dash-main-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .insights-grid { grid-template-columns: 1fr; }
+            .reports-grid { grid-template-columns: 1fr; }
+            .dash-hero-stats { flex-wrap: wrap; gap: 20px; }
+        }
+
+        @media (max-width: 576px) {
+            .dash-hero-card { padding: 24px 20px; }
+            .dash-hero-title { font-size: 24px; }
+            .med-card-row { flex-direction: column; align-items: flex-start; gap: 14px; }
+            .med-card-row > div:last-child { width: 100%; display: flex; gap: 8px; }
+            .btn-take-now, .btn-skip { flex: 1; text-align: center; margin: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+            .quick-action-pill { min-width: 100%; min-height: 44px; }
+        }
     </style>
 </asp:Content>
 
@@ -530,7 +550,7 @@
                         </div>
                         <div>
                             <h4 class="med-title">Metformin 500mg</h4>
-                            <p class="med-desc">1 Tablet • After Dinner</p>
+                            <p class="med-desc">1 Tablet &bull; After Dinner</p>
                         </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:12px;">
@@ -547,7 +567,7 @@
                         </div>
                         <div>
                             <h4 class="med-title">Vitamin D3 Capsule</h4>
-                            <p class="med-desc">1 Capsule • Weekly Booster</p>
+                            <p class="med-desc">1 Capsule &bull; Weekly Booster</p>
                         </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:16px;">
@@ -614,7 +634,7 @@
             <h2 class="dash-section-title" style="margin-bottom:20px;">Today's Timeline</h2>
 
             <div class="timeline-item">
-                <div class="timeline-dot checked">✓</div>
+                <div class="timeline-dot checked"><span class="material-symbols-outlined" style="font-size:12px;">check</span></div>
                 <div class="timeline-time">08:00 AM</div>
                 <div class="timeline-box-passive">
                     <div style="font-size:13px;font-weight:700;color:#1e293b;">Paracetamol 650mg</div>

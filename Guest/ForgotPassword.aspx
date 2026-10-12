@@ -21,7 +21,7 @@
         .auth-input-ctrl { width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; background: #f8fafc; color: #0f172a; outline: none; transition: border-color 0.2s; box-sizing: border-box; }
         .auth-input-ctrl:focus { border-color: #0b63e5; background: #ffffff; }
 
-        .btn-auth-primary { background: #006970; color: #ffffff; width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.25); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-auth-primary { background: #006970; color: #ffffff; width: 100%; min-height: 44px; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.25); display: flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-auth-primary:hover { background: #00545a; }
 
         /* Right Graphic Side */
@@ -38,6 +38,17 @@
 
         .error-msg { color: #dc2626; font-size: 12px; margin-top: 4px; display: block; }
         .success-msg { color: #16a34a; font-size: 13px; font-weight: 700; margin-bottom: 16px; display: block; }
+
+        @media (max-width: 992px) {
+            .auth-card-container { grid-template-columns: 1fr; max-width: 520px; }
+            .auth-graphic-side { display: none; }
+        }
+
+        @media (max-width: 576px) {
+            .auth-page-wrap { padding: 20px 12px; min-height: auto; }
+            .auth-form-side { padding: 32px 20px; }
+            .auth-title { font-size: 24px; }
+        }
     </style>
 </asp:Content>
 

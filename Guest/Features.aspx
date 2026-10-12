@@ -38,6 +38,29 @@
 
         /* Bottom Callout */
         .bottom-callout-card { background: linear-gradient(135deg, #0b63e5 0%, #006970 100%); border-radius: 20px; padding: 48px 36px; text-align: center; color: #ffffff; box-shadow: 0 10px 25px rgba(11,99,229,0.25); }
+
+        .btn-hero-primary, .btn-hero-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+
+        @media (max-width: 992px) {
+            .feature-hero-card { grid-template-columns: 1fr; gap: 24px; }
+            .split-feature-grid { grid-template-columns: 1fr; }
+            .core-suite-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .features-hero-title { font-size: 32px; }
+            .features-page-wrap { gap: 48px; }
+            .core-suite-grid { grid-template-columns: 1fr; }
+            .hero-action-btns { flex-direction: column; align-items: stretch; }
+            .bottom-callout-card { padding: 32px 20px; }
+            .bottom-callout-btns { flex-direction: column; align-items: stretch; }
+        }
+
+        @media (max-width: 576px) {
+            .features-hero-title { font-size: 26px; }
+            .feature-hero-card { padding: 20px; }
+            .suite-card { padding: 20px !important; }
+        }
     </style>
 </asp:Content>
 
@@ -86,7 +109,7 @@
                     <div style="background:#eff6ff; border-radius:8px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
                         <div>
                             <div style="font-size:13px; font-weight:800; color:#0f172a;">Lisinopril (20mg)</div>
-                            <div style="font-size:10px; color:#64748b;">Daily • 8 AM</div>
+                            <div style="font-size:10px; color:#64748b;">Daily &bull; 8 AM</div>
                         </div>
                         <span style="font-size:10px; font-weight:800; background:#0b63e5; color:#ffffff; padding:2px 8px; border-radius:10px;">Taken</span>
                     </div>
@@ -94,7 +117,7 @@
                     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
                         <div>
                             <div style="font-size:13px; font-weight:800; color:#0f172a;">Metformin (500mg)</div>
-                            <div style="font-size:10px; color:#64748b;">Twice Daily • 8 PM</div>
+                            <div style="font-size:10px; color:#64748b;">Twice Daily &bull; 8 PM</div>
                         </div>
                         <span style="font-size:10px; font-weight:800; background:#f1f5f9; color:#64748b; padding:2px 8px; border-radius:10px;">Upcoming</span>
                     </div>
@@ -153,7 +176,7 @@
                 <p style="font-size:12px; color:#dc2626; font-weight:700; margin:0 0 12px 0;">HbA1c level: 6.2% (Pre-diabetic range)</p>
                 
                 <div style="background:#eff6ff; border-left:3px solid #0b63e5; padding:12px; border-radius:6px; font-size:12px; color:#1e293b; line-height:1.5;">
-                    <strong>🤖 MedAssist AI Assistant:</strong><br />
+                    <strong><span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle;color:#0b63e5;">smart_toy</span> MedAssist AI Assistant:</strong><br />
                     "I've updated your daily goals to include a 20-minute brisk walk. Would you like me to suggest a Mediterranean-style meal plan for this week?"
                 </div>
             </div>
@@ -171,42 +194,42 @@
                     <div class="f-icon-box"><span class="material-symbols-outlined">folder_shared</span></div>
                     <h3 class="suite-title">Digital Records</h3>
                     <p class="suite-desc">Secure, encrypted cloud storage for all your medical history, imaging, and lab work.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">• 256-bit AES Encryption</div>
+                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; 256-bit AES Encryption</div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box" style="color:#dc2626; background:#fef2f2;"><span class="material-symbols-outlined">warning</span></div>
                     <h3 class="suite-title">Drug Interaction</h3>
                     <p class="suite-desc">Real-time alerts when new prescriptions might conflict with your existing medication list.</p>
-                    <div style="font-size:11px; font-weight:700; color:#dc2626;">• Contraindication alerts</div>
+                    <div style="font-size:11px; font-weight:700; color:#dc2626;">&bull; Contraindication alerts</div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box"><span class="material-symbols-outlined">group</span></div>
                     <h3 class="suite-title">Family Profiles</h3>
                     <p class="suite-desc">Manage the health of your children, spouse, or elderly parents from a single administrative hub.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">• Switch profiles in one tap</div>
+                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; Switch profiles in one tap</div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box"><span class="material-symbols-outlined">badge</span></div>
                     <h3 class="suite-title">Health Passport</h3>
                     <p class="suite-desc">A simplified, international health summary for travel, translated instantly into multiple languages.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">• QR code access for ERs</div>
+                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; QR code access for ERs</div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box"><span class="material-symbols-outlined">smart_toy</span></div>
                     <h3 class="suite-title">AI Assistant</h3>
                     <p class="suite-desc">Available 24/7 to answer basic health queries, find specialists, and organize your medical calendar.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">• Natural language processing</div>
+                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; Natural language processing</div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box"><span class="material-symbols-outlined">analytics</span></div>
                     <h3 class="suite-title">Smart Analytics</h3>
                     <p class="suite-desc">Visualized health trends over months and years. See how your lifestyle choices impact your vitals.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">• Predictive trend analysis</div>
+                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; Predictive trend analysis</div>
                 </div>
             </div>
         </div>
@@ -215,9 +238,9 @@
         <div class="bottom-callout-card">
             <h2 style="font-size:32px; font-weight:800; margin:0 0 12px 0;">Ready for Smarter Care?</h2>
             <p style="font-size:15px; opacity:0.9; margin:0 0 28px 0;">Join thousands of healthcare professionals and patients who trust MedAssist AI for precision medical management.</p>
-            <div style="display:flex; justify-content:center; gap:14px;">
-                <a href="SignIn.aspx" style="background:#ffffff; color:#0b63e5; padding:12px 28px; border-radius:30px; font-weight:800; text-decoration:none;">Get Started Free</a>
-                <a href="HowItWorks.aspx" style="border:1px solid #ffffff; color:#ffffff; padding:12px 28px; border-radius:30px; font-weight:700; text-decoration:none;">How It Works</a>
+            <div class="bottom-callout-btns" style="display:flex; justify-content:center; gap:14px;">
+                <a href="SignIn.aspx" style="background:#ffffff; color:#0b63e5; padding:12px 28px; border-radius:30px; font-weight:800; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; justify-content:center;">Get Started Free</a>
+                <a href="HowItWorks.aspx" style="border:1px solid #ffffff; color:#ffffff; padding:12px 28px; border-radius:30px; font-weight:700; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; justify-content:center;">How It Works</a>
             </div>
         </div>
     </div>

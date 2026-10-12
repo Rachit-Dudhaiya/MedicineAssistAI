@@ -68,7 +68,7 @@ namespace MedicineAssistAI.Admin
             // Reflect saved details immediately in profile UI
             UpdateProfileDisplay(name, address, blood, height, weight, dob);
 
-            lblSaveMessage.Text = "✓ Profile details updated and saved successfully.";
+            lblSaveMessage.Text = "Profile details updated and saved successfully.";
             lblSaveMessage.Visible = true;
         }
 
@@ -79,7 +79,7 @@ namespace MedicineAssistAI.Admin
             lblAvatarInitial.Text = !string.IsNullOrEmpty(name) ? name[0].ToString().ToUpper() : "A";
 
             // Update Meta & Location
-            string ageText = "—";
+            string ageText = "-";
             DateTime dobDate;
             if (!string.IsNullOrEmpty(dob) && DateTime.TryParse(dob, out dobDate))
             {
@@ -87,14 +87,14 @@ namespace MedicineAssistAI.Admin
                 if (dobDate.Date > DateTime.Today.AddYears(-age)) age--;
                 ageText = age + " yrs";
             }
-            lblAdminMeta.Text = "Age: " + ageText + " • Member since Jan 2022";
-            lblLocation.Text = !string.IsNullOrEmpty(address) ? address : "—";
+            lblAdminMeta.Text = "Age: " + ageText + " &bull; Member since Jan 2022";
+            lblLocation.Text = !string.IsNullOrEmpty(address) ? address : "-";
             lblAdminID.Text = "ADM-" + GetCurrentUserID().ToString("D3");
 
             // Update Quick Stats
-            lblBloodGroup.Text = !string.IsNullOrEmpty(blood) ? blood : "—";
-            lblHeight.Text = !string.IsNullOrEmpty(height) ? height : "—";
-            lblWeight.Text = !string.IsNullOrEmpty(weight) ? weight : "—";
+            lblBloodGroup.Text = !string.IsNullOrEmpty(blood) ? blood : "-";
+            lblHeight.Text = !string.IsNullOrEmpty(height) ? height : "-";
+            lblWeight.Text = !string.IsNullOrEmpty(weight) ? weight : "-";
 
             // Calculate BMI dynamically if Height (cm) and Weight (kg) are valid numbers
             double hCm, wKg;
@@ -106,7 +106,7 @@ namespace MedicineAssistAI.Admin
             }
             else
             {
-                lblBMI.Text = "—";
+                lblBMI.Text = "-";
             }
         }
     }

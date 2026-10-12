@@ -34,13 +34,24 @@
         .auth-checkbox-label { display: flex; align-items: center; gap: 8px; color: #475569; font-weight: 600; cursor: pointer; }
         .auth-link-forgot { color: #0b63e5; font-weight: 700; text-decoration: none; }
 
-        .btn-auth-primary { background: #006970; color: #ffffff; width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.25); }
+        .btn-auth-primary { background: #006970; color: #ffffff; width: 100%; min-height: 44px; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.25); display: inline-flex; align-items: center; justify-content: center; }
         .btn-auth-primary:hover { background: #00545a; }
 
         .auth-footer-text { text-align: center; margin-top: 20px; font-size: 13px; color: #64748b; }
-        .auth-footer-text a { color: #0b63e5; font-weight: 700; text-decoration: none; }
+        .auth-footer-text a { color: #0b63e5; font-weight: 700; text-decoration: none; padding: 6px 4px; display: inline-block; }
 
         .error-msg { color: #dc2626; font-size: 12px; margin-top: 4px; display: block; }
+
+        @media (max-width: 992px) {
+            .auth-card-container { grid-template-columns: 1fr; max-width: 520px; }
+            .auth-graphic-side { display: none; }
+        }
+
+        @media (max-width: 576px) {
+            .auth-page-wrap { padding: 20px 12px; min-height: auto; }
+            .auth-form-side { padding: 32px 20px; }
+            .auth-title { font-size: 24px; }
+        }
     </style>
 </asp:Content>
 

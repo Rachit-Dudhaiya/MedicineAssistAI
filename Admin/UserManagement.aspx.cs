@@ -136,7 +136,7 @@ namespace MedicineAssistAI.Admin
                 UserList = list;
                 pnlCreateUserModal.Visible = false;
 
-                lblMessage.Text = "✓ New user <strong>" + Server.HtmlEncode(txtNewName.Text) + "</strong> created successfully.";
+                lblMessage.Text = "New user <strong>" + Server.HtmlEncode(txtNewName.Text) + "</strong> created successfully.";
                 lblMessage.CssClass = "alert-success";
                 lblMessage.Visible = true;
 
@@ -158,14 +158,14 @@ namespace MedicineAssistAI.Admin
                     else if (user.Status == "Suspended") user.Status = "Pending";
                     else user.Status = "Active";
 
-                    lblMessage.Text = "✓ User <strong>" + Server.HtmlEncode(user.Name) + "</strong> status updated to " + user.Status + ".";
+                    lblMessage.Text = "User <strong>" + Server.HtmlEncode(user.Name) + "</strong> status updated to " + user.Status + ".";
                     lblMessage.CssClass = "alert-info";
                     lblMessage.Visible = true;
                 }
                 else if (e.CommandName == "DeleteUser")
                 {
                     list.Remove(user);
-                    lblMessage.Text = "✓ User <strong>" + Server.HtmlEncode(user.Name) + "</strong> deleted successfully.";
+                    lblMessage.Text = "User <strong>" + Server.HtmlEncode(user.Name) + "</strong> deleted successfully.";
                     lblMessage.CssClass = "alert-warning";
                     lblMessage.Visible = true;
                 }
@@ -177,14 +177,14 @@ namespace MedicineAssistAI.Admin
 
         protected void btnExport_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "✓ User dataset exported successfully.";
+            lblMessage.Text = "User dataset exported successfully.";
             lblMessage.CssClass = "alert-success";
             lblMessage.Visible = true;
         }
 
         protected void btnViewQueue_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "ℹ Opening verification queue...";
+            lblMessage.Text = "Opening verification queue...";
             lblMessage.CssClass = "alert-info";
             lblMessage.Visible = true;
         }

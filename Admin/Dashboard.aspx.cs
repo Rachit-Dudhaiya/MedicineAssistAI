@@ -23,21 +23,21 @@ namespace MedicineAssistAI.Admin
 
         protected void btnDownloadReport_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "✓ System report generation started. You will receive an email when ready.";
+            lblMessage.Text = "System report generation started. You will receive an email when ready.";
             lblMessage.CssClass = "alert-success";
             lblMessage.Visible = true;
         }
 
         protected void btnEmergencyLockdown_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "⚠ Emergency lockdown activated. All non-admin sessions have been terminated.";
+            lblMessage.Text = "Emergency lockdown activated. All non-admin sessions have been terminated.";
             lblMessage.CssClass = "alert-warning";
             lblMessage.Visible = true;
         }
 
         protected void btnBroadcast_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "✓ Broadcast message sent to all active users.";
+            lblMessage.Text = "Broadcast message sent to all active users.";
             lblMessage.CssClass = "alert-success";
             lblMessage.Visible = true;
         }

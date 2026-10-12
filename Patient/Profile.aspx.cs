@@ -23,7 +23,7 @@ namespace MedicineAssistAI.Patient
             try
             {
                 // Note: Assumes `Phone` column has been added to Users table
-                string query = "SELECT Name, Email, Phone FROM Users WHERE UserID = @UserID";
+                string query = "SELECT FullName AS Name, Email, PhoneNumber AS Phone FROM Users WHERE Id = @UserID";
                 SqlParameter[] parameters = new SqlParameter[]
                 {
                     new SqlParameter("@UserID", Session["UserID"].ToString())
@@ -56,7 +56,7 @@ namespace MedicineAssistAI.Patient
             {
                 try
                 {
-                    string query = "UPDATE Users SET Name = @Name, Phone = @Phone WHERE UserID = @UserID";
+                    string query = "UPDATE Users SET FullName = @Name, PhoneNumber = @Phone WHERE Id = @UserID";
                     SqlParameter[] parameters = new SqlParameter[]
                     {
                         new SqlParameter("@Name", txtName.Text.Trim()),

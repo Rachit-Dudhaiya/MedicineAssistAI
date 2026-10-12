@@ -351,6 +351,27 @@
             transition: transform 0.2s;
         }
         .floating-chat-fab:hover { transform: scale(1.08); }
+
+        .btn-export-report, .btn-new-record { min-height: 44px; }
+        .btn-ask-assistant { min-height: 44px; }
+
+        @media (max-width: 992px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+            .analytics-top-bar { flex-direction: column; align-items: stretch; }
+        }
+
+        @media (max-width: 768px) {
+            .bp-bmi-grid { grid-template-columns: 1fr; }
+            .adherence-main-box { grid-template-columns: 1fr; text-align: center; }
+            .top-action-btns { flex-direction: column; }
+            .btn-export-report, .btn-new-record { width: 100%; justify-content: center; }
+        }
+
+        @media (max-width: 576px) {
+            .analytics-title { font-size: 24px; }
+            .analytics-card, .bp-card, .right-section-card { padding: 18px; }
+            .adherence-stat-boxes { grid-template-columns: 1fr; }
+        }
     </style>
 </asp:Content>
 
@@ -441,7 +462,7 @@
 
                     <div class="bp-val-row">
                         <span class="bp-num">23.4</span>
-                        <span class="bp-unit">kg/m²</span>
+                        <span class="bp-unit">kg/m&sup2;</span>
                     </div>
 
                     <div class="bmi-range-bar">
@@ -559,7 +580,7 @@
                     </div>
                     <div>
                         <h5 class="sched-title">Annual Physical</h5>
-                        <p class="sched-time">🕒 09:30 AM</p>
+                        <p class="sched-time"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;margin-right:2px;">schedule</span>09:30 AM</p>
                     </div>
                 </div>
 
@@ -570,7 +591,7 @@
                     </div>
                     <div>
                         <h5 class="sched-title">Cardiology Follow-up</h5>
-                        <p class="sched-time">📹 Virtual Call</p>
+                        <p class="sched-time"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;margin-right:2px;">videocam</span>Virtual Call</p>
                     </div>
                 </div>
             </div>

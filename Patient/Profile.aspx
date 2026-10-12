@@ -367,7 +367,28 @@
             transition: all 0.2s;
         }
         .add-family-card:hover { border-color: #0b63e5; background: #eff6ff; }
-        .error { color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
+        .btn-save-details, .btn-switch-profile { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+        @media (max-width: 992px) {
+            .profile-top-grid { grid-template-columns: 1fr; }
+            .vitals-4-grid { grid-template-columns: repeat(2, 1fr); }
+            .profile-middle-grid { grid-template-columns: 1fr; }
+            .family-cards-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .user-hero-card { flex-direction: column; align-items: flex-start; gap: 16px; }
+            .form-grid-2 { grid-template-columns: 1fr; }
+            .form-grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 576px) {
+            .vitals-4-grid { grid-template-columns: 1fr; }
+            .family-cards-grid { grid-template-columns: 1fr; }
+            .user-name-title { font-size: 20px; }
+            .user-hero-left { flex-direction: column; align-items: flex-start; }
+            .info-form-card, .summary-card, .passport-progress-card { padding: 18px; }
+        }
     </style>
 </asp:Content>
 
@@ -389,10 +410,10 @@
                     </div>
                     <div>
                         <h2 class="user-name-title"><%= GetPatientFullName() %></h2>
-                        <p class="user-meta-sub">Age: 65 • Male • Member since Jan 2022</p>
+                        <p class="user-meta-sub">Age: 65 &bull; Male &bull; Member since Jan 2022</p>
                         <div class="user-tags-row">
-                            <span>📍 San Francisco, CA</span>
-                            <span>🛡️ ID: MED-992011</span>
+                            <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">location_on</span> San Francisco, CA</span>
+                            <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">verified_user</span> ID: MED-992011</span>
                         </div>
                     </div>
                 </div>
@@ -474,7 +495,7 @@
                     </div>
                     <div>
                         <h4 class="appt-title">Maya's Dentist Appointment</h4>
-                        <p class="appt-sub">Clinical Excellence • Dental Care • 09:00 AM</p>
+                        <p class="appt-sub">Clinical Excellence &bull; Dental Care &bull; 09:00 AM</p>
                     </div>
                 </div>
 
@@ -485,7 +506,7 @@
                     </div>
                     <div>
                         <h4 class="appt-title">David's Blood Work</h4>
-                        <p class="appt-sub">City General Hospital • 07:30 AM</p>
+                        <p class="appt-sub">City General Hospital &bull; 07:30 AM</p>
                     </div>
                 </div>
 

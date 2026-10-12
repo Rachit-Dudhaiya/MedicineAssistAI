@@ -6,8 +6,8 @@
         .scanner-title { font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; letter-spacing: -0.5px; }
         .scanner-subtitle { font-size: 15px; color: #64748b; margin: 0; }
 
-        .scanner-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; }
-        .scanner-tab { padding: 12px 4px; font-size: 14px; font-weight: 600; color: #64748b; text-decoration: none; position: relative; }
+        .scanner-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .scanner-tab { padding: 12px 4px; font-size: 14px; font-weight: 600; color: #64748b; text-decoration: none; position: relative; white-space: nowrap; }
         .scanner-tab.active { color: #0b63e5; font-weight: 700; }
         .scanner-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background: #0b63e5; border-radius: 2px; }
 
@@ -19,7 +19,7 @@
         .camera-sub { font-size: 13px; color: #e2e8f0; margin: 0; }
 
         .camera-actions { display: flex; gap: 12px; align-items: center; justify-content: center; }
-        .btn-take-photo { background: #006970; color: #ffffff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.2); }
+        .btn-take-photo { background: #006970; color: #ffffff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 12px rgba(0,105,112,0.2); min-height: 44px; }
         .btn-take-photo:hover { background: #00545a; }
         .btn-flash { width: 44px; height: 44px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #0b63e5; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
@@ -45,10 +45,10 @@
         .side-effects-list li { display: flex; align-items: center; gap: 6px; }
         .side-effects-list li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; display: inline-block; }
 
-        .btn-add-medicine { width: 100%; background: #0b63e5; color: #ffffff; border: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 0.2s; text-decoration: none; box-shadow: 0 4px 12px rgba(11,99,229,0.25); }
+        .btn-add-medicine { width: 100%; min-height: 44px; background: #0b63e5; color: #ffffff; border: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 0.2s; text-decoration: none; box-shadow: 0 4px 12px rgba(11,99,229,0.25); }
         .btn-add-medicine:hover { background: #084db8; }
 
-        .form-control-custom { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 6px; box-sizing: border-box; }
+        .form-control-custom { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 6px; box-sizing: border-box; }
         .error { color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
         .success { color: #16a34a; font-size: 14px; font-weight: 700; margin-bottom: 16px; display: block; text-align: center; }
 
@@ -70,6 +70,20 @@
             transition: transform 0.2s;
         }
         .floating-chat-fab:hover { transform: scale(1.08); }
+
+        @media (max-width: 992px) {
+            .scan-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 576px) {
+            .scanner-title { font-size: 24px; }
+            .camera-box { padding: 36px 16px; }
+            .camera-actions { flex-direction: column; width: 100%; }
+            .btn-take-photo { width: 100%; justify-content: center; }
+            .btn-flash { width: 100%; }
+            .meta-row { grid-template-columns: 1fr; gap: 8px; }
+            .result-card { padding: 20px; }
+        }
     </style>
 </asp:Content>
 

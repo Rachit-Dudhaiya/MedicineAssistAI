@@ -67,9 +67,14 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="App_Data\Database1.mdf" />
+    <Content Include="App_Data\Database1_log.ldf">
+      <DependentUpon>Database1.mdf</DependentUpon>
+    </Content>
     <Content Include="Content\site.css" />
     <Content Include="Content\authenticated.css" />
     <Content Include="Guest\Home.aspx" />
+    <Content Include="Guest\Logout.aspx" />
     <Content Include="Admin\Dashboard.aspx" />
     <Content Include="Admin\Profile.aspx" />
     <Content Include="Admin\UserManagement.aspx" />
@@ -108,6 +113,13 @@
     </Compile>
     <Compile Include="Guest\Home.aspx.designer.cs">
       <DependentUpon>Home.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Guest\Logout.aspx.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Guest\Logout.aspx.designer.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
     </Compile>
     <Compile Include="Admin\Dashboard.aspx.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>

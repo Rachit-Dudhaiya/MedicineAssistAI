@@ -86,6 +86,23 @@
 
         .error { color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
         .success { color: #16a34a; font-size: 14px; font-weight: 700; margin-bottom: 16px; display: block; text-align: center; }
+
+        .btn-add-reminder, .btn-mark-taken, .btn-cancel-modal, .btn-save-modal { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+        @media (max-width: 992px) {
+            .reminder-grid { grid-template-columns: 1fr; }
+            .reminder-header-row { flex-direction: column; align-items: stretch; gap: 16px; }
+            .btn-add-reminder { width: 100%; justify-content: center; }
+        }
+
+        @media (max-width: 576px) {
+            .reminder-title { font-size: 24px; }
+            .med-schedule-item { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .med-schedule-item button, .med-schedule-item span { width: 100%; justify-content: center; text-align: center; }
+            .modal-box { width: 95%; margin: 10px; }
+            .modal-header, .modal-body, .modal-footer { padding: 18px; }
+            .modal-form-row { grid-template-columns: 1fr !important; }
+        }
     </style>
 </asp:Content>
 
@@ -125,7 +142,7 @@
                         </div>
                         <div>
                             <h4 class="med-name-text">Amoxicillin</h4>
-                            <p class="med-meta-text">500mg • With food</p>
+                            <p class="med-meta-text">500mg &bull; With food</p>
                         </div>
                     </div>
                     <span class="badge-taken">
@@ -142,10 +159,10 @@
                         </div>
                         <div>
                             <h4 class="med-name-text">Lisinopril</h4>
-                            <p class="med-meta-text">10mg • After breakfast</p>
+                            <p class="med-meta-text">10mg &bull; After breakfast</p>
                         </div>
                     </div>
-                    <button type="button" class="btn-mark-taken" onclick="this.innerHTML='✔ Taken'; this.className='badge-taken';">Mark as Taken</button>
+                    <button type="button" class="btn-mark-taken" onclick="this.innerHTML='<span class=\'material-symbols-outlined\' style=\'font-size:16px;vertical-align:middle;\'>check_circle</span> Taken'; this.className='badge-taken';">Mark as Taken</button>
                 </div>
             </div>
 
@@ -164,7 +181,7 @@
                         </div>
                         <div>
                             <h4 class="med-name-text">Metformin</h4>
-                            <p class="med-meta-text">500mg • With lunch</p>
+                            <p class="med-meta-text">500mg &bull; With lunch</p>
                         </div>
                     </div>
                     <span class="badge-upcoming">
@@ -175,13 +192,15 @@
             </div>
 
             <!-- ASP.NET GridView for Dynamic Database Records -->
-            <asp:GridView ID="gvReminders" runat="server" AutoGenerateColumns="False" CssClass="data-table" GridLines="None">
-                <Columns>
-                    <asp:BoundField DataField="MedicineName" HeaderText="Medicine Name" />
-                    <asp:BoundField DataField="Dosage" HeaderText="Dosage" />
-                    <asp:BoundField DataField="ReminderTime" HeaderText="Time" />
-                </Columns>
-            </asp:GridView>
+            <div class="table-responsive">
+                <asp:GridView ID="gvReminders" runat="server" AutoGenerateColumns="False" CssClass="data-table" GridLines="None">
+                    <Columns>
+                        <asp:BoundField DataField="MedicineName" HeaderText="Medicine Name" />
+                        <asp:BoundField DataField="Dosage" HeaderText="Dosage" />
+                        <asp:BoundField DataField="ReminderTime" HeaderText="Time" />
+                    </Columns>
+                </asp:GridView>
+            </div>
         </div>
 
         <!-- Right Column: Adherence & Refill Alerts -->
@@ -236,7 +255,7 @@
                     <h3 class="modal-title">Create Medicine Reminder</h3>
                     <p class="modal-sub">Set up a new medication schedule and alerts.</p>
                 </div>
-                <button type="button" class="modal-close-btn" onclick="closeModal();">✕</button>
+                <button type="button" class="modal-close-btn" onclick="closeModal();"><span class="material-symbols-outlined" style="font-size:18px;">close</span></button>
             </div>
 
             <div class="modal-body">
@@ -248,7 +267,7 @@
                 </div>
 
                 <!-- Dosage & Frequency -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="modal-form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div class="field-group">
                         <label class="field-label">Dosage</label>
                         <asp:TextBox ID="txtDosage" runat="server" CssClass="form-input-custom" placeholder="e.g., 500mg, 1 tablet"></asp:TextBox>
@@ -270,10 +289,10 @@
                 <div class="field-group">
                     <label class="field-label">Time of Day</label>
                     <div class="time-pill-btns">
-                        <div class="time-pill-btn selected">☀️ Morning</div>
-                        <div class="time-pill-btn">⛅ Afternoon</div>
-                        <div class="time-pill-btn selected">🌙 Evening</div>
-                        <div class="time-pill-btn">🌌 Night</div>
+                        <div class="time-pill-btn selected"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;margin-right:4px;">light_mode</span> Morning</div>
+                        <div class="time-pill-btn"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;margin-right:4px;">wb_sunny</span> Afternoon</div>
+                        <div class="time-pill-btn selected"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;margin-right:4px;">wb_twilight</span> Evening</div>
+                        <div class="time-pill-btn"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;margin-right:4px;">bedtime</span> Night</div>
                     </div>
                 </div>
 
@@ -285,7 +304,7 @@
                 </div>
 
                 <!-- Instructions & Duration -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="modal-form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div class="field-group">
                         <label class="field-label">Instructions</label>
                         <select class="form-input-custom">

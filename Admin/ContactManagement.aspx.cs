@@ -118,7 +118,7 @@ namespace MedicineAssistAI.Admin
             {
                 if (e.CommandName == "EditContact")
                 {
-                    lblMessage.Text = "ℹ Editing contact: <strong>" + Server.HtmlEncode(contact.Name) + "</strong> (" + contact.Institution + ").";
+                    lblMessage.Text = "Editing contact: <strong>" + Server.HtmlEncode(contact.Name) + "</strong> (" + contact.Institution + ").";
                     lblMessage.CssClass = "alert-info";
                     lblMessage.Visible = true;
                 }
@@ -126,7 +126,7 @@ namespace MedicineAssistAI.Admin
                 {
                     list.Remove(contact);
                     ContactList = list;
-                    lblMessage.Text = "✓ Contact <strong>" + Server.HtmlEncode(contact.Name) + "</strong> deleted successfully.";
+                    lblMessage.Text = "Contact <strong>" + Server.HtmlEncode(contact.Name) + "</strong> deleted successfully.";
                     lblMessage.CssClass = "alert-warning";
                     lblMessage.Visible = true;
                     BindContactGrid();
@@ -136,7 +136,7 @@ namespace MedicineAssistAI.Admin
 
         protected void btnViewAllPending_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "ℹ Opening all pending network actions queue...";
+            lblMessage.Text = "Opening all pending network actions queue...";
             lblMessage.CssClass = "alert-info";
             lblMessage.Visible = true;
         }

@@ -25,6 +25,28 @@
 
         /* CTA Banner */
         .how-cta-banner { background: #0b63e5; border-radius: 20px; padding: 48px 36px; text-align: center; color: #ffffff; box-shadow: 0 10px 25px rgba(11,99,229,0.25); }
+        .how-cta-btns { display: flex; justify-content: center; gap: 14px; }
+        .how-cta-btns a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+        @media (max-width: 992px) {
+            .step-showcase-row { grid-template-columns: 1fr; gap: 28px; }
+            .trust-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .how-hero-title { font-size: 32px; }
+            .how-page-wrap { gap: 48px; }
+            .trust-grid { grid-template-columns: 1fr; }
+            .step-heading { font-size: 26px; }
+            .how-cta-banner { padding: 32px 20px; }
+            .how-cta-btns { flex-direction: column; align-items: stretch; }
+        }
+
+        @media (max-width: 576px) {
+            .how-hero-title { font-size: 26px; }
+            .step-graphic-box { padding: 20px; }
+            .trust-card { padding: 20px; }
+        }
     </style>
 </asp:Content>
 
@@ -209,7 +231,7 @@
         <div class="how-cta-banner">
             <h2 style="font-size:32px; font-weight:800; margin:0 0 12px 0;">Start your journey to smarter care today.</h2>
             <p style="font-size:15px; opacity:0.9; margin:0 0 28px 0;">Join 50,000+ users managing their health with precision.</p>
-            <div style="display:flex; justify-content:center; gap:14px;">
+            <div class="how-cta-btns">
                 <a href="SignIn.aspx" style="background:#ffffff; color:#0b63e5; padding:12px 28px; border-radius:30px; font-weight:800; text-decoration:none;">Get Started Free</a>
                 <a href="Contact.aspx" style="border:1px solid #ffffff; color:#ffffff; padding:12px 28px; border-radius:30px; font-weight:700; text-decoration:none;">Contact</a>
             </div>

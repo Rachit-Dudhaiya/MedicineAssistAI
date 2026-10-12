@@ -23,7 +23,7 @@ namespace MedicineAssistAI.Guest
                 try
                 {
                     // Use Parameterized query via DBHelper
-                    string query = "SELECT UserID, Role, Name FROM Users WHERE Email = @Email AND PasswordHash = @Password";
+                    string query = "SELECT Id AS UserID, Role, FullName AS Name FROM Users WHERE Email = @Email AND PasswordHash = @Password";
                     
                     SqlParameter[] parameters = new SqlParameter[]
                     {
@@ -37,7 +37,7 @@ namespace MedicineAssistAI.Guest
                     {
                         // Successfully authenticated
                         Session["UserID"] = dt.Rows[0]["UserID"].ToString();
-                        Session["Role"] = dt.Rows[0]["Role"].ToString();
+                        Session["Role"] = dt.Rows[0]["Role"].ToString().Trim();
                         Session["UserName"] = dt.Rows[0]["Name"].ToString();
 
                         RedirectUserBasedOnRole(Session["Role"].ToString());
@@ -56,7 +56,7 @@ namespace MedicineAssistAI.Guest
         
         private void RedirectUserBasedOnRole(string role)
         {
-            if (role == "Admin")
+            if (string.Equals(role != null ? role.Trim() : "", "Admin", StringComparison.OrdinalIgnoreCase))
             {
                 Response.Redirect("~/Admin/Dashboard.aspx");
             }
