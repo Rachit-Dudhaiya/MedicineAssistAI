@@ -1,9 +1,14 @@
 using System;
+using System.Data;
+using System.Data.SqlClient;
 using System.Web.UI;
+using MedicineAssistAI.Data;
 using MedicineAssistAI.Helpers;
 
 namespace MedicineAssistAI.Admin
 {
+    // Loads Users + PatientProfiles for the logged-in admin only (WHERE Id = @UserId),
+    // saves both tables, and reflects saved details immediately in the profile UI.
     public partial class Profile : AdminBasePage
     {
         protected void Page_Load(object sender, EventArgs e)
@@ -16,15 +21,49 @@ namespace MedicineAssistAI.Admin
 
         private void LoadProfile()
         {
-            // Populate form fields from Session / ViewState state
-            string name = Session["AdminProfile_Name"] != null ? Session["AdminProfile_Name"].ToString() : GetCurrentUserName();
-            string email = Session["AdminProfile_Email"] != null ? Session["AdminProfile_Email"].ToString() : "admin@medassist.ai";
-            string phone = Session["AdminProfile_Phone"] != null ? Session["AdminProfile_Phone"].ToString() : "+91 9876543210";
-            string blood = Session["AdminProfile_BloodGroup"] != null ? Session["AdminProfile_BloodGroup"].ToString() : "A+";
-            string height = Session["AdminProfile_Height"] != null ? Session["AdminProfile_Height"].ToString() : "175";
-            string weight = Session["AdminProfile_Weight"] != null ? Session["AdminProfile_Weight"].ToString() : "70";
-            string address = Session["AdminProfile_Address"] != null ? Session["AdminProfile_Address"].ToString() : "Ahmedabad, Gujarat";
-            string dob = Session["AdminProfile_DOB"] != null ? Session["AdminProfile_DOB"].ToString() : "1995-05-15";
+            int userId = GetCurrentUserID();
+            string name = GetCurrentUserName();
+            string email = string.Empty, phone = string.Empty, blood = string.Empty,
+                   height = string.Empty, weight = string.Empty, address = string.Empty,
+                   dob = string.Empty, memberSince = string.Empty;
+
+            try
+            {
+                string query = @"SELECT u.FullName, u.Email, u.PhoneNumber, u.CreatedAt,
+                                        p.DateOfBirth, p.BloodGroup, p.Address,
+                                        p.HeightCm, p.WeightKg
+                                 FROM Users u LEFT JOIN PatientProfiles p ON p.UserID = u.Id
+                                 WHERE u.Id = @UserId";
+                DataTable dt = DBHelper.ExecuteReader(query, new SqlParameter("@UserId", userId));
+
+                if (dt.Rows.Count > 0)
+                {
+                    DataRow r = dt.Rows[0];
+                    if (Col(r, "FullName") != string.Empty) name = Col(r, "FullName");
+                    email = Col(r, "Email");
+                    phone = Col(r, "PhoneNumber");
+                    blood = Col(r, "BloodGroup");
+                    address = Col(r, "Address");
+                    if (r["HeightCm"] != DBNull.Value) height = Convert.ToString(r["HeightCm"]);
+                    if (r["WeightKg"] != DBNull.Value) weight = Convert.ToString(r["WeightKg"]);
+                    if (r["DateOfBirth"] != DBNull.Value)
+                    {
+                        DateTime d;
+                        if (DateTime.TryParse(r["DateOfBirth"].ToString(), out d))
+                            dob = d.ToString("yyyy-MM-dd"); // input type=date format
+                    }
+                    if (r["CreatedAt"] != DBNull.Value)
+                    {
+                        DateTime c;
+                        if (DateTime.TryParse(r["CreatedAt"].ToString(), out c))
+                            memberSince = c.ToString("MMM yyyy");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Could not load profile from database: " + ex.Message, false);
+            }
 
             txtFullName.Text = name;
             txtEmail.Text = email;
@@ -38,13 +77,14 @@ namespace MedicineAssistAI.Admin
             txtAddress.Text = address;
             txtDOB.Text = dob;
 
-            UpdateProfileDisplay(name, address, blood, height, weight, dob);
+            UpdateProfileDisplay(name, address, blood, height, weight, dob, memberSince);
         }
 
         protected void btnSaveDetails_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid) return;
 
+            int userId = GetCurrentUserID();
             string name = txtFullName.Text.Trim();
             string email = txtEmail.Text.Trim();
             string phone = txtPhone.Text.Trim();
@@ -54,25 +94,63 @@ namespace MedicineAssistAI.Admin
             string address = txtAddress.Text.Trim();
             string dob = txtDOB.Text.Trim();
 
-            // Save to Session state
-            Session["UserName"] = name;
-            Session["AdminProfile_Name"] = name;
-            Session["AdminProfile_Email"] = email;
-            Session["AdminProfile_Phone"] = phone;
-            Session["AdminProfile_BloodGroup"] = blood;
-            Session["AdminProfile_Height"] = height;
-            Session["AdminProfile_Weight"] = weight;
-            Session["AdminProfile_Address"] = address;
-            Session["AdminProfile_DOB"] = dob;
+            try
+            {
+                // 1. Core identity in Users table (this admin's row only)
+                DBHelper.ExecuteNonQuery("UPDATE Users SET FullName = @Name, Email = @Email, PhoneNumber = @Phone WHERE Id = @UserId",
+                    new SqlParameter("@Name", name),
+                    new SqlParameter("@Email", email),
+                    new SqlParameter("@Phone", phone),
+                    new SqlParameter("@UserId", userId));
 
-            // Reflect saved details immediately in profile UI
-            UpdateProfileDisplay(name, address, blood, height, weight, dob);
+                // 2. Extended details in PatientProfiles (insert or update)
+                object dobVal = string.IsNullOrWhiteSpace(dob) ? (object)DBNull.Value : (object)DateTime.Parse(dob);
+                DBHelper.ExecuteNonQuery(
+                    @"IF EXISTS (SELECT 1 FROM PatientProfiles WHERE UserID = @UserID)
+                          UPDATE PatientProfiles SET DateOfBirth = @DOB, BloodGroup = @Blood, Address = @Address,
+                              HeightCm = @Height, WeightKg = @Weight, UpdatedAt = GETDATE()
+                          WHERE UserID = @UserID
+                      ELSE
+                          INSERT INTO PatientProfiles (UserID, DateOfBirth, BloodGroup, Address, HeightCm, WeightKg, UpdatedAt)
+                          VALUES (@UserID, @DOB, @Blood, @Address, @Height, @Weight, GETDATE())",
+                    new SqlParameter("@UserID", userId),
+                    new SqlParameter("@DOB", dobVal),
+                    new SqlParameter("@Blood", NullIfEmpty(blood)),
+                    new SqlParameter("@Address", NullIfEmpty(address)),
+                    new SqlParameter("@Height", ParseDecimalOrNull(height)),
+                    new SqlParameter("@Weight", ParseDecimalOrNull(weight)));
 
-            lblSaveMessage.Text = "Profile details updated and saved successfully.";
+                // 3. Keep session in sync + reload from DB so the display shows stored values
+                Session["UserName"] = name;
+                LoadProfile();
+
+                ShowMessage("Profile details updated in database and reflected below.", true);
+            }
+            catch (FormatException)
+            {
+                ShowMessage("Invalid date, height or weight format. Please check your input.", false);
+            }
+            catch (SqlException ex)
+            {
+                if (ex.Number == 2627 || ex.Number == 2601)
+                    ShowMessage("This email is already used by another account.", false);
+                else
+                    ShowMessage("Database Error: " + ex.Message, false);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Database Error: " + ex.Message, false);
+            }
+        }
+
+        private void ShowMessage(string text, bool success)
+        {
+            lblSaveMessage.Text = text;
+            lblSaveMessage.CssClass = success ? "alert-success" : "alert-danger";
             lblSaveMessage.Visible = true;
         }
 
-        private void UpdateProfileDisplay(string name, string address, string blood, string height, string weight, string dob)
+        private void UpdateProfileDisplay(string name, string address, string blood, string height, string weight, string dob, string memberSince)
         {
             // Update Avatar & Name
             lblAdminName.Text = string.IsNullOrEmpty(name) ? "Admin User" : name;
@@ -87,7 +165,8 @@ namespace MedicineAssistAI.Admin
                 if (dobDate.Date > DateTime.Today.AddYears(-age)) age--;
                 ageText = age + " yrs";
             }
-            lblAdminMeta.Text = "Age: " + ageText + " &bull; Member since Jan 2022";
+            lblAdminMeta.Text = "Age: " + ageText
+                + (string.IsNullOrWhiteSpace(memberSince) ? "" : " &bull; Member since " + memberSince);
             lblLocation.Text = !string.IsNullOrEmpty(address) ? address : "-";
             lblAdminID.Text = "ADM-" + GetCurrentUserID().ToString("D3");
 
@@ -108,6 +187,24 @@ namespace MedicineAssistAI.Admin
             {
                 lblBMI.Text = "-";
             }
+        }
+
+        private string Col(DataRow r, string name)
+        {
+            if (!r.Table.Columns.Contains(name) || r[name] == DBNull.Value) return string.Empty;
+            return r[name].ToString().Trim();
+        }
+
+        private object NullIfEmpty(string s)
+        {
+            return string.IsNullOrWhiteSpace(s) ? (object)DBNull.Value : (object)s.Trim();
+        }
+
+        private object ParseDecimalOrNull(string s)
+        {
+            decimal v;
+            if (string.IsNullOrWhiteSpace(s) || !decimal.TryParse(s.Trim(), out v)) return DBNull.Value;
+            return (object)v;
         }
     }
 }

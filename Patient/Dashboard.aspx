@@ -437,6 +437,9 @@
         }
         .floating-chat-fab:hover { transform: scale(1.08); }
 
+        .dash-success { color: #16a34a; font-size: 14px; font-weight: 700; margin-bottom: 16px; display: block; }
+        .dash-error { color: #dc2626; font-size: 14px; font-weight: 700; margin-bottom: 16px; display: block; }
+
         @media (max-width: 992px) {
             .dash-top-grid { grid-template-columns: 1fr; }
             .dash-main-grid { grid-template-columns: 1fr; }
@@ -465,22 +468,22 @@
         <!-- Blue Hero Card -->
         <div class="dash-hero-card">
             <div>
-                <h1 class="dash-hero-title">Good Morning, <asp:Label ID="lblUserName" runat="server" Text="Rachit"></asp:Label></h1>
-                <p class="dash-hero-sub">You have 3 medications scheduled for today. Your recovery progress is looking strong at 85%.</p>
+                <h1 class="dash-hero-title"><asp:Label ID="lblGreeting" runat="server" Text="Good Morning"></asp:Label>, <asp:Label ID="lblUserName" runat="server" Text="Rachit"></asp:Label></h1>
+                <p class="dash-hero-sub"><asp:Label ID="lblHeroSub" runat="server" Text="Loading your schedule..."></asp:Label></p>
             </div>
 
             <div class="dash-hero-stats">
                 <div>
-                    <div class="hero-stat-label">Steps Today</div>
-                    <div class="hero-stat-val">6,432</div>
+                    <div class="hero-stat-label">Medicines Today</div>
+                    <div class="hero-stat-val"><asp:Label ID="lblStatMeds" runat="server" Text="0"></asp:Label></div>
                 </div>
                 <div>
-                    <div class="hero-stat-label">Water Intake</div>
-                    <div class="hero-stat-val">1.8 L</div>
+                    <div class="hero-stat-label">Medicine Scans</div>
+                    <div class="hero-stat-val"><asp:Label ID="lblStatScans" runat="server" Text="0"></asp:Label></div>
                 </div>
                 <div>
-                    <div class="hero-stat-label">Sleep Quality</div>
-                    <div class="hero-stat-val">Good</div>
+                    <div class="hero-stat-label">Reports Scanned</div>
+                    <div class="hero-stat-val"><asp:Label ID="lblStatReports" runat="server" Text="0"></asp:Label></div>
                 </div>
             </div>
         </div>
@@ -490,14 +493,14 @@
             <div class="score-circle-wrap">
                 <svg class="score-circle-svg" viewBox="0 0 120 120">
                     <circle class="score-circle-bg" cx="60" cy="60" r="50"></circle>
-                    <circle class="score-circle-bar" cx="60" cy="60" r="50"></circle>
+                    <circle id="scoreBar" runat="server" class="score-circle-bar" cx="60" cy="60" r="50"></circle>
                 </svg>
                 <div class="score-text-inner">
-                    <div class="score-num">86</div>
+                    <div class="score-num"><asp:Label ID="lblHealthScore" runat="server" Text="--"></asp:Label></div>
                     <div class="score-lbl">HEALTH SCORE</div>
                 </div>
             </div>
-            <p class="score-subtext">Excellent! You're in the top 10% of health maintainers this week.</p>
+            <p class="score-subtext"><asp:Label ID="lblScoreSub" runat="server" Text="Loading your health score..."></asp:Label></p>
         </div>
     </div>
 
@@ -532,6 +535,8 @@
         </a>
     </div>
 
+    <asp:Label ID="lblDashMessage" runat="server"></asp:Label>
+
     <!-- Main Content 2 Columns -->
     <div class="dash-main-grid">
         <!-- Left Column -->
@@ -543,38 +548,27 @@
                     <a href="MedicineReminder.aspx" class="dash-view-all">View All</a>
                 </div>
 
-                <div class="med-card-row">
-                    <div class="med-card-left">
-                        <div class="med-avatar">
-                            <span class="material-symbols-outlined">pill</span>
+                <!-- Upcoming Medicines (live from MedicineReminders table) -->
+                <asp:Repeater ID="rptUpcoming" runat="server" OnItemCommand="rptUpcoming_ItemCommand">
+                    <ItemTemplate>
+                        <div class="med-card-row">
+                            <div class="med-card-left">
+                                <div class="med-avatar">
+                                    <span class="material-symbols-outlined">pill</span>
+                                </div>
+                                <div>
+                                    <h4 class="med-title"><%# Eval("MedicineName") %></h4>
+                                    <p class="med-desc"><%# Eval("Dosage") %> &bull; <%# Eval("ReminderTime") %></p>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <asp:Button runat="server" CommandName="Take" CommandArgument='<%# Eval("ReminderID") %>' Text="Take Now" CssClass="btn-take-now" />
+                                <asp:Button runat="server" CommandName="Skip" CommandArgument='<%# Eval("ReminderID") %>' Text="Skip" CssClass="btn-skip" />
+                            </div>
                         </div>
-                        <div>
-                            <h4 class="med-title">Metformin 500mg</h4>
-                            <p class="med-desc">1 Tablet &bull; After Dinner</p>
-                        </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:12px;">
-                        <span style="font-size:11px;font-weight:700;color:#dc2626;background:#fef2f2;padding:4px 8px;border-radius:4px;">In 45 Minutes</span>
-                        <button type="button" class="btn-take-now" onclick="alert('Metformin dose logged!');">Take Now</button>
-                        <button type="button" class="btn-skip" onclick="alert('Dose skipped.');">Skip</button>
-                    </div>
-                </div>
-
-                <div class="med-card-row">
-                    <div class="med-card-left">
-                        <div class="med-avatar" style="color:#16a34a;">
-                            <span class="material-symbols-outlined">medication</span>
-                        </div>
-                        <div>
-                            <h4 class="med-title">Vitamin D3 Capsule</h4>
-                            <p class="med-desc">1 Capsule &bull; Weekly Booster</p>
-                        </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:16px;">
-                        <span style="font-size:12px;color:#64748b;">Scheduled for Tomorrow</span>
-                        <a href="MedicineReminder.aspx" style="font-size:13px;font-weight:700;color:#0b63e5;text-decoration:none;">Details</a>
-                    </div>
-                </div>
+                    </ItemTemplate>
+                </asp:Repeater>
+                <asp:Label ID="lblNoMeds" runat="server" Visible="false" Text="No reminders yet — add your first medicine from the Add Medicine page." style="font-size:13px;color:#64748b;"></asp:Label>
             </div>
 
             <!-- Recent AI Insights -->
@@ -588,87 +582,60 @@
 
                 <div class="insights-grid">
                     <div class="insight-card">
-                        <h4 class="insight-title">Blood Sugar Trend</h4>
-                        <p class="insight-body">Your average morning glucose levels have stabilized by 12% over the last 14 days. Continue your current diet.</p>
+                        <h4 class="insight-title"><asp:Label ID="lblInsight1Title" runat="server" Text="Medicine Scans"></asp:Label></h4>
+                        <p class="insight-body"><asp:Label ID="lblInsight1Body" runat="server" Text="Loading..."></asp:Label></p>
                     </div>
 
                     <div class="insight-card" style="background:#f0fdf4;border-color:#bbf7d0;">
-                        <h4 class="insight-title" style="color:#15803d;">Medication Synergy</h4>
-                        <p class="insight-body">No adverse interactions detected between Metformin and your new supplements. System clear.</p>
+                        <h4 class="insight-title" style="color:#15803d;"><asp:Label ID="lblInsight2Title" runat="server" Text="Report Scans"></asp:Label></h4>
+                        <p class="insight-body"><asp:Label ID="lblInsight2Body" runat="server" Text="Loading..."></asp:Label></p>
                     </div>
                 </div>
             </div>
 
-            <!-- Pending Reports -->
+            <!-- Recent Reports (live from ReportScans table) -->
             <div>
                 <div class="dash-section-header">
-                    <h2 class="dash-section-title">Pending Reports</h2>
+                    <h2 class="dash-section-title">Recent Reports</h2>
+                    <a href="ReportScan.aspx" class="dash-view-all">Scan New</a>
                 </div>
 
                 <div class="reports-grid">
-                    <div class="report-card">
-                        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                            <span class="material-symbols-outlined" style="color:#0b63e5;">description</span>
-                            <span class="report-badge badge-proc">PROCESSING</span>
-                        </div>
-                        <h4 style="font-size:14px;font-weight:800;color:#0f172a;margin:0 0 2px 0;">HbA1c Blood Test</h4>
-                        <p style="font-size:12px;color:#64748b;margin:0 0 10px 0;">Dr. Lal PathLabs</p>
-                        <p style="font-size:11px;color:#94a3b8;margin:0;">Expected by 6:00 PM today</p>
-                    </div>
-
-                    <div class="report-card">
-                        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                            <span class="material-symbols-outlined" style="color:#9333ea;">health_metrics</span>
-                            <span class="report-badge badge-await">AWAITING SCAN</span>
-                        </div>
-                        <h4 style="font-size:14px;font-weight:800;color:#0f172a;margin:0 0 2px 0;">Chest X-Ray Digital</h4>
-                        <p style="font-size:12px;color:#64748b;margin:0 0 10px 0;">St. Mary's Diagnostic</p>
-                        <p style="font-size:11px;color:#94a3b8;margin:0;">Visit scheduled at 10:00 AM</p>
-                    </div>
+                    <asp:Repeater ID="rptReports" runat="server">
+                        <ItemTemplate>
+                            <div class="report-card">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                    <span class="material-symbols-outlined" style="color:#0b63e5;">description</span>
+                                    <span class="report-badge badge-proc">SCANNED</span>
+                                </div>
+                                <h4 style="font-size:14px;font-weight:800;color:#0f172a;margin:0 0 2px 0;"><%# Eval("ReportName") %></h4>
+                                <p style="font-size:12px;color:#64748b;margin:0 0 10px 0;"><%# Eval("ScanDate", "{0:dd MMM yyyy hh:mm tt}") %></p>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
                 </div>
+                <asp:Label ID="lblNoReports" runat="server" Visible="false" Text="No reports yet — scan your first report from the Report Scanner page." style="font-size:13px;color:#64748b;"></asp:Label>
             </div>
         </div>
 
-        <!-- Right Column: Today's Timeline -->
+        <!-- Right Column: Today's Timeline (live from reminders + dose logs) -->
         <div class="timeline-card">
             <h2 class="dash-section-title" style="margin-bottom:20px;">Today's Timeline</h2>
 
-            <div class="timeline-item">
-                <div class="timeline-dot checked"><span class="material-symbols-outlined" style="font-size:12px;">check</span></div>
-                <div class="timeline-time">08:00 AM</div>
-                <div class="timeline-box-passive">
-                    <div style="font-size:13px;font-weight:700;color:#1e293b;">Paracetamol 650mg</div>
-                    <div style="font-size:11px;color:#16a34a;margin-top:2px;">Taken at 08:05 AM</div>
-                </div>
-            </div>
-
-            <div class="timeline-item">
-                <div class="timeline-dot active"></div>
-                <div class="timeline-time" style="color:#0b63e5;">01:00 PM (NOW)</div>
-                <div class="timeline-box-active">
-                    <div style="font-size:14px;font-weight:800;">Vitamin D3</div>
-                    <p style="font-size:11px;opacity:0.9;margin:4px 0 0 0;">Post-lunch capsule for bone health.</p>
-                    <button type="button" class="btn-confirm-intake" onclick="alert('Dose intake confirmed!');">Confirm Intake</button>
-                </div>
-            </div>
-
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-time">09:00 PM</div>
-                <div class="timeline-box-passive">
-                    <div style="font-size:13px;font-weight:700;color:#1e293b;">Metformin 500mg</div>
-                    <div style="font-size:11px;color:#64748b;margin-top:2px;">Prepare for bedtime dose.</div>
-                </div>
-            </div>
-
-            <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-time">10:30 PM</div>
-                <div class="timeline-box-passive">
-                    <div style="font-size:13px;font-weight:700;color:#1e293b;">Sleep Tracker Auto-sync</div>
-                    <div style="font-size:11px;color:#64748b;margin-top:2px;">Wear your device for sleep analysis.</div>
-                </div>
-            </div>
+            <asp:Repeater ID="rptTimeline" runat="server" OnItemCommand="rptTimeline_ItemCommand">
+                <ItemTemplate>
+                    <div class="timeline-item">
+                        <div class='<%# Eval("DotClass") %>'><asp:Literal runat="server" Text='<%# Eval("DotInner") %>' /></div>
+                        <div class="timeline-time"><%# Eval("TimeLabel") %></div>
+                        <div class='<%# Eval("BoxClass") %>'>
+                            <div style="font-size:13px;font-weight:700;"><%# Eval("MedName") %></div>
+                            <div style="font-size:11px;margin-top:2px;"><%# Eval("NoteText") %></div>
+                            <asp:Button runat="server" CommandName="Take" CommandArgument='<%# Eval("ReminderID") %>' Text="Confirm Intake" CssClass="btn-confirm-intake" Visible='<%# Eval("ShowConfirm") %>' />
+                        </div>
+                    </div>
+                </ItemTemplate>
+            </asp:Repeater>
+            <asp:Label ID="lblNoTimeline" runat="server" Visible="false" Text="Nothing scheduled today — add reminders from the Add Medicine page." style="font-size:13px;color:#64748b;"></asp:Label>
         </div>
     </div>
 

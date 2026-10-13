@@ -403,17 +403,17 @@
             <div class="user-hero-card">
                 <div class="user-hero-left">
                     <div class="user-avatar-wrap">
-                        <div class="user-avatar-img">R</div>
+                        <div class="user-avatar-img"><asp:Label ID="lblHeroAvatar" runat="server" Text="R"></asp:Label></div>
                         <div class="user-edit-icon" title="Edit Profile Picture">
                             <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
                         </div>
                     </div>
                     <div>
-                        <h2 class="user-name-title"><%= GetPatientFullName() %></h2>
-                        <p class="user-meta-sub">Age: 65 &bull; Male &bull; Member since Jan 2022</p>
+                        <h2 class="user-name-title"><asp:Label ID="lblHeroName" runat="server" Text="Patient"></asp:Label></h2>
+                        <p class="user-meta-sub"><asp:Label ID="lblHeroMeta" runat="server" Text=""></asp:Label></p>
                         <div class="user-tags-row">
-                            <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">location_on</span> San Francisco, CA</span>
-                            <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">verified_user</span> ID: MED-992011</span>
+                            <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">location_on</span> <asp:Label ID="lblHeroLocation" runat="server" Text="-"></asp:Label></span>
+                            <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">verified_user</span> ID: <asp:Label ID="lblHeroID" runat="server" Text="-"></asp:Label></span>
                         </div>
                     </div>
                 </div>
@@ -444,7 +444,7 @@
                 </div>
                 <div>
                     <div class="vital-label">Blood Group</div>
-                    <div class="vital-val">A+</div>
+                    <div class="vital-val"><asp:Label ID="lblVitalBlood" runat="server" Text="-"></asp:Label></div>
                 </div>
             </div>
 
@@ -454,7 +454,7 @@
                 </div>
                 <div>
                     <div class="vital-label">Height</div>
-                    <div class="vital-val">182 <span style="font-size:12px;color:#64748b;font-weight:600;">cm</span></div>
+                    <div class="vital-val"><asp:Label ID="lblVitalHeight" runat="server" Text="-"></asp:Label></div>
                 </div>
             </div>
 
@@ -464,7 +464,7 @@
                 </div>
                 <div>
                     <div class="vital-label">Weight</div>
-                    <div class="vital-val">78 <span style="font-size:12px;color:#64748b;font-weight:600;">kg</span></div>
+                    <div class="vital-val"><asp:Label ID="lblVitalWeight" runat="server" Text="-"></asp:Label></div>
                 </div>
             </div>
 
@@ -474,7 +474,7 @@
                 </div>
                 <div>
                     <div class="vital-label">BMI</div>
-                    <div class="vital-val">23.5</div>
+                    <div class="vital-val"><asp:Label ID="lblVitalBMI" runat="server" Text="-"></asp:Label></div>
                 </div>
             </div>
         </div>
@@ -587,7 +587,7 @@
                 </div>
                 <div>
                     <label class="field-lbl">Date of Birth</label>
-                    <input type="text" class="input-pill" value="June 14, 1958" />
+                    <asp:TextBox ID="txtDOB" runat="server" CssClass="input-pill" TextMode="Date"></asp:TextBox>
                 </div>
             </div>
 
@@ -605,21 +605,53 @@
             <div class="form-grid-3">
                 <div>
                     <label class="field-lbl">Blood Group</label>
-                    <input type="text" class="input-pill" value="A+" />
+                    <asp:DropDownList ID="ddlBloodGroup" runat="server" CssClass="input-pill">
+                        <asp:ListItem Text="Select" Value=""></asp:ListItem>
+                        <asp:ListItem Text="A+" Value="A+"></asp:ListItem>
+                        <asp:ListItem Text="A-" Value="A-"></asp:ListItem>
+                        <asp:ListItem Text="B+" Value="B+"></asp:ListItem>
+                        <asp:ListItem Text="B-" Value="B-"></asp:ListItem>
+                        <asp:ListItem Text="O+" Value="O+"></asp:ListItem>
+                        <asp:ListItem Text="O-" Value="O-"></asp:ListItem>
+                        <asp:ListItem Text="AB+" Value="AB+"></asp:ListItem>
+                        <asp:ListItem Text="AB-" Value="AB-"></asp:ListItem>
+                    </asp:DropDownList>
                 </div>
                 <div>
-                    <label class="field-lbl">Height</label>
-                    <input type="text" class="input-pill" value="182CM" />
+                    <label class="field-lbl">Height (cm)</label>
+                    <asp:TextBox ID="txtHeightInput" runat="server" CssClass="input-pill" placeholder="e.g. 182"></asp:TextBox>
                 </div>
                 <div>
-                    <label class="field-lbl">Weight</label>
-                    <input type="text" class="input-pill" value="78KG" />
+                    <label class="field-lbl">Weight (kg)</label>
+                    <asp:TextBox ID="txtWeightInput" runat="server" CssClass="input-pill" placeholder="e.g. 78"></asp:TextBox>
                 </div>
             </div>
 
-            <div>
-                <label class="field-lbl">Home Address</label>
-                <input type="text" class="input-pill" value="2482 Horizon View Dr, San Francisco, CA 94107" />
+            <div class="form-grid-2">
+                <div>
+                    <label class="field-lbl">Gender</label>
+                    <asp:DropDownList ID="ddlGender" runat="server" CssClass="input-pill">
+                        <asp:ListItem Text="Select" Value=""></asp:ListItem>
+                        <asp:ListItem Text="Male" Value="Male"></asp:ListItem>
+                        <asp:ListItem Text="Female" Value="Female"></asp:ListItem>
+                        <asp:ListItem Text="Other" Value="Other"></asp:ListItem>
+                    </asp:DropDownList>
+                </div>
+                <div>
+                    <label class="field-lbl">Home Address</label>
+                    <asp:TextBox ID="txtAddress" runat="server" CssClass="input-pill" placeholder="Your home address"></asp:TextBox>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div>
+                    <label class="field-lbl">Emergency Contact Name</label>
+                    <asp:TextBox ID="txtEmergencyName" runat="server" CssClass="input-pill" placeholder="e.g. Jane Doe"></asp:TextBox>
+                </div>
+                <div>
+                    <label class="field-lbl">Emergency Contact Phone</label>
+                    <asp:TextBox ID="txtEmergencyPhone" runat="server" CssClass="input-pill" placeholder="e.g. +91 9876543210"></asp:TextBox>
+                </div>
             </div>
         </div>
 

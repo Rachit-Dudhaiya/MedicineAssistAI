@@ -685,11 +685,20 @@
         <div style="margin-top:24px;">
             <h4 style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:12px;">Database Records View:</h4>
             <div class="table-responsive">
-                <asp:GridView ID="gvRecords" runat="server" AutoGenerateColumns="False" EmptyDataText="No custom records found in database." CssClass="data-table">
+                <asp:GridView ID="gvRecords" runat="server" AutoGenerateColumns="False" DataKeyNames="RecordID" EmptyDataText="No custom records found in database." CssClass="data-table" OnRowDeleting="gvRecords_RowDeleting">
                     <Columns>
                         <asp:BoundField DataField="ConditionName" HeaderText="Condition" />
                         <asp:BoundField DataField="RecordDate" HeaderText="Date" DataFormatString="{0:MMM dd, yyyy}" />
                         <asp:BoundField DataField="Notes" HeaderText="Notes" />
+                        <asp:TemplateField HeaderText="Action">
+                            <ItemTemplate>
+                                <asp:LinkButton ID="btnDeleteRecord" runat="server" CommandName="Delete"
+                                    OnClientClick="return confirm('Are you sure you want to delete this health record from the database?');"
+                                    style="color:#ef4444;font-size:12px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:4px;">
+                                    <span class="material-symbols-outlined" style="font-size:14px;">delete</span> Delete
+                                </asp:LinkButton>
+                            </ItemTemplate>
+                        </asp:TemplateField>
                     </Columns>
                 </asp:GridView>
             </div>

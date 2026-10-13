@@ -65,14 +65,21 @@
             border-color: #0b63e5 !important;
             background: #ffffff !important;
         }
+        .auth-topbar,
+        .site-header {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1000 !important;
+            background: #ffffff !important;
+        }
     </style>
 </head>
-<body style="display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0;width:100%;overflow-x:hidden;background:#f8fafc;font-family:'Plus Jakarta Sans', sans-serif;">
+<body style="display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0;width:100%;overflow-x:clip;background:#f8fafc;font-family:'Plus Jakarta Sans', sans-serif;">
     <form id="form1" runat="server" style="display:flex;flex-direction:column;flex:1;width:100%;margin:0;padding:0;">
         
         <% if (IsPatientPage()) { %>
             <!-- Patient Authenticated Header Topbar -->
-            <header class="auth-topbar">
+            <header class="auth-topbar" style="position: sticky; top: 0; z-index: 1000; background: #ffffff;">
                 <div class="auth-topbar-inner">
                     <!-- Mobile Hamburger Toggle for Patient Sidebar Drawer -->
                     <button type="button" class="auth-mobile-toggle" id="patientSidebarToggle" aria-label="Toggle navigation drawer" aria-expanded="false">
@@ -144,7 +151,7 @@
                                 <span class="material-symbols-outlined" style="font-size:20px;">upload_file</span>
                                 <span>Quick Upload</span>
                             </a>
-                            <a href='<%= ResolveUrl("~/Guest/Logout.aspx") %>' class="patient-logout-link" onclick="return confirm('Are you sure you want to log out?');">
+                            <a href='<%= ResolveUrl("~/Guest/Logout.aspx") %>' class="patient-logout-link">
                                 <span class="material-symbols-outlined" style="font-size:20px;">logout</span>
                                 <span>Logout</span>
                             </a>
@@ -155,7 +162,7 @@
                 <main class="patient-main-content">
         <% } else { %>
             <!-- Public Guest Header -->
-            <header class="site-header">
+            <header class="site-header" style="position: sticky; top: 0; z-index: 1000; background: #ffffff;">
                 <div class="header-container">
                     <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="brand-logo">
                         <span class="logo-text">MedAssist <span style="color:#00a896;">AI</span></span>
@@ -257,15 +264,10 @@
             </div>
         </footer>
 
-        <!-- Global Form Submission Loading Spinner -->
-        <div class="form-loading-overlay" id="globalLoadingOverlay">
-            <div class="spinner-ring"></div>
-            <div class="loading-text">Processing request...</div>
-        </div>
 
     </form>
 
-    <!-- Vanilla JavaScript for Mobile Menus, Drawers & Form Spinner -->
+    <!-- Vanilla JavaScript for Mobile Menus & Drawers -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // 1. Guest Mobile Navbar Toggle
@@ -340,21 +342,7 @@
                 }
             });
 
-            // 3. Form Submission Loading Spinner State
-            var mainForm = document.getElementById('form1');
-            var overlay = document.getElementById('globalLoadingOverlay');
 
-            if (mainForm && overlay) {
-                mainForm.addEventListener('submit', function () {
-                    // Check if ASP.NET client validation is present and passed
-                    if (typeof Page_ClientValidate === 'function') {
-                        if (!Page_ClientValidate()) {
-                            return; // Do not show spinner on validation errors
-                        }
-                    }
-                    overlay.classList.add('show');
-                });
-            }
         });
     </script>
 </body>

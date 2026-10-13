@@ -20,7 +20,13 @@ namespace MedicineAssistAI.Admin
         protected global::System.Web.UI.WebControls.Repeater rptUsers;
         protected global::System.Web.UI.WebControls.Label lblCurrentCount;
         protected global::System.Web.UI.WebControls.Label lblTotalCount;
+        protected global::System.Web.UI.WebControls.Label lblTotalActiveUsers;
+        protected global::System.Web.UI.WebControls.Label lblPendingCount;
+        protected global::System.Web.UI.WebControls.Label lblDoctorCount;
+        protected global::System.Web.UI.WebControls.Label lblPatientCount;
         protected global::System.Web.UI.WebControls.LinkButton btnViewQueue;
+
+        // Create User Modal
         protected global::System.Web.UI.WebControls.Panel pnlCreateUserModal;
         protected global::System.Web.UI.WebControls.LinkButton btnCloseModal;
         protected global::System.Web.UI.WebControls.ValidationSummary valSummary;
@@ -29,9 +35,28 @@ namespace MedicineAssistAI.Admin
         protected global::System.Web.UI.WebControls.TextBox txtNewEmail;
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEmail;
         protected global::System.Web.UI.WebControls.RegularExpressionValidator revEmail;
+        protected global::System.Web.UI.WebControls.TextBox txtNewPhone;
+        protected global::System.Web.UI.WebControls.TextBox txtNewPassword;
         protected global::System.Web.UI.WebControls.DropDownList ddlNewRole;
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvRole;
         protected global::System.Web.UI.WebControls.Button btnCancelUser;
         protected global::System.Web.UI.WebControls.Button btnSaveUser;
+
+        // Edit User Modal
+        protected global::System.Web.UI.WebControls.Panel pnlEditUserModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseEditModal;
+        protected global::System.Web.UI.WebControls.ValidationSummary valEditSummary;
+        protected global::System.Web.UI.WebControls.HiddenField hfEditUserId;
+        protected global::System.Web.UI.WebControls.TextBox txtEditName;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEditName;
+        protected global::System.Web.UI.WebControls.TextBox txtEditEmail;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEditEmail;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revEditEmail;
+        protected global::System.Web.UI.WebControls.TextBox txtEditPhone;
+        protected global::System.Web.UI.WebControls.DropDownList ddlEditRole;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEditRole;
+        protected global::System.Web.UI.WebControls.DropDownList ddlEditStatus;
+        protected global::System.Web.UI.WebControls.Button btnCancelEdit;
+        protected global::System.Web.UI.WebControls.Button btnUpdateUser;
     }
 }

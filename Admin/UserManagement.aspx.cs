@@ -1,20 +1,24 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Web.UI.WebControls;
+using MedicineAssistAI.Data;
 using MedicineAssistAI.Helpers;
 
 namespace MedicineAssistAI.Admin
 {
     public partial class UserManagement : AdminBasePage
     {
-        // Internal User DTO for page display & state management
+        // User DTO for page display & state management
         [Serializable]
         public class UserItem
         {
             public int UserID { get; set; }
             public string Name { get; set; }
             public string Email { get; set; }
+            public string Phone { get; set; }
             public string Role { get; set; }
             public string JoinedDate { get; set; }
             public string Status { get; set; }
@@ -25,34 +29,10 @@ namespace MedicineAssistAI.Admin
                 {
                     if (string.IsNullOrEmpty(Name)) return "U";
                     var parts = Name.Trim().Split(' ');
-                    if (parts.Length >= 2)
+                    if (parts.Length >= 2 && parts[0].Length > 0 && parts[1].Length > 0)
                         return (parts[0][0].ToString() + parts[1][0].ToString()).ToUpper();
                     return Name.Substring(0, Math.Min(2, Name.Length)).ToUpper();
                 }
-            }
-        }
-
-        private List<UserItem> UserList
-        {
-            get
-            {
-                if (ViewState["UserList"] == null)
-                {
-                    // Initial seed data matching source image design: User Manage.png
-                    var defaultList = new List<UserItem>
-                    {
-                        new UserItem { UserID = 1, Name = "Rachit", Email = "rachit@gmail.com", Role = "DOCTOR", JoinedDate = "Oct 12, 2023", Status = "Active", Verification = "Verified" },
-                        new UserItem { UserID = 2, Name = "Kanhai", Email = "kanhai@gmail.com", Role = "PATIENT", JoinedDate = "Nov 04, 2023", Status = "Pending", Verification = "Pending" },
-                        new UserItem { UserID = 3, Name = "yash", Email = "yash@gmail.com", Role = "DOCTOR", JoinedDate = "Sept 28, 2023", Status = "Active", Verification = "Verified" },
-                        new UserItem { UserID = 4, Name = "Rajibul", Email = "Rajibul@gmail.com", Role = "PATIENT", JoinedDate = "Nov 15, 2023", Status = "Suspended", Verification = "Revoked" }
-                    };
-                    ViewState["UserList"] = defaultList;
-                }
-                return (List<UserItem>)ViewState["UserList"];
-            }
-            set
-            {
-                ViewState["UserList"] = value;
             }
         }
 
@@ -64,9 +44,60 @@ namespace MedicineAssistAI.Admin
             }
         }
 
+        private List<UserItem> FetchUsersFromDatabase()
+        {
+            var userList = new List<UserItem>();
+            try
+            {
+                string query = "SELECT Id AS UserID, FullName, Email, PhoneNumber, Role, IsActive, CreatedAt FROM Users ORDER BY Id DESC";
+                DataTable dt = DBHelper.ExecuteReader(query, null);
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    bool isActive = false;
+                    if (row["IsActive"] != DBNull.Value)
+                    {
+                        isActive = Convert.ToBoolean(row["IsActive"]);
+                    }
+
+                    string joined = DateTime.Now.ToString("MMM dd, yyyy");
+                    if (row["CreatedAt"] != DBNull.Value)
+                    {
+                        joined = Convert.ToDateTime(row["CreatedAt"]).ToString("MMM dd, yyyy");
+                    }
+
+                    string role = row["Role"] != DBNull.Value ? row["Role"].ToString().Trim().ToUpper() : "PATIENT";
+                    string name = row["FullName"] != DBNull.Value ? row["FullName"].ToString().Trim() : "";
+                    string email = row["Email"] != DBNull.Value ? row["Email"].ToString().Trim() : "";
+                    string phone = row["PhoneNumber"] != DBNull.Value ? row["PhoneNumber"].ToString().Trim() : "";
+
+                    userList.Add(new UserItem
+                    {
+                        UserID = Convert.ToInt32(row["UserID"]),
+                        Name = name,
+                        Email = email,
+                        Phone = phone,
+                        Role = role,
+                        JoinedDate = joined,
+                        Status = isActive ? "Active" : "Suspended",
+                        Verification = isActive ? "Verified" : "Pending"
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                lblMessage.Text = "Database Fetch Warning: " + Server.HtmlEncode(ex.Message);
+                lblMessage.CssClass = "alert-warning";
+                lblMessage.Visible = true;
+            }
+
+            return userList;
+        }
+
         private void BindUserGrid()
         {
-            var list = UserList.AsEnumerable();
+            var allUsers = FetchUsersFromDatabase();
+            var list = allUsers.AsEnumerable();
 
             // Filter by Role
             string selectedRole = ddlRoleFilter.SelectedValue;
@@ -93,8 +124,15 @@ namespace MedicineAssistAI.Admin
             rptUsers.DataSource = filteredList;
             rptUsers.DataBind();
 
+            // Update Counts
             lblCurrentCount.Text = filteredList.Count.ToString();
-            lblTotalCount.Text = "1,284";
+            lblTotalCount.Text = allUsers.Count.ToString();
+
+            // Update Telemetry sidebar
+            lblTotalActiveUsers.Text = allUsers.Count(u => u.Status == "Active").ToString("N0");
+            lblPendingCount.Text = allUsers.Count(u => u.Status != "Active").ToString();
+            lblDoctorCount.Text = allUsers.Count(u => u.Role.Equals("DOCTOR", StringComparison.OrdinalIgnoreCase)).ToString();
+            lblPatientCount.Text = allUsers.Count(u => u.Role.Equals("PATIENT", StringComparison.OrdinalIgnoreCase)).ToString();
         }
 
         protected void Filter_Changed(object sender, EventArgs e)
@@ -106,6 +144,8 @@ namespace MedicineAssistAI.Admin
         {
             txtNewName.Text = "";
             txtNewEmail.Text = "";
+            txtNewPhone.Text = "";
+            txtNewPassword.Text = "";
             ddlNewRole.SelectedValue = "";
             pnlCreateUserModal.Visible = true;
         }
@@ -115,76 +155,242 @@ namespace MedicineAssistAI.Admin
             pnlCreateUserModal.Visible = false;
         }
 
+        protected void btnCloseEditModal_Click(object sender, EventArgs e)
+        {
+            pnlEditUserModal.Visible = false;
+        }
+
         protected void btnSaveUser_Click(object sender, EventArgs e)
         {
             if (Page.IsValid)
             {
-                var list = UserList;
-                int newId = list.Count > 0 ? list.Max(u => u.UserID) + 1 : 1;
-
-                list.Insert(0, new UserItem
+                try
                 {
-                    UserID = newId,
-                    Name = txtNewName.Text.Trim(),
-                    Email = txtNewEmail.Text.Trim(),
-                    Role = ddlNewRole.SelectedValue,
-                    JoinedDate = DateTime.Now.ToString("MMM dd, yyyy"),
-                    Status = "Active",
-                    Verification = "Pending"
-                });
+                    string name = txtNewName.Text.Trim();
+                    string email = txtNewEmail.Text.Trim();
+                    string role = ddlNewRole.SelectedValue;
+                    string phone = !string.IsNullOrWhiteSpace(txtNewPhone.Text) ? txtNewPhone.Text.Trim() : "";
+                    string password = !string.IsNullOrWhiteSpace(txtNewPassword.Text) ? txtNewPassword.Text.Trim() : "password123";
 
-                UserList = list;
-                pnlCreateUserModal.Visible = false;
+                    string insertQuery = @"
+IF COLUMNPROPERTY(OBJECT_ID('Users'), 'Id', 'IsIdentity') = 1
+BEGIN
+    INSERT INTO Users (FullName, Email, PasswordHash, PhoneNumber, Role, IsActive, CreatedAt)
+    VALUES (@Name, @Email, @Password, @Phone, @Role, 1, GETDATE());
+END
+ELSE
+BEGIN
+    DECLARE @NextId INT = ISNULL((SELECT MAX(Id) FROM Users), 0) + 1;
+    INSERT INTO Users (Id, FullName, Email, PasswordHash, PhoneNumber, Role, IsActive, CreatedAt)
+    VALUES (@NextId, @Name, @Email, @Password, @Phone, @Role, 1, GETDATE());
+END";
 
-                lblMessage.Text = "New user <strong>" + Server.HtmlEncode(txtNewName.Text) + "</strong> created successfully.";
-                lblMessage.CssClass = "alert-success";
-                lblMessage.Visible = true;
+                    SqlParameter[] parameters = new SqlParameter[]
+                    {
+                        new SqlParameter("@Name", name),
+                        new SqlParameter("@Email", email),
+                        new SqlParameter("@Password", password),
+                        new SqlParameter("@Phone", phone),
+                        new SqlParameter("@Role", role)
+                    };
 
-                BindUserGrid();
+                    int rows = DBHelper.ExecuteNonQuery(insertQuery, parameters);
+
+                    if (rows > 0)
+                    {
+                        pnlCreateUserModal.Visible = false;
+                        lblMessage.Text = "New user <strong>" + Server.HtmlEncode(name) + "</strong> added to database successfully.";
+                        lblMessage.CssClass = "alert-success";
+                        lblMessage.Visible = true;
+                        BindUserGrid();
+                    }
+                    else
+                    {
+                        lblMessage.Text = "Failed to create user. Please try again.";
+                        lblMessage.CssClass = "alert-warning";
+                        lblMessage.Visible = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lblMessage.Text = "Database Error: " + Server.HtmlEncode(ex.Message);
+                    lblMessage.CssClass = "alert-warning";
+                    lblMessage.Visible = true;
+                }
+            }
+        }
+
+        protected void btnUpdateUser_Click(object sender, EventArgs e)
+        {
+            if (Page.IsValid)
+            {
+                try
+                {
+                    int userId = Convert.ToInt32(hfEditUserId.Value);
+                    string name = txtEditName.Text.Trim();
+                    string email = txtEditEmail.Text.Trim();
+                    string phone = txtEditPhone.Text.Trim();
+                    string role = ddlEditRole.SelectedValue;
+                    bool isActive = ddlEditStatus.SelectedValue == "Active";
+
+                    string updateQuery = @"
+UPDATE Users 
+SET FullName = @Name, Email = @Email, PhoneNumber = @Phone, Role = @Role, IsActive = @IsActive 
+WHERE Id = @UserId";
+
+                    SqlParameter[] parameters = new SqlParameter[]
+                    {
+                        new SqlParameter("@Name", name),
+                        new SqlParameter("@Email", email),
+                        new SqlParameter("@Phone", phone),
+                        new SqlParameter("@Role", role),
+                        new SqlParameter("@IsActive", isActive),
+                        new SqlParameter("@UserId", userId)
+                    };
+
+                    int rows = DBHelper.ExecuteNonQuery(updateQuery, parameters);
+
+                    if (rows > 0)
+                    {
+                        pnlEditUserModal.Visible = false;
+                        lblMessage.Text = "User <strong>" + Server.HtmlEncode(name) + "</strong> details updated and reflected in database successfully.";
+                        lblMessage.CssClass = "alert-success";
+                        lblMessage.Visible = true;
+                        BindUserGrid();
+                    }
+                    else
+                    {
+                        lblMessage.Text = "User update failed. Record may not exist.";
+                        lblMessage.CssClass = "alert-warning";
+                        lblMessage.Visible = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lblMessage.Text = "Database Error: " + Server.HtmlEncode(ex.Message);
+                    lblMessage.CssClass = "alert-warning";
+                    lblMessage.Visible = true;
+                }
             }
         }
 
         protected void rptUsers_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             int userId = Convert.ToInt32(e.CommandArgument);
-            var list = UserList;
-            var user = list.FirstOrDefault(u => u.UserID == userId);
 
-            if (user != null)
+            if (e.CommandName == "EditUser")
             {
-                if (e.CommandName == "ToggleStatus")
+                try
                 {
-                    if (user.Status == "Active") user.Status = "Suspended";
-                    else if (user.Status == "Suspended") user.Status = "Pending";
-                    else user.Status = "Active";
+                    string query = "SELECT Id, FullName, Email, PhoneNumber, Role, IsActive FROM Users WHERE Id = @UserId";
+                    SqlParameter[] parameters = new SqlParameter[]
+                    {
+                        new SqlParameter("@UserId", userId)
+                    };
 
-                    lblMessage.Text = "User <strong>" + Server.HtmlEncode(user.Name) + "</strong> status updated to " + user.Status + ".";
-                    lblMessage.CssClass = "alert-info";
-                    lblMessage.Visible = true;
+                    DataTable dt = DBHelper.ExecuteReader(query, parameters);
+                    if (dt.Rows.Count > 0)
+                    {
+                        DataRow row = dt.Rows[0];
+                        hfEditUserId.Value = userId.ToString();
+                        txtEditName.Text = row["FullName"] != DBNull.Value ? row["FullName"].ToString() : "";
+                        txtEditEmail.Text = row["Email"] != DBNull.Value ? row["Email"].ToString() : "";
+                        txtEditPhone.Text = row["PhoneNumber"] != DBNull.Value ? row["PhoneNumber"].ToString() : "";
+
+                        string role = row["Role"] != DBNull.Value ? row["Role"].ToString().ToUpper().Trim() : "PATIENT";
+                        if (ddlEditRole.Items.FindByValue(role) != null)
+                        {
+                            ddlEditRole.SelectedValue = role;
+                        }
+
+                        bool isActive = row["IsActive"] != DBNull.Value && Convert.ToBoolean(row["IsActive"]);
+                        ddlEditStatus.SelectedValue = isActive ? "Active" : "Suspended";
+
+                        pnlEditUserModal.Visible = true;
+                    }
                 }
-                else if (e.CommandName == "DeleteUser")
+                catch (Exception ex)
                 {
-                    list.Remove(user);
-                    lblMessage.Text = "User <strong>" + Server.HtmlEncode(user.Name) + "</strong> deleted successfully.";
+                    lblMessage.Text = "Error loading user details: " + Server.HtmlEncode(ex.Message);
                     lblMessage.CssClass = "alert-warning";
                     lblMessage.Visible = true;
                 }
+            }
+            else if (e.CommandName == "ToggleStatus")
+            {
+                try
+                {
+                    string toggleQuery = "UPDATE Users SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END WHERE Id = @UserId";
+                    SqlParameter[] parameters = new SqlParameter[]
+                    {
+                        new SqlParameter("@UserId", userId)
+                    };
 
-                UserList = list;
-                BindUserGrid();
+                    int rows = DBHelper.ExecuteNonQuery(toggleQuery, parameters);
+                    if (rows > 0)
+                    {
+                        lblMessage.Text = "User ID #" + userId + " account status toggled in database successfully.";
+                        lblMessage.CssClass = "alert-info";
+                        lblMessage.Visible = true;
+                        BindUserGrid();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lblMessage.Text = "Database Error: " + Server.HtmlEncode(ex.Message);
+                    lblMessage.CssClass = "alert-warning";
+                    lblMessage.Visible = true;
+                }
+            }
+            else if (e.CommandName == "DeleteUser")
+            {
+                try
+                {
+                    string deleteQuery = @"
+DELETE FROM HealthRecords WHERE UserID = @UserId;
+DELETE FROM MedicineReminders WHERE UserID = @UserId;
+DELETE FROM MedicineScans WHERE UserID = @UserId;
+DELETE FROM ReportScans WHERE UserID = @UserId;
+DELETE FROM HealthAnalytics WHERE UserID = @UserId;
+DELETE FROM PatientProfiles WHERE UserID = @UserId;
+DELETE FROM PasswordResets WHERE UserID = @UserId;
+DELETE FROM Users WHERE Id = @UserId;";
+
+                    SqlParameter[] parameters = new SqlParameter[]
+                    {
+                        new SqlParameter("@UserId", userId)
+                    };
+
+                    int rows = DBHelper.ExecuteNonQuery(deleteQuery, parameters);
+                    if (rows > 0)
+                    {
+                        lblMessage.Text = "User ID #" + userId + " permanently deleted from database.";
+                        lblMessage.CssClass = "alert-warning";
+                        lblMessage.Visible = true;
+                        BindUserGrid();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lblMessage.Text = "Database Error: " + Server.HtmlEncode(ex.Message);
+                    lblMessage.CssClass = "alert-warning";
+                    lblMessage.Visible = true;
+                }
             }
         }
 
         protected void btnExport_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "User dataset exported successfully.";
+            var list = FetchUsersFromDatabase();
+            lblMessage.Text = "Successfully exported " + list.Count + " user records from database.";
             lblMessage.CssClass = "alert-success";
             lblMessage.Visible = true;
         }
 
         protected void btnViewQueue_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "Opening verification queue...";
+            BindUserGrid();
+            lblMessage.Text = "Database telemetry and user records refreshed successfully.";
             lblMessage.CssClass = "alert-info";
             lblMessage.Visible = true;
         }

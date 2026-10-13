@@ -92,6 +92,9 @@
     <Compile Include="Helpers\BasePage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Helpers\OcrHelper.cs" />
+    <Compile Include="Helpers\MedicineKnowledgeHelper.cs" />
+    <Compile Include="Helpers\LabKnowledgeHelper.cs" />
     <Compile Include="Data\DBHelper.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -186,7 +189,7 @@
         <WebProjectProperties>
           <UseIIS>True</UseIIS>
           <AutoAssignPort>True</AutoAssignPort>
-          <DevelopmentServerPort>55106</DevelopmentServerPort>
+          <DevelopmentServerPort>55210</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
           <IISUrl>https://localhost:44357/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>

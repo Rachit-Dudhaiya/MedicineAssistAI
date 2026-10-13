@@ -2,12 +2,62 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
-        .chat-page-layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; height: calc(100vh - 220px); min-height: 600px; }
+        /* Chat Layout - Eliminate bottom dead gap while keeping footer */
+        .patient-main-content {
+            padding: 18px 24px !important;
+            box-sizing: border-box !important;
+        }
 
-        .chat-main-area { display: flex; flex-direction: column; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.02); }
-        .chat-history-scroll { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; background: #f8fafc; }
+        .chat-page-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 20px;
+            height: calc(100vh - 101px);
+            min-height: 580px;
+        }
 
-        .date-divider { text-align: center; margin: 10px 0; }
+        .chat-main-area {
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+            height: 100%;
+            min-height: 0;
+        }
+        .chat-history-scroll {
+            flex: 1;
+            min-height: 0;
+            padding: 20px 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: #f8fafc;
+        }
+
+        /* Sleek modern scrollbars */
+        .chat-history-scroll::-webkit-scrollbar,
+        .chat-side-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-history-scroll::-webkit-scrollbar-track,
+        .chat-side-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-history-scroll::-webkit-scrollbar-thumb,
+        .chat-side-panel::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .chat-history-scroll::-webkit-scrollbar-thumb:hover,
+        .chat-side-panel::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .date-divider { text-align: center; margin: 6px 0; }
         .date-pill { background: #e2e8f0; color: #475569; font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 20px; }
 
         .msg-row { display: flex; gap: 12px; max-width: 85%; align-items: flex-start; }
@@ -20,6 +70,31 @@
         .msg-row.bot .msg-bubble { background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; border-top-left-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
         .msg-row.user .msg-bubble { background: #006970; color: #ffffff; border-top-right-radius: 4px; }
 
+        .msg.msg-user {
+            align-self: flex-end;
+            background: #006970;
+            color: #ffffff;
+            padding: 14px 18px;
+            border-radius: 16px;
+            border-top-right-radius: 4px;
+            max-width: 80%;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .msg.msg-bot {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            padding: 14px 18px;
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            max-width: 85%;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
         .msg-time { font-size: 10px; color: #94a3b8; margin-top: 6px; display: block; }
         .msg-row.user .msg-time { color: rgba(255,255,255,0.8); text-align: right; }
 
@@ -30,7 +105,7 @@
         .interaction-btn { background: #ffffff; border: 1px solid #cbd5e1; color: #0b63e5; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; transition: background 0.2s; }
         .interaction-btn:hover { background: #eff6ff; }
 
-        .chat-input-bar { padding: 16px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; }
+        .chat-input-bar { padding: 14px 20px; background: #ffffff; border-top: 1px solid #e2e8f0; flex-shrink: 0; }
         .chat-input-inner { display: flex; align-items: center; gap: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 30px; padding: 6px 12px 6px 18px; transition: border-color 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
         .chat-input-inner:focus-within { border-color: #0b63e5; }
         .chat-input-field { flex: 1; border: none; outline: none; font-size: 14px; background: transparent; font-family: inherit; }
@@ -42,39 +117,43 @@
         .btn-chat-send:hover { background: #005258; color: #ffffff; }
 
         /* Right Sidebar */
-        .chat-side-panel { display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
-        .side-panel-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; }
-        .side-panel-title { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 14px 0; display: flex; align-items: center; gap: 6px; }
+        .chat-side-panel { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; height: 100%; min-height: 0; padding-right: 2px; }
+        .side-panel-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; flex-shrink: 0; }
+        .side-panel-title { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 12px 0; display: flex; align-items: center; gap: 6px; }
 
-        .prompt-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; text-decoration: none; display: block; min-height: 44px; }
+        .prompt-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; text-decoration: none; display: block; min-height: 40px; }
+        .prompt-card:last-child { margin-bottom: 0; }
         .prompt-card:hover { border-color: #0b63e5; background: #f0f7ff; transform: translateY(-1px); }
-        .prompt-q { font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 2px 0; }
+        .prompt-q { font-size: 12px; font-weight: 700; color: #0f172a; margin: 0 0 2px 0; }
         .prompt-sub { font-size: 11px; color: #64748b; margin: 0; }
 
-        .context-user-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-        .context-avatar { width: 42px; height: 42px; border-radius: 50%; background: #0b63e5; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
-        .context-name { font-size: 15px; font-weight: 800; color: #0f172a; margin: 0; }
+        .context-user-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .context-avatar { width: 38px; height: 38px; border-radius: 50%; background: #0b63e5; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+        .context-name { font-size: 14px; font-weight: 800; color: #0f172a; margin: 0; }
         .context-details { font-size: 11px; color: #64748b; margin: 0; }
 
-        .metric-row { margin-bottom: 10px; }
-        .metric-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+        .metric-row { margin-bottom: 8px; }
+        .metric-row:last-child { margin-bottom: 0; }
+        .metric-header { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
         .progress-bar-bg { width: 100%; height: 6px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
         .progress-bar-fill { height: 100%; border-radius: 10px; }
 
         .shared-files-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .file-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; text-decoration: none; color: #1e293b; transition: background 0.2s; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .file-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; text-decoration: none; color: #1e293b; transition: background 0.2s; min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .file-tile:hover { background: #eff6ff; border-color: #bfdbfe; }
 
         @media (max-width: 992px) {
-            .chat-page-layout { grid-template-columns: 1fr; height: auto; min-height: auto; }
-            .chat-main-area { height: 500px; }
+            .patient-main-content { padding: 16px !important; }
+            .chat-page-layout { grid-template-columns: 1fr; height: auto; min-height: auto; gap: 20px; }
+            .chat-main-area { height: 520px; }
+            .chat-side-panel { height: auto; overflow: visible; }
         }
 
         @media (max-width: 576px) {
-            .chat-main-area { height: 440px; border-radius: 14px; }
+            .chat-main-area { height: calc(100vh - 160px); min-height: 420px; border-radius: 14px; }
             .msg-row { max-width: 95%; }
             .msg-bubble { padding: 12px 14px; font-size: 13px; }
-            .chat-input-bar { padding: 12px 14px; }
+            .chat-input-bar { padding: 10px 14px; }
             .chat-input-inner { padding: 4px 8px 4px 12px; }
         }
     </style>
@@ -257,4 +336,13 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var chatBox = document.getElementById("chatScroll");
+            if (chatBox) {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        });
+    </script>
 </asp:Content>

@@ -3,6 +3,7 @@ using System.Data;
 using MedicineAssistAI.Data;
 using MedicineAssistAI.Helpers;
 using System.Data.SqlClient;
+using System.Web.UI.WebControls;
 
 namespace MedicineAssistAI.Patient
 {
@@ -21,7 +22,7 @@ namespace MedicineAssistAI.Patient
             if (Session["UserID"] == null) return;
             try
             {
-                string query = "SELECT ConditionName, RecordDate, Notes FROM HealthRecords WHERE UserID = @UserID ORDER BY RecordDate DESC";
+                string query = "SELECT RecordID, ConditionName, RecordDate, Notes FROM HealthRecords WHERE UserID = @UserID ORDER BY RecordDate DESC";
                 SqlParameter[] parameters = new SqlParameter[]
                 {
                     new SqlParameter("@UserID", Session["UserID"].ToString())
@@ -44,7 +45,7 @@ namespace MedicineAssistAI.Patient
             {
                 try
                 {
-                    string query = "INSERT INTO HealthRecords (UserID, ConditionName, RecordDate, Notes) VALUES (@UserID, @Condition, @Date, @Notes)";
+                    string query = "INSERT INTO HealthRecords (UserID, ConditionName, RecordDate, Notes, UploadedAt) VALUES (@UserID, @Condition, @Date, @Notes, GETDATE())";
                     SqlParameter[] parameters = new SqlParameter[]
                     {
                         new SqlParameter("@UserID", Session["UserID"].ToString()),
@@ -58,7 +59,7 @@ namespace MedicineAssistAI.Patient
                     if (rowsAffected > 0)
                     {
                         lblMessage.CssClass = "success";
-                        lblMessage.Text = "Health record saved successfully.";
+                        lblMessage.Text = "Health record saved successfully to database.";
                         
                         // Clear form and reload grid
                         txtCondition.Text = "";
@@ -74,6 +75,31 @@ namespace MedicineAssistAI.Patient
                 }
             }
         }
+
+        protected void gvRecords_RowDeleting(object sender, GridViewDeleteEventArgs e)
+        {
+            try
+            {
+                int recordId = Convert.ToInt32(gvRecords.DataKeys[e.RowIndex].Value);
+                string deleteQuery = "DELETE FROM HealthRecords WHERE RecordID = @Id";
+                SqlParameter[] parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@Id", recordId)
+                };
+
+                int rowsAffected = DBHelper.ExecuteNonQuery(deleteQuery, parameters);
+                if (rowsAffected > 0)
+                {
+                    lblMessage.CssClass = "success";
+                    lblMessage.Text = "Health record deleted successfully from database.";
+                    LoadRecords();
+                }
+            }
+            catch (Exception ex)
+            {
+                lblMessage.CssClass = "error";
+                lblMessage.Text = "Database Error: " + ex.Message;
+            }
+        }
     }
 }
-

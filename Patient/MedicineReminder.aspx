@@ -193,11 +193,20 @@
 
             <!-- ASP.NET GridView for Dynamic Database Records -->
             <div class="table-responsive">
-                <asp:GridView ID="gvReminders" runat="server" AutoGenerateColumns="False" CssClass="data-table" GridLines="None">
+                <asp:GridView ID="gvReminders" runat="server" AutoGenerateColumns="False" DataKeyNames="ReminderID" CssClass="data-table" GridLines="None" OnRowDeleting="gvReminders_RowDeleting">
                     <Columns>
                         <asp:BoundField DataField="MedicineName" HeaderText="Medicine Name" />
                         <asp:BoundField DataField="Dosage" HeaderText="Dosage" />
                         <asp:BoundField DataField="ReminderTime" HeaderText="Time" />
+                        <asp:TemplateField HeaderText="Action">
+                            <ItemTemplate>
+                                <asp:LinkButton ID="btnDeleteReminder" runat="server" CommandName="Delete"
+                                    OnClientClick="return confirm('Are you sure you want to delete this reminder from the database?');"
+                                    style="color:#ef4444;font-size:12px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:4px;">
+                                    <span class="material-symbols-outlined" style="font-size:14px;">delete</span> Delete
+                                </asp:LinkButton>
+                            </ItemTemplate>
+                        </asp:TemplateField>
                     </Columns>
                 </asp:GridView>
             </div>

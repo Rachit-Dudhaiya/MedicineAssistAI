@@ -304,6 +304,11 @@ textarea:focus-visible {
     padding: 20px 0;
     flex-shrink: 0;
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: sticky;
+    top: 65px;
+    height: calc(100vh - 65px);
+    box-sizing: border-box;
+    overflow-y: auto;
 }
 
 .patient-sidebar-menu {
@@ -450,48 +455,6 @@ textarea:focus-visible {
     display: inline-block;
 }
 
-/* ==========================================================================
-   Loading Spinner & Form Feedback
-   ========================================================================== */
-.form-loading-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(3px);
-    z-index: 9999;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    color: #ffffff;
-    font-family: var(--font-family);
-}
-
-.form-loading-overlay.show {
-    display: flex;
-}
-
-.spinner-ring {
-    width: 48px;
-    height: 48px;
-    border: 4px solid rgba(255, 255, 255, 0.25);
-    border-top-color: #ffffff;
-    border-radius: 50%;
-    animation: spinnerRotate 0.8s linear infinite;
-    margin-bottom: 16px;
-}
-
-@keyframes spinnerRotate {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.loading-text {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-}
 
 /* ==========================================================================
    Consistent Breadcrumbs & Empty States

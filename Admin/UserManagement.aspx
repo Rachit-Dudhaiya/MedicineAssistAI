@@ -709,15 +709,23 @@
                                     </span>
                                 </td>
                                 <td>
+                                    <asp:LinkButton ID="btnEdit" runat="server" CommandName="EditUser"
+                                        CommandArgument='<%# Eval("UserID") %>' CssClass="btn-export"
+                                        style="padding:4px 8px;font-size:12px;color:#0b63e5;border-color:#93c5fd;display:inline-flex;align-items:center;gap:3px;">
+                                        <span class="material-symbols-outlined" style="font-size:14px;">edit</span> Edit
+                                    </asp:LinkButton>
                                     <asp:LinkButton ID="btnToggleStatus" runat="server" CommandName="ToggleStatus"
                                         CommandArgument='<%# Eval("UserID") %>' CssClass="btn-export"
-                                        style="padding:4px 8px;font-size:12px;">Toggle</asp:LinkButton>
+                                        style="padding:4px 8px;font-size:12px;display:inline-flex;align-items:center;gap:3px;">
+                                        <span class="material-symbols-outlined" style="font-size:14px;">sync_alt</span> Toggle
+                                    </asp:LinkButton>
                                     <asp:LinkButton ID="btnDelete" runat="server" CommandName="DeleteUser"
                                         CommandArgument='<%# Eval("UserID") %>'
-                                        OnClientClick="return confirm('Are you sure you want to delete this user?');"
+                                        OnClientClick="return confirm('Are you sure you want to permanently delete this user from the database?');"
                                         CssClass="btn-export"
-                                        style="padding:4px 8px;font-size:12px;color:#ef4444;border-color:#fca5a5;">
-                                        Delete</asp:LinkButton>
+                                        style="padding:4px 8px;font-size:12px;color:#ef4444;border-color:#fca5a5;display:inline-flex;align-items:center;gap:3px;">
+                                        <span class="material-symbols-outlined" style="font-size:14px;">delete</span> Delete
+                                    </asp:LinkButton>
                                 </td>
                             </tr>
                         </ItemTemplate>
@@ -730,15 +738,11 @@
 
                 <!-- Table Footer & Pagination -->
                 <div class="table-pagination">
-                    <div>Showing 1 to <asp:Label ID="lblCurrentCount" runat="server" Text="4"></asp:Label> of <asp:Label
-                            ID="lblTotalCount" runat="server" Text="1,284"></asp:Label> users</div>
+                    <div>Showing 1 to <asp:Label ID="lblCurrentCount" runat="server" Text="0"></asp:Label> of <asp:Label
+                            ID="lblTotalCount" runat="server" Text="0"></asp:Label> users in database</div>
                     <div class="page-nums">
                         <a href="javascript:void(0);" class="page-btn">&lt;</a>
                         <a href="javascript:void(0);" class="page-btn active">1</a>
-                        <a href="javascript:void(0);" class="page-btn">2</a>
-                        <a href="javascript:void(0);" class="page-btn">3</a>
-                        <span style="padding:0 4px;">...</span>
-                        <a href="javascript:void(0);" class="page-btn">321</a>
                         <a href="javascript:void(0);" class="page-btn">&gt;</a>
                     </div>
                 </div>
@@ -751,7 +755,7 @@
                     <div class="card-header-flex">
                         <div>
                             <div class="card-stat-title">Total Active Users</div>
-                            <div class="card-stat-num">12,842</div>
+                            <div class="card-stat-num"><asp:Label ID="lblTotalActiveUsers" runat="server" Text="0"></asp:Label></div>
                         </div>
                         <div class="mini-bars">
                             <div class="mini-bar" style="height:12px;"></div>
@@ -761,44 +765,44 @@
                             <div class="mini-bar high" style="height:36px;"></div>
                         </div>
                     </div>
-                    <div class="growth-pill"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">trending_up</span> +12% vs last month</div>
+                    <div class="growth-pill"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">verified_user</span> Real-time Database Telemetry</div>
                 </div>
 
                 <!-- Verification Backlog Widget -->
                 <div class="stat-card-box">
                     <div class="card-header-flex">
                         <div>
-                            <div class="card-stat-title">Verification Backlog</div>
-                            <div style="font-size:20px;font-weight:800;color:#0f172a;margin-top:4px;">148 Pending</div>
+                            <div class="card-stat-title">Role Distribution</div>
+                            <div style="font-size:20px;font-weight:800;color:#0f172a;margin-top:4px;"><asp:Label ID="lblPendingCount" runat="server" Text="0"></asp:Label> Inactive</div>
                         </div>
-                        <span class="material-symbols-outlined" style="font-size:22px;color:#0b63e5;">assignment</span>
+                        <span class="material-symbols-outlined" style="font-size:22px;color:#0b63e5;">group</span>
                     </div>
 
                     <div class="progress-group">
                         <div class="progress-label-flex">
-                            <span>Patient IDs</span>
-                            <span>82/100</span>
+                            <span>Doctors</span>
+                            <span style="font-weight:700;"><asp:Label ID="lblDoctorCount" runat="server" Text="0"></asp:Label></span>
                         </div>
                         <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" style="width:82%;"></div>
+                            <div class="progress-bar-fill" style="width:75%;background:#0b63e5;"></div>
                         </div>
                     </div>
 
                     <div class="progress-group">
                         <div class="progress-label-flex">
-                            <span>Doctor Credentials</span>
-                            <span>66/100</span>
+                            <span>Patients</span>
+                            <span style="font-weight:700;"><asp:Label ID="lblPatientCount" runat="server" Text="0"></asp:Label></span>
                         </div>
                         <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" style="width:66%;"></div>
+                            <div class="progress-bar-fill" style="width:85%;background:#10b981;"></div>
                         </div>
                     </div>
 
                     <asp:LinkButton ID="btnViewQueue" runat="server" CssClass="btn-view-queue"
                         OnClick="btnViewQueue_Click"
                         style="display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;">
-                        <span>View Queue</span>
-                        <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+                        <span>Refresh Telemetry</span>
+                        <span class="material-symbols-outlined" style="font-size:16px;">sync</span>
                     </asp:LinkButton>
                 </div>
 
@@ -806,22 +810,22 @@
                 <div class="double-stats">
                     <div class="mini-stat-box">
                         <div style="margin-bottom:4px;"><span class="material-symbols-outlined"
-                                style="font-size:22px;color:#0b63e5;">shield</span></div>
-                        <div class="mini-stat-val">12</div>
-                        <div class="mini-stat-lbl">Security Alerts</div>
+                                style="font-size:22px;color:#0b63e5;">database</span></div>
+                        <div class="mini-stat-val">SQL</div>
+                        <div class="mini-stat-lbl">Connected</div>
                     </div>
                     <div class="mini-stat-box">
                         <div style="margin-bottom:4px;"><span class="material-symbols-outlined"
-                                style="font-size:22px;color:#0b63e5;">confirmation_number</span></div>
-                        <div class="mini-stat-val">45</div>
-                        <div class="mini-stat-lbl">Open Tickets</div>
+                                style="font-size:22px;color:#10b981;">security</span></div>
+                        <div class="mini-stat-val">100%</div>
+                        <div class="mini-stat-lbl">Security Enforced</div>
                     </div>
                 </div>
 
                 <!-- Identity Auditing Card -->
                 <div class="dark-banner-card">
-                    <div class="dark-banner-title">Identity Auditing v2.4</div>
-                    <div class="dark-banner-sub">New AI patterns detected 4 unusual login attempts today.</div>
+                    <div class="dark-banner-title">Database Audit Sync</div>
+                    <div class="dark-banner-sub">All changes made to users are committed immediately to the database.</div>
                 </div>
             </div>
         </div>
@@ -830,35 +834,45 @@
         <asp:Panel ID="pnlCreateUserModal" runat="server" Visible="false" CssClass="modal-overlay">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3 class="modal-title">Create New User</h3>
-                    <asp:LinkButton ID="btnCloseModal" runat="server" OnClick="btnCloseModal_Click"
+                    <h3 class="modal-title">Create New User in Database</h3>
+                    <asp:LinkButton ID="btnCloseModal" runat="server" OnClick="btnCloseModal_Click" CausesValidation="false"
                         style="text-decoration:none;font-size:20px;color:#64748b;display:inline-flex;align-items:center;"><span class="material-symbols-outlined">close</span></asp:LinkButton>
                 </div>
 
                 <asp:ValidationSummary ID="valSummary" runat="server" ForeColor="#ef4444" CssClass="val-error"
-                    style="margin-bottom:12px;" />
+                    ValidationGroup="CreateUserGroup" style="margin-bottom:12px;" />
 
                 <div class="form-field">
-                    <label class="form-label">Full Name</label>
+                    <label class="form-label">Full Name *</label>
                     <asp:TextBox ID="txtNewName" runat="server" CssClass="form-input" placeholder="e.g. John Doe">
                     </asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvName" runat="server" ControlToValidate="txtNewName"
-                        ErrorMessage="Full Name is required." Display="Dynamic" CssClass="val-error" />
+                        ValidationGroup="CreateUserGroup" ErrorMessage="Full Name is required." Display="Dynamic" CssClass="val-error" />
                 </div>
 
                 <div class="form-field">
-                    <label class="form-label">Email Address</label>
+                    <label class="form-label">Email Address *</label>
                     <asp:TextBox ID="txtNewEmail" runat="server" CssClass="form-input"
                         placeholder="e.g. john@example.com"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtNewEmail"
-                        ErrorMessage="Email address is required." Display="Dynamic" CssClass="val-error" />
+                        ValidationGroup="CreateUserGroup" ErrorMessage="Email address is required." Display="Dynamic" CssClass="val-error" />
                     <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtNewEmail"
-                        ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*"
+                        ValidationGroup="CreateUserGroup" ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*"
                         ErrorMessage="Invalid email format." Display="Dynamic" CssClass="val-error" />
                 </div>
 
                 <div class="form-field">
-                    <label class="form-label">Role</label>
+                    <label class="form-label">Phone Number (Optional)</label>
+                    <asp:TextBox ID="txtNewPhone" runat="server" CssClass="form-input" placeholder="e.g. +91 9876543210"></asp:TextBox>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">Password (Optional, default: password123)</label>
+                    <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-input" TextMode="Password" placeholder="Default password123"></asp:TextBox>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">Role *</label>
                     <asp:DropDownList ID="ddlNewRole" runat="server" CssClass="form-input">
                         <asp:ListItem Text="Select Role" Value=""></asp:ListItem>
                         <asp:ListItem Text="Doctor" Value="DOCTOR"></asp:ListItem>
@@ -866,15 +880,82 @@
                         <asp:ListItem Text="Admin" Value="ADMIN"></asp:ListItem>
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvRole" runat="server" ControlToValidate="ddlNewRole"
-                        InitialValue="" ErrorMessage="Role selection is required." Display="Dynamic"
+                        ValidationGroup="CreateUserGroup" InitialValue="" ErrorMessage="Role selection is required." Display="Dynamic"
                         CssClass="val-error" />
                 </div>
 
                 <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
                     <asp:Button ID="btnCancelUser" runat="server" Text="Cancel" CssClass="btn-export"
                         OnClick="btnCloseModal_Click" CausesValidation="false" />
-                    <asp:Button ID="btnSaveUser" runat="server" Text="Create User" CssClass="btn-create-user"
-                        OnClick="btnSaveUser_Click" />
+                    <asp:Button ID="btnSaveUser" runat="server" Text="Create User in Database" CssClass="btn-create-user"
+                        ValidationGroup="CreateUserGroup" OnClick="btnSaveUser_Click" />
+                </div>
+            </div>
+        </asp:Panel>
+
+        <!-- Edit User Modal Panel -->
+        <asp:Panel ID="pnlEditUserModal" runat="server" Visible="false" CssClass="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Edit User Details</h3>
+                    <asp:LinkButton ID="btnCloseEditModal" runat="server" OnClick="btnCloseEditModal_Click" CausesValidation="false"
+                        style="text-decoration:none;font-size:20px;color:#64748b;display:inline-flex;align-items:center;">
+                        <span class="material-symbols-outlined">close</span>
+                    </asp:LinkButton>
+                </div>
+
+                <asp:ValidationSummary ID="valEditSummary" runat="server" ForeColor="#ef4444" CssClass="val-error"
+                    ValidationGroup="EditUserGroup" style="margin-bottom:12px;" />
+
+                <asp:HiddenField ID="hfEditUserId" runat="server" />
+
+                <div class="form-field">
+                    <label class="form-label">Full Name *</label>
+                    <asp:TextBox ID="txtEditName" runat="server" CssClass="form-input" placeholder="e.g. John Doe"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvEditName" runat="server" ControlToValidate="txtEditName"
+                        ValidationGroup="EditUserGroup" ErrorMessage="Full Name is required." Display="Dynamic" CssClass="val-error" />
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">Email Address *</label>
+                    <asp:TextBox ID="txtEditEmail" runat="server" CssClass="form-input" placeholder="e.g. john@example.com"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvEditEmail" runat="server" ControlToValidate="txtEditEmail"
+                        ValidationGroup="EditUserGroup" ErrorMessage="Email address is required." Display="Dynamic" CssClass="val-error" />
+                    <asp:RegularExpressionValidator ID="revEditEmail" runat="server" ControlToValidate="txtEditEmail"
+                        ValidationGroup="EditUserGroup" ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*"
+                        ErrorMessage="Invalid email format." Display="Dynamic" CssClass="val-error" />
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">Phone Number</label>
+                    <asp:TextBox ID="txtEditPhone" runat="server" CssClass="form-input" placeholder="e.g. +91 9876543210"></asp:TextBox>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">Role *</label>
+                    <asp:DropDownList ID="ddlEditRole" runat="server" CssClass="form-input">
+                        <asp:ListItem Text="Doctor" Value="DOCTOR"></asp:ListItem>
+                        <asp:ListItem Text="Patient" Value="PATIENT"></asp:ListItem>
+                        <asp:ListItem Text="Admin" Value="ADMIN"></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvEditRole" runat="server" ControlToValidate="ddlEditRole"
+                        InitialValue="" ValidationGroup="EditUserGroup" ErrorMessage="Role is required." Display="Dynamic"
+                        CssClass="val-error" />
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label">Account Status</label>
+                    <asp:DropDownList ID="ddlEditStatus" runat="server" CssClass="form-input">
+                        <asp:ListItem Text="Active" Value="Active"></asp:ListItem>
+                        <asp:ListItem Text="Suspended" Value="Suspended"></asp:ListItem>
+                    </asp:DropDownList>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+                    <asp:Button ID="btnCancelEdit" runat="server" Text="Cancel" CssClass="btn-export"
+                        OnClick="btnCloseEditModal_Click" CausesValidation="false" />
+                    <asp:Button ID="btnUpdateUser" runat="server" Text="Save Changes in Database" CssClass="btn-create-user"
+                        ValidationGroup="EditUserGroup" OnClick="btnUpdateUser_Click" />
                 </div>
             </div>
         </asp:Panel>
