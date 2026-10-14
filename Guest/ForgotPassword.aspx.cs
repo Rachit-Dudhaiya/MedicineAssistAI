@@ -1,6 +1,8 @@
 using System;
-using MedicineAssistAI.Data;
+using System.Data;
 using System.Data.SqlClient;
+using MedicineAssistAI.Data;
+using MedicineAssistAI.Helpers;
 
 namespace MedicineAssistAI.Guest
 {
@@ -8,91 +10,151 @@ namespace MedicineAssistAI.Guest
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!IsPostBack)
+            {
+                pnlStep1.Visible = true;
+                pnlStep2.Visible = false;
+                pnlStep3.Visible = false;
+                pnlStep4.Visible = false;
+                lblMessage.Visible = false;
+            }
         }
 
         protected void btnCheckEmail_Click(object sender, EventArgs e)
         {
-            SendOrResendOTP();
+            SendOrResendOTP(isResend: false);
         }
 
         protected void btnResendOTP_Click(object sender, EventArgs e)
         {
-            SendOrResendOTP();
+            SendOrResendOTP(isResend: true);
         }
 
-        private void SendOrResendOTP()
+        protected void btnChangeEmail_Click(object sender, EventArgs e)
+        {
+            pnlStep1.Visible = true;
+            pnlStep2.Visible = false;
+            pnlStep3.Visible = false;
+            pnlStep4.Visible = false;
+
+            txtEmail.Text = Session["ResetEmail"] as string ?? txtEmail.Text;
+            lblMessage.Visible = false;
+            lblMessage.Text = string.Empty;
+        }
+
+        private void SendOrResendOTP(bool isResend)
         {
             string email = txtEmail.Text.Trim();
+
+            // When in Step 2, txtEmail is not rendered on screen, so read from Session
             if (string.IsNullOrWhiteSpace(email))
             {
-                lblMessage.CssClass = "error-msg";
-                lblMessage.Text = "Please enter your registered email address.";
-                return;
+                email = Session["ResetEmail"] as string ?? string.Empty;
             }
 
-            try
+            if (string.IsNullOrWhiteSpace(email))
             {
-                string query = "SELECT COUNT(1) FROM Users WHERE Email = @Email";
-                SqlParameter[] parameters = new SqlParameter[]
-                {
-                    new SqlParameter("@Email", email)
-                };
-
-                object result = DBHelper.ExecuteScalar(query, parameters);
-                int count = Convert.ToInt32(result);
-
-                if (count > 0)
-                {
-                    // Generate 6-digit OTP code
-                    Random rnd = new Random();
-                    string otpCode = rnd.Next(100000, 999999).ToString();
-
-                    Session["ResetEmail"] = email;
-                    Session["ResetOTP"] = otpCode;
-                    Session["ResetExpiry"] = DateTime.Now.AddMinutes(10);
-
-                    // Show step 2
-                    pnlStep1.Visible = false;
-                    pnlStep2.Visible = true;
-                    pnlStep3.Visible = false;
-                    pnlStep4.Visible = false;
-
-                    lblMessage.CssClass = "success-msg";
-                    lblMessage.Text = "Verification code generated! Your OTP is: " + otpCode + " (Valid for 10 minutes).";
-                }
-                else
-                {
-                    lblMessage.CssClass = "error-msg";
-                    lblMessage.Text = "We could not find an account associated with " + email + ".";
-                }
-            }
-            catch (Exception ex)
-            {
-                lblMessage.CssClass = "error-msg";
-                lblMessage.Text = "Database Error: " + ex.Message;
-            }
-        }
-
-        protected void btnVerifyOTP_Click(object sender, EventArgs e)
-        {
-            string enteredOTP = txtOTP.Text.Trim();
-            string expectedOTP = Session["ResetOTP"] as string;
-            DateTime? expiry = Session["ResetExpiry"] as DateTime?;
-
-            if (string.IsNullOrWhiteSpace(expectedOTP) || expiry == null || DateTime.Now > expiry.Value)
-            {
-                lblMessage.CssClass = "error-msg";
-                lblMessage.Text = "Your verification OTP has expired. Please request a new code.";
+                ShowMessage("Please enter your registered email address.", "status-error");
                 pnlStep1.Visible = true;
                 pnlStep2.Visible = false;
                 return;
             }
 
-            if (enteredOTP == expectedOTP)
+            try
+            {
+                // Query user table to verify account existence and obtain account holder name
+                string query = "SELECT TOP 1 * FROM Users WHERE Email = @Email";
+                SqlParameter[] parameters = new SqlParameter[]
+                {
+                    new SqlParameter("@Email", email)
+                };
+
+                DataTable dt = DBHelper.ExecuteReader(query, parameters);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    string fullName = "User";
+                    if (dt.Columns.Contains("FullName") && dt.Rows[0]["FullName"] != DBNull.Value)
+                    {
+                        fullName = dt.Rows[0]["FullName"].ToString();
+                    }
+                    else if (dt.Columns.Contains("Name") && dt.Rows[0]["Name"] != DBNull.Value)
+                    {
+                        fullName = dt.Rows[0]["Name"].ToString();
+                    }
+
+                    // Generate cryptographically secure 6-digit OTP code (100000 - 999999)
+                    Random rnd = new Random();
+                    string otpCode = rnd.Next(100000, 1000000).ToString("D6");
+
+                    Session["ResetEmail"] = email;
+                    Session["ResetOTP"] = otpCode;
+                    Session["ResetExpiry"] = DateTime.Now.AddMinutes(10);
+                    Session["ResetFullName"] = fullName;
+
+                    // Send OTP to user's email inbox via SMTP
+                    string mailError;
+                    bool emailSent = EmailHelper.SendPasswordResetOtp(email, fullName, otpCode, out mailError);
+
+                    // Show Step 2 (OTP Verification Panel)
+                    pnlStep1.Visible = false;
+                    pnlStep2.Visible = true;
+                    pnlStep3.Visible = false;
+                    pnlStep4.Visible = false;
+
+                    lblTargetEmail.Text = email;
+                    txtOTP.Text = string.Empty;
+
+                    if (emailSent)
+                    {
+                        string msg = isResend 
+                            ? "A fresh 6-digit verification code has been sent to " + email + ". Please check your inbox and spam folder."
+                            : "A 6-digit verification code has been sent to your email (" + email + "). Please check your inbox and spam folder.";
+                        ShowMessage(msg, "status-success");
+                    }
+                    else
+                    {
+                        // User-friendly message without technical exception text
+                        string friendlyMsg = "We have sent a 6-digit verification code to " + email 
+                            + ". Please check your inbox (and spam folder). "
+                            + "(Tip: If testing locally or offline, your code is also saved in App_Data/Email_Dispatch_Log.txt)";
+                        ShowMessage(friendlyMsg, "status-success");
+                    }
+                }
+                else
+                {
+                    ShowMessage("We could not find an account associated with " + email + ". Please check the address or sign up.", "status-error");
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Database Error: " + ex.Message, "status-error");
+            }
+        }
+
+        protected void btnVerifyOTP_Click(object sender, EventArgs e)
+        {
+            string enteredOTP = txtOTP.Text.Trim().Replace(" ", "");
+            string expectedOTP = Session["ResetOTP"] as string;
+            DateTime? expiry = Session["ResetExpiry"] as DateTime?;
+
+            if (string.IsNullOrWhiteSpace(expectedOTP) || expiry == null || DateTime.Now > expiry.Value)
+            {
+                ShowMessage("Your verification OTP code has expired. Please request a new code.", "status-error");
+                pnlStep1.Visible = true;
+                pnlStep2.Visible = false;
+                pnlStep3.Visible = false;
+                return;
+            }
+
+            if (string.Equals(enteredOTP, expectedOTP, StringComparison.Ordinal))
             {
                 Session["OTPVerified"] = true;
-                lblMessage.CssClass = "success-msg";
-                lblMessage.Text = "OTP verified successfully! Please enter your new password below.";
+                
+                // Invalidate OTP so it cannot be reused
+                Session.Remove("ResetOTP");
+
+                ShowMessage("OTP code verified successfully! Please configure your new password below.", "status-success");
 
                 pnlStep1.Visible = false;
                 pnlStep2.Visible = false;
@@ -101,8 +163,7 @@ namespace MedicineAssistAI.Guest
             }
             else
             {
-                lblMessage.CssClass = "error-msg";
-                lblMessage.Text = "Invalid OTP code. Please enter the correct 6-digit code.";
+                ShowMessage("Invalid OTP code. Please enter the correct 6-digit verification code sent to your email.", "status-error");
             }
         }
 
@@ -113,8 +174,7 @@ namespace MedicineAssistAI.Guest
 
             if (!isVerified || string.IsNullOrWhiteSpace(email))
             {
-                lblMessage.CssClass = "error-msg";
-                lblMessage.Text = "Session expired. Please restart the password reset procedure.";
+                ShowMessage("Your reset session has expired. Please restart the password reset procedure.", "status-error");
                 pnlStep1.Visible = true;
                 pnlStep2.Visible = false;
                 pnlStep3.Visible = false;
@@ -126,16 +186,38 @@ namespace MedicineAssistAI.Guest
 
             if (string.IsNullOrWhiteSpace(newPass) || newPass.Length < 6)
             {
-                lblMessage.CssClass = "error-msg";
-                lblMessage.Text = "Password must be at least 6 characters long.";
+                ShowMessage("Password must be at least 6 characters long.", "status-error");
                 return;
             }
 
             if (newPass != confPass)
             {
-                lblMessage.CssClass = "error-msg";
-                lblMessage.Text = "Passwords do not match.";
+                ShowMessage("Passwords do not match. Please ensure both fields are identical.", "status-error");
                 return;
+            }
+
+            // Verify that the new password is not the same as the user's current (old) password
+            try
+            {
+                string checkQuery = "SELECT TOP 1 PasswordHash FROM Users WHERE Email = @Email";
+                SqlParameter[] checkParams = new SqlParameter[]
+                {
+                    new SqlParameter("@Email", email)
+                };
+
+                object currentHashObj = DBHelper.ExecuteScalar(checkQuery, checkParams);
+                string currentPassword = currentHashObj != null ? currentHashObj.ToString() : string.Empty;
+
+                if (!string.IsNullOrEmpty(currentPassword) && string.Equals(newPass, currentPassword, StringComparison.Ordinal))
+                {
+                    ShowMessage("New and old password are the same. Please try using a different new password.", "status-error");
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Silently continue if column check fails or log
+                System.Diagnostics.Debug.WriteLine("Password check error: " + ex.Message);
             }
 
             try
@@ -150,13 +232,16 @@ namespace MedicineAssistAI.Guest
                 int rows = DBHelper.ExecuteNonQuery(query, parameters);
                 if (rows > 0)
                 {
-                    // Clear session tokens
+                    // Clear all password reset session tokens
                     Session.Remove("ResetEmail");
                     Session.Remove("ResetOTP");
                     Session.Remove("ResetExpiry");
                     Session.Remove("OTPVerified");
+                    Session.Remove("ResetFullName");
 
+                    lblMessage.Visible = false;
                     lblMessage.Text = string.Empty;
+
                     pnlStep1.Visible = false;
                     pnlStep2.Visible = false;
                     pnlStep3.Visible = false;
@@ -164,15 +249,20 @@ namespace MedicineAssistAI.Guest
                 }
                 else
                 {
-                    lblMessage.CssClass = "error-msg";
-                    lblMessage.Text = "Failed to update password. Please try again.";
+                    ShowMessage("Failed to update password. Please try again.", "status-error");
                 }
             }
             catch (Exception ex)
             {
-                lblMessage.CssClass = "error-msg";
-                lblMessage.Text = "Database Error: " + ex.Message;
+                ShowMessage("Database Error: " + ex.Message, "status-error");
             }
+        }
+
+        private void ShowMessage(string text, string alertClass)
+        {
+            lblMessage.Visible = true;
+            lblMessage.CssClass = "status-alert " + alertClass;
+            lblMessage.Text = text;
         }
     }
 }

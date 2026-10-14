@@ -96,26 +96,26 @@
 
                 <div class="auth-form-group">
                     <label class="auth-label">Full Name</label>
-                    <asp:TextBox ID="txtName" runat="server" CssClass="auth-input-ctrl" placeholder="Enter Full Name"></asp:TextBox>
+                    <asp:TextBox ID="txtName" runat="server" CssClass="auth-input-ctrl" placeholder="Enter the name"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtName" ErrorMessage="Name is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 
                 <div class="auth-form-group">
                     <label class="auth-label">Email Address</label>
-                    <asp:TextBox ID="txtEmail" runat="server" CssClass="auth-input-ctrl" placeholder="Enter Email"></asp:TextBox>
+                    <asp:TextBox ID="txtEmail" runat="server" CssClass="auth-input-ctrl" placeholder="Enter the email address"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="reqEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Email is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                     <asp:RegularExpressionValidator ID="regEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Invalid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" CssClass="error-msg" Display="Dynamic"></asp:RegularExpressionValidator>
                 </div>
 
                 <div class="auth-form-group">
                     <label class="auth-label">Password</label>
-                    <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="auth-input-ctrl" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"></asp:TextBox>
+                    <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="auth-input-ctrl" placeholder="Enter the password"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="reqPassword" runat="server" ControlToValidate="txtPassword" ErrorMessage="Password is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 
                 <div class="auth-form-group">
                     <label class="auth-label">Confirm Password</label>
-                    <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" CssClass="auth-input-ctrl" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"></asp:TextBox>
+                    <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" CssClass="auth-input-ctrl" placeholder="Enter the confirm password"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="reqConfirmPassword" runat="server" ControlToValidate="txtConfirmPassword" ErrorMessage="Confirm Password is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                     <asp:CompareValidator ID="cmpPassword" runat="server" ControlToValidate="txtConfirmPassword" ControlToCompare="txtPassword" ErrorMessage="Passwords do not match." CssClass="error-msg" Display="Dynamic"></asp:CompareValidator>
                 </div>

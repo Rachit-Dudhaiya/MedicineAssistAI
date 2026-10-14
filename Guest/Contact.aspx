@@ -83,13 +83,13 @@
                 <div class="form-row-2">
                     <div class="form-group-item">
                         <label class="form-label">Full Name</label>
-                        <asp:TextBox ID="txtName" runat="server" CssClass="form-input-ctrl" placeholder="Enter Full Name"></asp:TextBox>
+                        <asp:TextBox ID="txtName" runat="server" CssClass="form-input-ctrl" placeholder="Enter the name"></asp:TextBox>
                         <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtName" ErrorMessage="Name is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                     </div>
 
                     <div class="form-group-item">
                         <label class="form-label">Email Address</label>
-                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-input-ctrl" placeholder="youremail@example.com"></asp:TextBox>
+                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-input-ctrl" placeholder="Enter the email address"></asp:TextBox>
                         <asp:RequiredFieldValidator ID="reqEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Email is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                         <asp:RegularExpressionValidator ID="regEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Invalid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" CssClass="error-msg" Display="Dynamic"></asp:RegularExpressionValidator>
                     </div>
@@ -98,7 +98,7 @@
                 <div class="form-row-2">
                     <div class="form-group-item">
                         <label class="form-label">Phone Number</label>
-                        <asp:TextBox ID="txtPhone" runat="server" CssClass="form-input-ctrl" placeholder="+1 (555) 000-0000"></asp:TextBox>
+                        <asp:TextBox ID="txtPhone" runat="server" CssClass="form-input-ctrl" placeholder="Enter the phone number"></asp:TextBox>
                         <asp:RequiredFieldValidator ID="reqPhone" runat="server" ControlToValidate="txtPhone" ErrorMessage="Phone number is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                         <asp:RegularExpressionValidator ID="regPhone" runat="server" ControlToValidate="txtPhone" ErrorMessage="Invalid phone number format." ValidationExpression="^(\+?[0-9\s\-()]{7,20})$" CssClass="error-msg" Display="Dynamic"></asp:RegularExpressionValidator>
                     </div>
@@ -116,7 +116,7 @@
 
                 <div class="form-group-item">
                     <label class="form-label">Message</label>
-                    <asp:TextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="5" CssClass="form-input-ctrl" placeholder="How can our AI help your clinical workflow?"></asp:TextBox>
+                    <asp:TextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="5" CssClass="form-input-ctrl" placeholder="Enter the message"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="reqMessage" runat="server" ControlToValidate="txtMessage" ErrorMessage="Message is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 

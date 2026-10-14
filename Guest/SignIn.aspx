@@ -71,13 +71,13 @@
 
                 <div class="auth-form-group">
                     <label class="auth-label">Email Address</label>
-                    <asp:TextBox ID="txtEmail" runat="server" CssClass="auth-input-ctrl" placeholder="youremail@example.com"></asp:TextBox>
+                    <asp:TextBox ID="txtEmail" runat="server" CssClass="auth-input-ctrl" placeholder="Enter the email address"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="reqEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Email is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 
                 <div class="auth-form-group">
                     <label class="auth-label">Password</label>
-                    <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="auth-input-ctrl" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"></asp:TextBox>
+                    <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="auth-input-ctrl" placeholder="Enter the password"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="reqPassword" runat="server" ControlToValidate="txtPassword" ErrorMessage="Password is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 

@@ -236,11 +236,23 @@
                     <div>
                         <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Company</h4>
                         <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                            <% if (IsPatientPage()) { %>
+                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Dashboard</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Medicine Scanner</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ReportScan.aspx") %>'>Medical Reports</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>AI Health Assistant</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>'>Health Analytics</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Health Records</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>'>Medicine Reminder</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>'>Family &amp; Profile</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/NearClinic.aspx") %>'>Clinic Location</a></li>
+                            <% } else { %>
                             <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>'>Home</a></li>
                             <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>'>About</a></li>
                             <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>'>Features</a></li>
                             <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>'>How it Works</a></li>
                             <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>'>Contact</a></li>
+                            <% } %>
                         </ul>
                     </div>
 
