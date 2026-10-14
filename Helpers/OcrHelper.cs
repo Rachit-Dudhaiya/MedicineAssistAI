@@ -35,6 +35,7 @@ namespace MedicineAssistAI.Helpers
 
             string[] candidates = new string[]
             {
+                @"D:\projectdn\tesseract.exe",
                 @"C:\Program Files\Tesseract-OCR\tesseract.exe",
                 @"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"
             };
