@@ -66,20 +66,61 @@
 
                 <h1 class="auth-title">Reset Password</h1>
                 <p class="auth-desc">
-                    Enter your clinical email address associated with your account, and we'll send you secure instructions to reset your password.
+                    Enter your clinical email address associated with your account, verify via OTP code, and configure your new secure password.
                 </p>
 
                 <asp:ValidationSummary ID="valSummary" runat="server" CssClass="error-msg" HeaderText="Please resolve the following:" />
                 <asp:Label ID="lblMessage" runat="server" CssClass="success-msg"></asp:Label>
 
-                <div class="auth-form-group">
-                    <label class="auth-label">Email Address</label>
-                    <asp:TextBox ID="txtEmail" runat="server" CssClass="auth-input-ctrl" placeholder="youremail@example.com"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="reqEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Email is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
-                    <asp:RegularExpressionValidator ID="regEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Invalid email format." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" CssClass="error-msg" Display="Dynamic"></asp:RegularExpressionValidator>
-                </div>
+                <!-- Step 1: Request OTP -->
+                <asp:Panel ID="pnlStep1" runat="server">
+                    <div class="auth-form-group">
+                        <label class="auth-label">Email Address</label>
+                        <asp:TextBox ID="txtEmail" runat="server" CssClass="auth-input-ctrl" placeholder="youremail@example.com"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="reqEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="Step1" ErrorMessage="Email is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
+                        <asp:RegularExpressionValidator ID="regEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="Step1" ErrorMessage="Invalid email format." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" CssClass="error-msg" Display="Dynamic"></asp:RegularExpressionValidator>
+                    </div>
+                    <asp:Button ID="btnCheckEmail" runat="server" Text="Send OTP Verification Code &rarr;" CssClass="btn-auth-primary" ValidationGroup="Step1" OnClick="btnCheckEmail_Click" />
+                </asp:Panel>
 
-                <asp:Button ID="btnCheckEmail" runat="server" Text="Send Reset Link &rarr;" CssClass="btn-auth-primary" OnClick="btnCheckEmail_Click" />
+                <!-- Step 2: Verify OTP -->
+                <asp:Panel ID="pnlStep2" runat="server" Visible="false">
+                    <div class="auth-form-group">
+                        <label class="auth-label">Enter 6-Digit OTP Code</label>
+                        <asp:TextBox ID="txtOTP" runat="server" MaxLength="6" CssClass="auth-input-ctrl" placeholder="e.g. 123456" Style="letter-spacing: 4px; font-weight: 800; text-align: center; font-size: 18px;"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="reqOTP" runat="server" ControlToValidate="txtOTP" ValidationGroup="Step2" ErrorMessage="OTP code is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
+                    </div>
+                    <asp:Button ID="btnVerifyOTP" runat="server" Text="Verify OTP Code &rarr;" CssClass="btn-auth-primary" ValidationGroup="Step2" OnClick="btnVerifyOTP_Click" />
+                    <div style="margin-top: 14px; text-align: center;">
+                        <asp:LinkButton ID="btnResendOTP" runat="server" Text="Resend Verification Code" OnClick="btnResendOTP_Click" Style="color: #0b63e5; font-size: 13px; font-weight: 700; text-decoration: none;"></asp:LinkButton>
+                    </div>
+                </asp:Panel>
+
+                <!-- Step 3: New Password -->
+                <asp:Panel ID="pnlStep3" runat="server" Visible="false">
+                    <div class="auth-form-group">
+                        <label class="auth-label">New Password</label>
+                        <asp:TextBox ID="txtNewPassword" runat="server" TextMode="Password" CssClass="auth-input-ctrl" placeholder="Minimum 6 characters"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="reqNewPass" runat="server" ControlToValidate="txtNewPassword" ValidationGroup="Step3" ErrorMessage="New password is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
+                    </div>
+                    <div class="auth-form-group">
+                        <label class="auth-label">Confirm New Password</label>
+                        <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" CssClass="auth-input-ctrl" placeholder="Re-type new password"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="reqConfPass" runat="server" ControlToValidate="txtConfirmPassword" ValidationGroup="Step3" ErrorMessage="Confirm password is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
+                        <asp:CompareValidator ID="cmpPass" runat="server" ControlToValidate="txtConfirmPassword" ControlToCompare="txtNewPassword" ValidationGroup="Step3" ErrorMessage="Passwords do not match." CssClass="error-msg" Display="Dynamic"></asp:CompareValidator>
+                    </div>
+                    <asp:Button ID="btnResetPassword" runat="server" Text="Update Password &rarr;" CssClass="btn-auth-primary" ValidationGroup="Step3" OnClick="btnResetPassword_Click" />
+                </asp:Panel>
+
+                <!-- Step 4: Success -->
+                <asp:Panel ID="pnlStep4" runat="server" Visible="false" Style="text-align: center; padding: 20px 0;">
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background: #ecfdf5; color: #16a34a; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <span class="material-symbols-outlined" style="font-size: 32px;">check_circle</span>
+                    </div>
+                    <h3 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 8px;">Password Updated!</h3>
+                    <p style="font-size: 13.5px; color: #64748b; margin: 0 0 24px;">Your password has been successfully reset. You can now log into your account.</p>
+                    <a href="SignIn.aspx" class="btn-auth-primary" style="text-decoration: none;">Proceed to Sign In &rarr;</a>
+                </asp:Panel>
             </div>
 
             <!-- Right Graphic Side -->
