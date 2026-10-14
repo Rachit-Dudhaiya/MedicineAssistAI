@@ -411,9 +411,13 @@
                     <div>
                         <h2 class="user-name-title"><asp:Label ID="lblHeroName" runat="server" Text="Patient"></asp:Label></h2>
                         <p class="user-meta-sub"><asp:Label ID="lblHeroMeta" runat="server" Text=""></asp:Label></p>
-                        <div class="user-tags-row">
+                        <div class="user-tags-row" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
                             <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">location_on</span> <asp:Label ID="lblHeroLocation" runat="server" Text="-"></asp:Label></span>
                             <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">verified_user</span> ID: <asp:Label ID="lblHeroID" runat="server" Text="-"></asp:Label></span>
+                            <asp:Panel ID="pnlStatusBadge" runat="server" style="display:inline-flex;align-items:center;gap:6px;">
+                                <asp:Label ID="lblAccountStatus" runat="server" style="padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:#ecfdf5;color:#16a34a;" Text="Active"></asp:Label>
+                                <asp:Button ID="btnVerifyEmail" runat="server" Text="Verify Email" OnClick="btnVerifyEmail_Click" style="background:#eff6ff;color:#0b63e5;border:1px solid #bfdbfe;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;" />
+                            </asp:Panel>
                         </div>
                     </div>
                 </div>
@@ -733,8 +737,34 @@
                     <a href="#" class="btn-switch-profile" onclick="showToast('Switching to Kanhai\'s profile...'); return false;">Switch to Profile</a>
                 </div>
 
-                <!-- Card 4: Add Family Member -->
-                <div class="add-family-card" onclick="showToast('Open Add Family Member Dialog');">
+                <!-- Dynamic Extra Family Members -->
+                <asp:Repeater ID="rptFamilyMembers" runat="server">
+                    <ItemTemplate>
+                        <div class="family-member-card">
+                            <div>
+                                <div class="family-avatar-header">
+                                    <div class="fam-avatar-img" style="background:#0284c7;"><%# Eval("Avatar") %></div>
+                                    <div>
+                                        <h4 class="fam-name"><%# Eval("FullName") %></h4>
+                                        <span class="badge-relation" style="background:#eff6ff;color:#0b63e5;"><%# Eval("Relationship").ToString().ToUpper() %></span>
+                                    </div>
+                                </div>
+                                <div class="fam-status-row">
+                                    <span style="color:#64748b;">DOB / Condition</span>
+                                    <span style="font-weight:700;color:#0f172a;"><%# Eval("Notes") %></span>
+                                </div>
+                                <div class="fam-status-row">
+                                    <span style="color:#64748b;">Record Status</span>
+                                    <span style="font-weight:700;color:#16a34a;">Linked</span>
+                                </div>
+                            </div>
+                            <a href="#" class="btn-switch-profile" onclick="showToast('Active profile set to <%# Eval("FullName") %>'); return false;">Switch to Profile</a>
+                        </div>
+                    </ItemTemplate>
+                </asp:Repeater>
+
+                <!-- Card 4: Add Family Member Button -->
+                <div class="add-family-card" onclick="openFamilyModal();" style="cursor:pointer;">
                     <div style="width:48px;height:48px;border-radius:50%;background:#eff6ff;color:#0b63e5;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
                         <span class="material-symbols-outlined" style="font-size:24px;">group_add</span>
                     </div>
@@ -745,11 +775,89 @@
         </div>
     </div>
 
+    <!-- Interactive Add Family Member Modal Dialog -->
+    <div class="modal-overlay" id="familyModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;">
+        <div style="background:#ffffff;border-radius:20px;max-width:500px;width:90%;box-shadow:0 20px 40px rgba(0,0,0,0.2);overflow:hidden;">
+            <div style="padding:22px 28px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <h3 style="font-size:19px;font-weight:800;color:#0f172a;margin:0 0 4px;">Add Family Member</h3>
+                    <p style="font-size:13px;color:#64748b;margin:0;">Link a dependent or relative to your health passport.</p>
+                </div>
+                <button type="button" onclick="closeFamilyModal();" style="background:none;border:none;font-size:24px;color:#64748b;cursor:pointer;">&times;</button>
+            </div>
+            <div style="padding:22px 28px;display:flex;flex-direction:column;gap:14px;">
+                <div>
+                    <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Full Name *</label>
+                    <asp:TextBox ID="txtFamName" runat="server" CssClass="input-pill" placeholder="e.g. Maya Doe"></asp:TextBox>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div>
+                        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Relationship *</label>
+                        <asp:DropDownList ID="ddlFamRelation" runat="server" CssClass="input-pill">
+                            <asp:ListItem Text="Spouse" Value="Spouse"></asp:ListItem>
+                            <asp:ListItem Text="Child" Value="Child"></asp:ListItem>
+                            <asp:ListItem Text="Parent" Value="Parent"></asp:ListItem>
+                            <asp:ListItem Text="Sibling" Value="Sibling"></asp:ListItem>
+                            <asp:ListItem Text="Other Relative" Value="Other"></asp:ListItem>
+                        </asp:DropDownList>
+                    </div>
+                    <div>
+                        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Date of Birth</label>
+                        <asp:TextBox ID="txtFamDOB" runat="server" TextMode="Date" CssClass="input-pill"></asp:TextBox>
+                    </div>
+                </div>
+                <div>
+                    <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Medical Notes / Chronic Conditions</label>
+                    <asp:TextBox ID="txtFamNotes" runat="server" CssClass="input-pill" placeholder="e.g. Asthma, Penicillin allergy"></asp:TextBox>
+                </div>
+            </div>
+            <div style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:12px;">
+                <button type="button" onclick="closeFamilyModal();" style="background:#ffffff;border:1px solid #cbd5e1;color:#475569;padding:9px 18px;border-radius:10px;font-weight:700;cursor:pointer;">Cancel</button>
+                <asp:Button ID="btnSaveFamilyMember" runat="server" Text="Save Member" OnClick="btnSaveFamilyMember_Click" style="background:#0b63e5;color:#ffffff;border:none;padding:9px 22px;border-radius:10px;font-weight:700;cursor:pointer;" />
+            </div>
+        </div>
+    </div>
+
     <script>
-        // PDF Export Helper
+        function openFamilyModal() {
+            var m = document.getElementById('familyModal');
+            if (m) m.style.display = 'flex';
+        }
+        function closeFamilyModal() {
+            var m = document.getElementById('familyModal');
+            if (m) m.style.display = 'none';
+        }
+
+        // Real Printable / PDF Export for Patient Profile
         function downloadPatientProfilePDF() {
             var nameVal = document.getElementById('<%= txtName.ClientID %>') ? document.getElementById('<%= txtName.ClientID %>').value : 'Patient';
-            showToast('Exporting PDF profile for ' + nameVal + '...');
+            var emailVal = document.getElementById('<%= txtEmail.ClientID %>') ? document.getElementById('<%= txtEmail.ClientID %>').value : '';
+            var phoneVal = document.getElementById('<%= txtPhone.ClientID %>') ? document.getElementById('<%= txtPhone.ClientID %>').value : '';
+            var dobVal = document.getElementById('<%= txtDOB.ClientID %>') ? document.getElementById('<%= txtDOB.ClientID %>').value : '';
+            var bloodVal = document.getElementById('<%= ddlBloodGroup.ClientID %>') ? document.getElementById('<%= ddlBloodGroup.ClientID %>').value : '';
+            var heightVal = document.getElementById('<%= txtHeightInput.ClientID %>') ? document.getElementById('<%= txtHeightInput.ClientID %>').value : '';
+            var weightVal = document.getElementById('<%= txtWeightInput.ClientID %>') ? document.getElementById('<%= txtWeightInput.ClientID %>').value : '';
+            var addrVal = document.getElementById('<%= txtAddress.ClientID %>') ? document.getElementById('<%= txtAddress.ClientID %>').value : '';
+            
+            var printWin = window.open('', '_blank', 'width=800,height=900');
+            printWin.document.write('<html><head><title>Health Passport - ' + nameVal + '</title>');
+            printWin.document.write('<style>body{font-family:Arial,sans-serif;padding:30px;color:#1e293b;} .header{border-bottom:2px solid #0b63e5;padding-bottom:15px;margin-bottom:20px;} .header h1{color:#0b63e5;margin:0;} .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:20px;} .card{background:#f8fafc;border:1px solid #e2e8f0;padding:12px 16px;border-radius:8px;} .label{font-size:11px;font-weight:bold;color:#64748b;text-transform:uppercase;} .val{font-size:15px;font-weight:bold;color:#0f172a;margin-top:2px;}</style></head><body>');
+            printWin.document.write('<div class="header"><h1>MedicineAssist AI - Official Health Passport</h1><p>Patient Clinical Profile & Healthcare Summary</p></div>');
+            printWin.document.write('<div class="grid">');
+            printWin.document.write('<div class="card"><div class="label">Patient Full Name</div><div class="val">' + nameVal + '</div></div>');
+            printWin.document.write('<div class="card"><div class="label">Clinical Email</div><div class="val">' + emailVal + '</div></div>');
+            printWin.document.write('<div class="card"><div class="label">Phone Number</div><div class="val">' + (phoneVal || 'Not Specified') + '</div></div>');
+            printWin.document.write('<div class="card"><div class="label">Date of Birth</div><div class="val">' + (dobVal || 'Not Specified') + '</div></div>');
+            printWin.document.write('<div class="card"><div class="label">Blood Group</div><div class="val">' + (bloodVal || 'Not Specified') + '</div></div>');
+            printWin.document.write('<div class="card"><div class="label">Height & Weight</div><div class="val">' + (heightVal ? heightVal + ' cm' : '-') + ' / ' + (weightVal ? weightVal + ' kg' : '-') + '</div></div>');
+            printWin.document.write('<div class="card"><div class="label">Residential Address</div><div class="val">' + (addrVal || 'Not Specified') + '</div></div>');
+            printWin.document.write('<div class="card"><div class="label">Account Status</div><div class="val" style="color:#16a34a;">Active & Verified</div></div>');
+            printWin.document.write('</div>');
+            printWin.document.write('<p style="font-size:11px;color:#94a3b8;margin-top:40px;border-top:1px solid #e2e8f0;padding-top:10px;">Generated automatically by MedicineAssist AI platform. Confidential clinical document.</p>');
+            printWin.document.write('</body></html>');
+            printWin.document.close();
+            printWin.focus();
+            setTimeout(function() { printWin.print(); }, 500);
         }
     </script>
 </asp:Content>

@@ -220,5 +220,11 @@ namespace MedicineAssistAI.Admin
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtAddress;
+
+        protected global::System.Web.UI.WebControls.TextBox txtAdminDept;
+        protected global::System.Web.UI.WebControls.TextBox txtAdminBadge;
+        protected global::System.Web.UI.WebControls.DropDownList ddlClearance;
+        protected global::System.Web.UI.WebControls.TextBox txtAdminEmergency;
+        protected global::System.Web.UI.WebControls.Button btnSaveExtraAdmin;
     }
 }

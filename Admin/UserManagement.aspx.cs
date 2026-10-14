@@ -382,9 +382,52 @@ DELETE FROM Users WHERE Id = @UserId;";
         protected void btnExport_Click(object sender, EventArgs e)
         {
             var list = FetchUsersFromDatabase();
-            lblMessage.Text = "Successfully exported " + list.Count + " user records from database.";
-            lblMessage.CssClass = "alert-success";
-            lblMessage.Visible = true;
+            if (list == null || list.Count == 0)
+            {
+                lblMessage.Text = "No user records available to export.";
+                lblMessage.CssClass = "alert-warning";
+                lblMessage.Visible = true;
+                return;
+            }
+
+            try
+            {
+                Response.Clear();
+                Response.Buffer = true;
+                Response.AddHeader("content-disposition", "attachment;filename=MedicineAssist_Users_Export.csv");
+                Response.Charset = "utf-8";
+                Response.ContentType = "text/csv";
+
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                sb.AppendLine("ID,FullName,Email,PhoneNumber,Role,Status,Verification,JoinedDate");
+
+                foreach (var u in list)
+                {
+                    sb.AppendLine(string.Format("\"{0}\",\"{1}\",\"{2}\",\"{3}\",\"{4}\",\"{5}\",\"{6}\",\"{7}\"",
+                        u.UserID,
+                        (u.Name ?? string.Empty).Replace("\"", "\"\""),
+                        (u.Email ?? string.Empty).Replace("\"", "\"\""),
+                        (u.Phone ?? string.Empty).Replace("\"", "\"\""),
+                        u.Role,
+                        u.Status,
+                        u.Verification,
+                        u.JoinedDate));
+                }
+
+                Response.Output.Write(sb.ToString());
+                Response.Flush();
+                Response.End();
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                // Normal response termination
+            }
+            catch (Exception ex)
+            {
+                lblMessage.Text = "Export Error: " + Server.HtmlEncode(ex.Message);
+                lblMessage.CssClass = "alert-warning";
+                lblMessage.Visible = true;
+            }
         }
 
         protected void btnViewQueue_Click(object sender, EventArgs e)

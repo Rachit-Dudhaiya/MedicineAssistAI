@@ -284,12 +284,12 @@
 
                     <div class="field-group">
                         <label class="field-label">Frequency</label>
-                        <select class="form-input-custom">
-                            <option>Daily</option>
-                            <option>Twice a day</option>
-                            <option>Weekly</option>
-                            <option>As Needed</option>
-                        </select>
+                        <asp:DropDownList ID="ddlFrequency" runat="server" CssClass="form-input-custom">
+                            <asp:ListItem Text="Daily" Value="Daily"></asp:ListItem>
+                            <asp:ListItem Text="Twice a day" Value="Twice a day"></asp:ListItem>
+                            <asp:ListItem Text="Weekly" Value="Weekly"></asp:ListItem>
+                            <asp:ListItem Text="As Needed" Value="As Needed"></asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                 </div>
 
@@ -311,22 +311,27 @@
                     <asp:RequiredFieldValidator ID="reqTime" runat="server" ControlToValidate="txtTime" ErrorMessage="Reminder time is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 
-                <!-- Instructions & Duration -->
+                <!-- Instructions & Duration with Calendar Date Pickers -->
                 <div class="modal-form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div class="field-group">
                         <label class="field-label">Instructions</label>
-                        <select class="form-input-custom">
-                            <option>With food</option>
-                            <option>Before food</option>
-                            <option>After food</option>
-                            <option>Empty stomach</option>
-                        </select>
+                        <asp:DropDownList ID="ddlInstructions" runat="server" CssClass="form-input-custom">
+                            <asp:ListItem Text="With food" Value="With food"></asp:ListItem>
+                            <asp:ListItem Text="Before food" Value="Before food"></asp:ListItem>
+                            <asp:ListItem Text="After food" Value="After food"></asp:ListItem>
+                            <asp:ListItem Text="Empty stomach" Value="Empty stomach"></asp:ListItem>
+                        </asp:DropDownList>
                     </div>
 
                     <div class="field-group">
-                        <label class="field-label">Duration</label>
-                        <input type="text" class="form-input-custom" placeholder="mm/dd/yyyy to mm/dd/yyyy" />
+                        <label class="field-label">Schedule Start Date</label>
+                        <asp:TextBox ID="txtStartDate" runat="server" TextMode="Date" CssClass="form-input-custom"></asp:TextBox>
                     </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Schedule End Date</label>
+                    <asp:TextBox ID="txtEndDate" runat="server" TextMode="Date" CssClass="form-input-custom"></asp:TextBox>
                 </div>
 
                 <!-- Refill Alert Box -->

@@ -143,9 +143,9 @@
             </main>
         </div>
 
-        <!-- Common Blue Footer -->
-        <footer class="common-blue-footer">
-            <div style="max-width:1200px;margin:0 auto;">
+        <!-- Common Blue Footer (10% margin on both sides) -->
+        <footer class="common-blue-footer" style="width:100%;">
+            <div style="margin-left:10%;margin-right:10%;max-width:none;">
                 <div class="footer-grid" style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:40px;margin-bottom:40px;">
                     <!-- Brand Column -->
                     <div>
@@ -249,18 +249,18 @@
                 }
             }
 
-            // Close with Escape key
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') {
-                    if (adminSidebar && adminSidebar.classList.contains('sidebar-open')) {
-                        adminSidebar.classList.remove('sidebar-open');
-                        if (adminToggle) adminToggle.setAttribute('aria-expanded', 'false');
-                        if (adminBackdrop) adminBackdrop.classList.remove('show');
+            // Auto-dismiss alert notifications after 4 seconds
+            setTimeout(function () {
+                var alerts = document.querySelectorAll('.alert-info, .alert-success, .alert-warning, .alert-danger, .success, .success-msg');
+                alerts.forEach(function (el) {
+                    if (el && el.innerText && el.innerText.trim().length > 0) {
+                        el.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                        el.style.opacity = '0';
+                        el.style.transform = 'translateY(-10px)';
+                        setTimeout(function () { el.style.display = 'none'; }, 800);
                     }
-                }
-            });
-
-
+                });
+            }, 4000);
         });
     </script>
 </body>

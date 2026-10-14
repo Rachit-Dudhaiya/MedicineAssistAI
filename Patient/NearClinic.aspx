@@ -106,114 +106,40 @@
     <div class="clinic-split-layout">
         <!-- Left: Clinic Cards -->
         <div class="clinic-cards-list">
-            <!-- Card 1 -->
-            <div class="clinic-card">
-                <div class="card-top">
-                    <h3 class="clinic-name">City Health Urgent Care</h3>
-                    <div style="text-align: right;">
-                        <span class="clinic-dist">1.2 mi</span>
-                        <div style="margin-top: 2px;"><span class="badge-open">OPEN NOW</span></div>
-                    </div>
-                </div>
-                <div class="clinic-specs">Urgent Care &bull; General Medicine</div>
-
-                <div class="card-metrics">
-                    <div>
-                        <div class="metric-label">Wait Time</div>
-                        <div class="metric-val">~15 mins</div>
-                    </div>
-                    <div>
-                        <div class="metric-label">Emergency Capacity</div>
-                        <div class="metric-val" style="color: #16a34a;">
-                            <span class="dot dot-green"></span>
-                            High Availability
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-actions">
-                    <button type="button" class="btn-book" onclick="showToast('Booking appointment at City Health Urgent Care');">Book Appt</button>
-                    <a href="https://maps.google.com" target="_blank" class="btn-dir">
-                        <span class="material-symbols-outlined" style="font-size: 16px;">explore</span>
-                        <span>Dir</span>
-                    </a>
-                    <a href="tel:5551234567" class="btn-phone" title="Call Clinic">
-                        <span class="material-symbols-outlined" style="font-size: 18px;">call</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Card 2 -->
-            <div class="clinic-card">
-                <div class="card-top">
-                    <h3 class="clinic-name">Metro Pediatrics Clinic</h3>
-                    <div style="text-align: right;">
-                        <span class="clinic-dist">2.4 mi</span>
-                        <div style="margin-top: 2px;"><span class="badge-open">OPEN NOW</span></div>
-                    </div>
-                </div>
-                <div class="clinic-specs">Pediatrics &bull; Immunizations</div>
-
-                <div class="card-metrics">
-                    <div>
-                        <div class="metric-label">Wait Time</div>
-                        <div class="metric-val">~45 mins</div>
-                    </div>
-                    <div>
-                        <div class="metric-label">Emergency Capacity</div>
-                        <div class="metric-val" style="color: #d97706;">
-                            <span class="dot dot-yellow"></span>
-                            Moderate
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-actions">
-                    <button type="button" class="btn-book" onclick="showToast('Booking appointment at Metro Pediatrics Clinic');">Book Appt</button>
-                    <a href="https://maps.google.com" target="_blank" class="btn-dir">
-                        <span class="material-symbols-outlined" style="font-size: 16px;">explore</span>
-                        <span>Dir</span>
-                    </a>
-                    <a href="tel:5559876543" class="btn-phone" title="Call Clinic">
-                        <span class="material-symbols-outlined" style="font-size: 18px;">call</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Card 3 -->
-            <div class="clinic-card">
-                <div class="card-top">
-                    <h3 class="clinic-name">Westside General Hospital</h3>
-                    <div style="text-align: right;">
-                        <span class="clinic-dist">5.1 mi</span>
-                        <div style="margin-top: 2px;"><span class="badge-closed">CLOSED</span></div>
-                    </div>
-                </div>
-                <div class="clinic-specs">General Hospital &bull; Surgery</div>
-
-                <div style="font-size: 12px; color: #64748b; margin-top: 10px;">
-                    Opens tomorrow at 8:00 AM
-                </div>
-            </div>
-
-            <!-- ASP.NET Repeater for Dynamic MySQL Data -->
+            <!-- ASP.NET Repeater for Dynamic Database Data -->
             <asp:Repeater ID="rptClinics" runat="server">
                 <ItemTemplate>
                     <div class="clinic-card">
                         <div class="card-top">
-                            <h3 class="clinic-name"><%# Eval("ClinicName") %></h3>
-                            <span class="clinic-dist"><%# Eval("DistanceKM") %> km</span>
+                            <div>
+                                <h3 class="clinic-name"><%# Eval("ClinicName") %></h3>
+                                <div style="display:inline-block;margin-top:4px;">
+                                    <span class="badge-open" style="background:#eff6ff;color:#0b63e5;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;"><%# Eval("Category").ToString().ToUpper() %></span>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="clinic-dist" style="font-size:14px;font-weight:800;color:#0b63e5;"><%# Eval("DistanceKM") %> km</span>
+                                <div style="margin-top: 2px;"><span class="badge-open">OPEN NOW</span></div>
+                            </div>
                         </div>
-                        <div class="clinic-specs"><%# Eval("Address") %></div>
-                        <div class="card-actions">
-                            <a href='tel:<%# Eval("Phone") %>' class="btn-book" style="text-decoration:none;">Call <%# Eval("Phone") %></a>
+                        <div class="clinic-specs" style="margin-top:8px;"><%# Eval("Address") %> &bull; <%# Eval("OperatingHours") %></div>
+
+                        <div class="card-actions" style="margin-top:14px;">
+                            <button type="button" class="btn-book" onclick="showToast('Scheduling appointment at <%# Eval("ClinicName") %>');">Book Appt</button>
+                            <a href='https://www.google.com/maps/search/?api=1&query=<%# Server.UrlEncode(Eval("ClinicName").ToString() + " " + Eval("Address").ToString()) %>' target="_blank" class="btn-dir">
+                                <span class="material-symbols-outlined" style="font-size: 16px;">explore</span>
+                                <span>Directions</span>
+                            </a>
+                            <a href='tel:<%# Eval("Phone") %>' class="btn-phone" title='Call <%# Eval("Phone") %>'>
+                                <span class="material-symbols-outlined" style="font-size: 18px;">call</span>
+                            </a>
                         </div>
                     </div>
                 </ItemTemplate>
             </asp:Repeater>
 
-            <div id="divEmpty" runat="server" visible="false" style="padding: 20px; text-align: center; color: #64748b; font-size: 14px;">
-                No additional clinics stored in database.
+            <div id="divEmpty" runat="server" visible="false" style="padding: 30px; text-align: center; color: #64748b; font-size: 14px; background: #ffffff; border-radius: 12px; border: 1px dashed #cbd5e1;">
+                No healthcare facilities located within 50 km.
             </div>
         </div>
 

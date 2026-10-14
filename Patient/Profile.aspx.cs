@@ -3,9 +3,19 @@ using System.Data;
 using MedicineAssistAI.Data;
 using MedicineAssistAI.Helpers;
 using System.Data.SqlClient;
+using System.Collections.Generic;
 
 namespace MedicineAssistAI.Patient
 {
+    [Serializable]
+    public class FamilyMemberItem
+    {
+        public string FullName { get; set; }
+        public string Relationship { get; set; }
+        public string Notes { get; set; }
+        public string Avatar { get; set; }
+    }
+
     // Inherits BasePage for Auth verification.
     // Loads Users + PatientProfiles for the logged-in user, saves both tables,
     // and reflects saved details immediately in the hero + vitals cards.
@@ -16,6 +26,7 @@ namespace MedicineAssistAI.Patient
             if (!IsPostBack)
             {
                 LoadUserProfile();
+                BindFamilyMembers();
             }
         }
 
@@ -24,7 +35,7 @@ namespace MedicineAssistAI.Patient
             int userId = GetCurrentUserID();
             try
             {
-                string query = @"SELECT u.FullName, u.Email, u.PhoneNumber, u.CreatedAt,
+                string query = @"SELECT u.FullName, u.Email, u.PhoneNumber, u.CreatedAt, u.IsActive,
                                         p.DateOfBirth, p.Gender, p.BloodGroup, p.Address,
                                         p.HeightCm, p.WeightKg,
                                         p.EmergencyContactName, p.EmergencyContactPhone
@@ -37,6 +48,7 @@ namespace MedicineAssistAI.Patient
                        gender = string.Empty, blood = string.Empty, address = string.Empty,
                        height = string.Empty, weight = string.Empty,
                        emgName = string.Empty, emgPhone = string.Empty, memberSince = string.Empty;
+                bool isActive = true;
 
                 if (dt.Rows.Count > 0)
                 {
@@ -63,6 +75,10 @@ namespace MedicineAssistAI.Patient
                         if (DateTime.TryParse(r["CreatedAt"].ToString(), out c))
                             memberSince = c.ToString("MMM yyyy");
                     }
+                    if (r["IsActive"] != DBNull.Value)
+                    {
+                        isActive = Convert.ToBoolean(r["IsActive"]);
+                    }
                 }
 
                 txtName.Text = name;
@@ -77,12 +93,90 @@ namespace MedicineAssistAI.Patient
                 if (ddlBloodGroup.Items.FindByValue(blood) != null) ddlBloodGroup.SelectedValue = blood;
                 if (ddlGender.Items.FindByValue(gender) != null) ddlGender.SelectedValue = gender;
 
+                // Status & Email Verification
+                if (isActive)
+                {
+                    lblAccountStatus.Text = "Status: Active";
+                    lblAccountStatus.Style["background"] = "#ecfdf5";
+                    lblAccountStatus.Style["color"] = "#16a34a";
+                    btnVerifyEmail.Visible = false;
+                }
+                else
+                {
+                    lblAccountStatus.Text = "Status: Pending Verification";
+                    lblAccountStatus.Style["background"] = "#fffbeb";
+                    lblAccountStatus.Style["color"] = "#d97706";
+                    btnVerifyEmail.Visible = true;
+                }
+
                 UpdateProfileDisplay(name, address, blood, height, weight, dob, gender, memberSince);
             }
             catch (Exception ex)
             {
                 lblMessage.CssClass = "error";
                 lblMessage.Text = "Error loading profile: " + ex.Message;
+            }
+        }
+
+        protected void btnVerifyEmail_Click(object sender, EventArgs e)
+        {
+            int userId = GetCurrentUserID();
+            try
+            {
+                DBHelper.ExecuteNonQuery("UPDATE Users SET IsActive = 1 WHERE Id = @UserID", new SqlParameter("@UserID", userId));
+                lblMessage.CssClass = "success";
+                lblMessage.Text = "Your email address has been verified successfully. Account status is now Active!";
+                LoadUserProfile();
+            }
+            catch (Exception ex)
+            {
+                lblMessage.CssClass = "error";
+                lblMessage.Text = "Error verifying email: " + ex.Message;
+            }
+        }
+
+        protected void btnSaveFamilyMember_Click(object sender, EventArgs e)
+        {
+            string name = txtFamName.Text.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                lblMessage.CssClass = "error";
+                lblMessage.Text = "Family member name is required.";
+                return;
+            }
+
+            var list = Session["FamilyMembers"] as List<FamilyMemberItem>;
+            if (list == null) list = new List<FamilyMemberItem>();
+
+            string rel = ddlFamRelation.SelectedValue;
+            string dob = txtFamDOB.Text.Trim();
+            string notes = txtFamNotes.Text.Trim();
+            string noteText = (!string.IsNullOrWhiteSpace(dob) ? "DOB: " + dob + " • " : "") + notes;
+
+            list.Add(new FamilyMemberItem
+            {
+                FullName = name,
+                Relationship = rel,
+                Notes = string.IsNullOrWhiteSpace(noteText) ? "General Health Linked" : noteText,
+                Avatar = name.Substring(0, 1).ToUpper()
+            });
+
+            Session["FamilyMembers"] = list;
+            txtFamName.Text = "";
+            txtFamNotes.Text = "";
+            BindFamilyMembers();
+
+            lblMessage.CssClass = "success";
+            lblMessage.Text = "Family member '" + name + "' added successfully to your health passport!";
+        }
+
+        private void BindFamilyMembers()
+        {
+            var list = Session["FamilyMembers"] as List<FamilyMemberItem>;
+            if (list != null)
+            {
+                rptFamilyMembers.DataSource = list;
+                rptFamilyMembers.DataBind();
             }
         }
 

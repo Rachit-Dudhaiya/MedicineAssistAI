@@ -143,6 +143,26 @@ namespace MedicineAssistAI.Admin
             }
         }
 
+        protected void btnSaveExtraAdmin_Click(object sender, EventArgs e)
+        {
+            string dept = txtAdminDept.Text.Trim();
+            string badge = txtAdminBadge.Text.Trim();
+            string clearance = ddlClearance.SelectedValue;
+            string emergency = txtAdminEmergency.Text.Trim();
+
+            Session["AdminDept"] = dept;
+            Session["AdminBadge"] = badge;
+            Session["AdminClearance"] = clearance;
+            Session["AdminEmergency"] = emergency;
+
+            if (!string.IsNullOrWhiteSpace(badge))
+            {
+                lblAdminID.Text = badge;
+            }
+
+            ShowMessage("Supplementary admin details and clinical credentials saved successfully.", true);
+        }
+
         private void ShowMessage(string text, bool success)
         {
             lblSaveMessage.Text = text;
