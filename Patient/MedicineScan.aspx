@@ -6,10 +6,10 @@
         .scanner-title { font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; letter-spacing: -0.5px; }
         .scanner-subtitle { font-size: 15px; color: #64748b; margin: 0; }
 
-        .scanner-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .scanner-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
         .scanner-tab { padding: 12px 4px; font-size: 14px; font-weight: 600; color: #64748b; text-decoration: none; position: relative; white-space: nowrap; }
         .scanner-tab.active { color: #0b63e5; font-weight: 700; }
-        .scanner-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background: #0b63e5; border-radius: 2px; }
+        .scanner-tab.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: #0b63e5; border-radius: 2px; }
 
         .scan-grid { display: grid; grid-template-columns: 1fr 440px; gap: 28px; align-items: start; }
 
@@ -172,7 +172,6 @@
     <!-- Navigation Tabs -->
     <div class="scanner-tabs">
         <a href="MedicineScan.aspx" class="scanner-tab active">Medicine Scanner</a>
-        <a href="MedicineScan.aspx" class="scanner-tab">Prescription Digitization</a>
         <a href="ReportScan.aspx" class="scanner-tab">Report Scanner</a>
     </div>
 

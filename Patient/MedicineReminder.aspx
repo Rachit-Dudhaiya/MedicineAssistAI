@@ -201,7 +201,6 @@
                         <asp:TemplateField HeaderText="Action">
                             <ItemTemplate>
                                 <asp:LinkButton ID="btnDeleteReminder" runat="server" CommandName="Delete"
-                                    OnClientClick="return confirm('Are you sure you want to delete this reminder from the database?');"
                                     style="color:#ef4444;font-size:12px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:4px;">
                                     <span class="material-symbols-outlined" style="font-size:14px;">delete</span> Delete
                                 </asp:LinkButton>
@@ -242,7 +241,7 @@
                         <h4 class="refill-med">Lisinopril</h4>
                         <p class="refill-days">3 days remaining</p>
                     </div>
-                    <a href="#" class="refill-link" onclick="alert('Refill request sent to pharmacy!'); return false;">Request Refill</a>
+                    <a href="#" class="refill-link" onclick="showToast('Refill request sent to pharmacy!'); return false;">Request Refill</a>
                 </div>
 
                 <div class="refill-item">
@@ -250,7 +249,7 @@
                         <h4 class="refill-med">Atorvastatin</h4>
                         <p class="refill-days">7 days remaining</p>
                     </div>
-                    <a href="#" class="refill-link" onclick="alert('Refill request sent to pharmacy!'); return false;">Request Refill</a>
+                    <a href="#" class="refill-link" onclick="showToast('Refill request sent to pharmacy!'); return false;">Request Refill</a>
                 </div>
             </div>
         </div>

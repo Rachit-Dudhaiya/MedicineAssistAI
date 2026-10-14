@@ -897,7 +897,7 @@
                 generateQrImageData(qrData, function (qrImgData) {
                     getJsPdfEngine(function (JsPdfClass) {
                         if (!JsPdfClass) {
-                            alert('Unable to initialize PDF engine. Please check your internet connection.');
+                            showToast('Unable to initialize PDF engine. Please check your internet connection.');
                             return;
                         }
 

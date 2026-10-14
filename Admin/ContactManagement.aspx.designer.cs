@@ -9,8 +9,8 @@ namespace MedicineAssistAI.Admin
     public partial class ContactManagement
     {
         protected global::System.Web.UI.WebControls.Label lblMessage;
-        protected global::System.Web.UI.WebControls.DropDownList ddlRoleFilter;
-        protected global::System.Web.UI.WebControls.DropDownList ddlInstitutionFilter;
+        protected global::System.Web.UI.WebControls.DropDownList ddlSubjectFilter;
+        protected global::System.Web.UI.WebControls.DropDownList ddlDateFilter;
         protected global::System.Web.UI.WebControls.DropDownList ddlStatusFilter;
         protected global::System.Web.UI.WebControls.TextBox txtSearch;
         protected global::System.Web.UI.WebControls.Repeater rptContacts;

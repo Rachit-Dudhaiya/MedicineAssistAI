@@ -76,7 +76,7 @@ namespace MedicineAssistAI.Patient
                     string savePath = Path.Combine(uploadFolder, uniqueFileName);
                     fileUploadReport.SaveAs(savePath);
 
-                    // 3. Run Tesseract OCR on the saved file
+                    // 3. Run high-precision Tesseract OCR on the saved file
                     string ocrRaw = string.Empty;
                     List<LabMetric> rawMetrics = new List<LabMetric>();
                     try
@@ -87,17 +87,13 @@ namespace MedicineAssistAI.Patient
                     }
                     catch (Exception ocrEx)
                     {
-                        ocrRaw = string.Empty;
+                        ocrRaw = "OCR Engine notice: " + ocrEx.Message;
                     }
 
-                    string reportName = txtReportName.Text.Trim();
-                    if (string.IsNullOrWhiteSpace(reportName))
-                    {
-                        reportName = Path.GetFileNameWithoutExtension(fileUploadReport.FileName);
-                    }
+                    string userGivenName = txtReportName.Text.Trim();
 
-                    // 4. Analyze report using LabKnowledgeHelper
-                    LabReportAnalysisResult analysis = LabKnowledgeHelper.AnalyzeReport(reportName, rawMetrics, ocrRaw);
+                    // 4. Analyze report using LabKnowledgeHelper with metadata extraction
+                    LabReportAnalysisResult analysis = LabKnowledgeHelper.AnalyzeReport(userGivenName, rawMetrics, ocrRaw);
 
                     if (!analysis.IsValidReport)
                     {
@@ -111,7 +107,12 @@ namespace MedicineAssistAI.Patient
                         return;
                     }
 
-                    // 5. Register in ReportScans table
+                    // If user left title blank, save the automatically extracted hospital/patient report name
+                    string finalReportName = !string.IsNullOrWhiteSpace(userGivenName) 
+                        ? userGivenName 
+                        : analysis.ReportName;
+
+                    // 5. Register in ReportScans database table
                     int userId = GetCurrentUserID();
                     string dbPath = "~/File Uploading/" + uniqueFileName;
                     string query = "INSERT INTO ReportScans (UserID, ReportName, FilePath, ScanDate, ExtractedMetrics) VALUES (@UserID, @ReportName, @FilePath, GETDATE(), @ExtractedMetrics)";
@@ -119,7 +120,7 @@ namespace MedicineAssistAI.Patient
                     SqlParameter[] parameters = new SqlParameter[]
                     {
                         new SqlParameter("@UserID", userId),
-                        new SqlParameter("@ReportName", (object)reportName ?? DBNull.Value),
+                        new SqlParameter("@ReportName", (object)finalReportName ?? DBNull.Value),
                         new SqlParameter("@FilePath", dbPath),
                         new SqlParameter("@ExtractedMetrics", (object)ocrRaw ?? DBNull.Value)
                     };
@@ -130,7 +131,7 @@ namespace MedicineAssistAI.Patient
                     pnlScanAlert.Visible = true;
                     pnlScanAlert.CssClass = "scan-alert-success";
                     lblAlertTitle.Text = "Medical Report Scanned & Analyzed Successfully";
-                    lblAlertMessage.Text = string.Format("Extracted and verified {0} clinical parameters. Review the visual gauges and AI health insights below.", analysis.TotalParameters);
+                    lblAlertMessage.Text = string.Format("Extracted and verified {0} clinical parameter(s). Review patient details, visual gauges, and AI health insights below.", analysis.TotalParameters);
 
                     DisplayAnalysisResult(analysis);
                     LoadRecentReports(userId);
@@ -149,11 +150,33 @@ namespace MedicineAssistAI.Patient
         protected void btnSampleCbc_Click(object sender, EventArgs e)
         {
             LabReportAnalysisResult sample = LabKnowledgeHelper.GetSampleCbcReport();
+            ShowSampleResult(sample, "Sample Complete Blood Count (CBC) Panel Loaded");
+        }
 
+        protected void btnSampleCrp_Click(object sender, EventArgs e)
+        {
+            LabReportAnalysisResult sample = LabKnowledgeHelper.GetSampleCrpReport();
+            ShowSampleResult(sample, "Sample C-Reactive Protein (CRP) & Serology Loaded");
+        }
+
+        protected void btnSampleDiabetes_Click(object sender, EventArgs e)
+        {
+            LabReportAnalysisResult sample = LabKnowledgeHelper.GetSampleMetabolicLipidReport();
+            ShowSampleResult(sample, "Sample Diabetes & Cardiovascular Lipid Panel Loaded");
+        }
+
+        protected void btnSampleLiverKidney_Click(object sender, EventArgs e)
+        {
+            LabReportAnalysisResult sample = LabKnowledgeHelper.GetSampleLiverKidneyReport();
+            ShowSampleResult(sample, "Sample Comprehensive Liver & Kidney Profile Loaded");
+        }
+
+        private void ShowSampleResult(LabReportAnalysisResult sample, string title)
+        {
             pnlScanAlert.Visible = true;
             pnlScanAlert.CssClass = "scan-alert-success";
-            lblAlertTitle.Text = "Sample Clinical Report Loaded";
-            lblAlertMessage.Text = "Demonstration report loaded (Complete Blood Count & Metabolic Panel). Explore the visual range bars, plain-English parameter explanations, and AI findings below.";
+            lblAlertTitle.Text = title;
+            lblAlertMessage.Text = "Demonstration report loaded (" + sample.ReportName + "). Explore the hospital details, visual range bars, plain-English parameter explanations, and AI findings below.";
 
             DisplayAnalysisResult(sample);
         }
@@ -273,9 +296,71 @@ namespace MedicineAssistAI.Patient
             pnlEmptyGuide.Visible = false;
 
             // Report Badge
-            lblReportBadge.Text = OcrHelper.Truncate(result.ReportName, 30) + " • " + result.TotalParameters + " Parameters";
+            lblReportBadge.Text = OcrHelper.Truncate(result.ReportName, 32) + " • " + result.TotalParameters + " Parameter(s)";
 
-            // Executive Summary Top Header
+            // 1. Patient & Hospital Metadata Banner
+            StringBuilder sbMeta = new StringBuilder();
+            bool hasMeta = !string.IsNullOrWhiteSpace(result.PatientName) 
+                        || !string.IsNullOrWhiteSpace(result.LabName) 
+                        || !string.IsNullOrWhiteSpace(result.ReferringDoctor);
+
+            if (hasMeta)
+            {
+                sbMeta.Append("<div class='patient-meta-banner'>");
+
+                if (!string.IsNullOrWhiteSpace(result.PatientName))
+                {
+                    sbMeta.Append("<div class='meta-col'>");
+                    sbMeta.Append("<div class='meta-col-icon'><span class='material-symbols-outlined' style='font-size:20px;'>person</span></div>");
+                    sbMeta.Append("<div class='meta-col-content'><span class='meta-label'>Patient Name</span><span class='meta-val'>" + Server.HtmlEncode(result.PatientName) + "</span></div>");
+                    sbMeta.Append("</div>");
+                }
+
+                if (!string.IsNullOrWhiteSpace(result.PatientAgeGender))
+                {
+                    sbMeta.Append("<div class='meta-col'>");
+                    sbMeta.Append("<div class='meta-col-icon'><span class='material-symbols-outlined' style='font-size:20px;'>badge</span></div>");
+                    sbMeta.Append("<div class='meta-col-content'><span class='meta-label'>Age &amp; Gender</span><span class='meta-val'>" + Server.HtmlEncode(result.PatientAgeGender) + "</span></div>");
+                    sbMeta.Append("</div>");
+                }
+
+                if (!string.IsNullOrWhiteSpace(result.LabName))
+                {
+                    sbMeta.Append("<div class='meta-col'>");
+                    sbMeta.Append("<div class='meta-col-icon'><span class='material-symbols-outlined' style='font-size:20px;'>local_hospital</span></div>");
+                    sbMeta.Append("<div class='meta-col-content'><span class='meta-label'>Diagnostic Facility</span><span class='meta-val'>" + Server.HtmlEncode(result.LabName) + "</span></div>");
+                    sbMeta.Append("</div>");
+                }
+
+                if (!string.IsNullOrWhiteSpace(result.ReferringDoctor))
+                {
+                    sbMeta.Append("<div class='meta-col'>");
+                    sbMeta.Append("<div class='meta-col-icon'><span class='material-symbols-outlined' style='font-size:20px;'>stethoscope</span></div>");
+                    sbMeta.Append("<div class='meta-col-content'><span class='meta-label'>Ref. Physician</span><span class='meta-val'>" + Server.HtmlEncode(result.ReferringDoctor) + "</span></div>");
+                    sbMeta.Append("</div>");
+                }
+
+                if (!string.IsNullOrWhiteSpace(result.ReportDateStr))
+                {
+                    sbMeta.Append("<div class='meta-col'>");
+                    sbMeta.Append("<div class='meta-col-icon'><span class='material-symbols-outlined' style='font-size:20px;'>calendar_today</span></div>");
+                    sbMeta.Append("<div class='meta-col-content'><span class='meta-label'>Report Date</span><span class='meta-val'>" + Server.HtmlEncode(result.ReportDateStr) + "</span></div>");
+                    sbMeta.Append("</div>");
+                }
+
+                if (!string.IsNullOrWhiteSpace(result.Department))
+                {
+                    sbMeta.Append("<div class='meta-col'>");
+                    sbMeta.Append("<div class='meta-col-icon'><span class='material-symbols-outlined' style='font-size:20px;'>biotech</span></div>");
+                    sbMeta.Append("<div class='meta-col-content'><span class='meta-label'>Department</span><span class='meta-val'>" + Server.HtmlEncode(result.Department) + "</span></div>");
+                    sbMeta.Append("</div>");
+                }
+
+                sbMeta.Append("</div>");
+            }
+            litPatientMetaBanner.Text = sbMeta.ToString();
+
+            // 2. Executive Summary Top Header
             StringBuilder sbSummary = new StringBuilder();
             sbSummary.Append("<div class='exec-summary-card'>");
             sbSummary.Append("<div class='exec-summary-top'>");
@@ -289,18 +374,18 @@ namespace MedicineAssistAI.Patient
             // Quick Stats Tiles
             sbSummary.Append("<div class='exec-stats-grid'>");
             sbSummary.AppendFormat("<div class='exec-stat-box'><span class='exec-stat-label'>Total Tests</span><span class='exec-stat-val'>{0}</span><span class='exec-stat-sub'>Parameters Analyzed</span></div>", result.TotalParameters);
-            sbSummary.AppendFormat("<div class='exec-stat-box stat-normal'><span class='exec-stat-label'>Within Normal</span><span class='exec-stat-val text-green'>{0}</span><span class='exec-stat-sub'>Stable & Healthy</span></div>", result.NormalCount);
+            sbSummary.AppendFormat("<div class='exec-stat-box stat-normal'><span class='exec-stat-label'>Within Normal</span><span class='exec-stat-val text-green'>{0}</span><span class='exec-stat-sub'>Stable &amp; Healthy</span></div>", result.NormalCount);
             sbSummary.AppendFormat("<div class='exec-stat-box stat-flagged'><span class='exec-stat-label'>Need Attention</span><span class='exec-stat-val {1}'>{0}</span><span class='exec-stat-sub'>Consult Physician</span></div>", result.FlaggedCount, result.FlaggedCount > 0 ? "text-red" : "text-slate");
-            sbSummary.AppendFormat("<div class='exec-stat-box'><span class='exec-stat-label'>Health Index</span><span class='exec-stat-val text-blue'>{0}%</span><span class='exec-stat-sub'>Overall Normal Ratio</span></div>", result.HealthScore);
+            sbSummary.AppendFormat("<div class='exec-stat-box'><span class='exec-stat-label'>Health Index</span><span class='exec-stat-val text-blue'>{0}%</span><span class='exec-stat-sub'>Normal Biomarkers Ratio</span></div>", result.HealthScore);
             sbSummary.Append("</div>");
 
             // Executive plain statement
-            sbSummary.AppendFormat("<div class='exec-statement'><span class='material-symbols-outlined' style='color:#0b63e5;font-size:20px;flex-shrink:0;'>medical_information</span><p>{0}</p></div>", Server.HtmlEncode(result.ExecutiveSummary));
+            sbSummary.AppendFormat("<div class='exec-statement'><span class='material-symbols-outlined' style='color:#0b63e5;font-size:22px;flex-shrink:0;'>medical_information</span><p>{0}</p></div>", Server.HtmlEncode(result.ExecutiveSummary));
             sbSummary.Append("</div>");
 
             litReportSummaryHeader.Text = sbSummary.ToString();
 
-            // Lab Metrics Table Rows
+            // 3. Lab Metrics Table Rows
             if (result.Items.Count > 0)
             {
                 StringBuilder sbTable = new StringBuilder();
@@ -326,18 +411,21 @@ namespace MedicineAssistAI.Patient
                         pinClass = "pin-low";
                     }
 
-                    sbTable.Append("<tr class='lab-row'>");
+                    string statusLower = item.Status.ToLowerInvariant();
+                    string testNameSafe = Server.HtmlEncode(item.TestName);
+
+                    sbTable.AppendFormat("<tr class='lab-row' data-status='{0}' data-name='{1}'>", statusLower, testNameSafe.ToLowerInvariant());
                     
                     // Column 1: Test Name + Category + Plain Meaning
                     sbTable.Append("<td>");
                     sbTable.Append("<div class='test-name-cell'>");
-                    sbTable.AppendFormat("<span class='test-title'>{0}</span>", Server.HtmlEncode(item.TestName));
+                    sbTable.AppendFormat("<span class='test-title'>{0}</span>", testNameSafe);
                     sbTable.AppendFormat("<span class='test-category-tag'>{0}</span>", Server.HtmlEncode(item.Category));
                     sbTable.Append("</div>");
                     sbTable.AppendFormat("<div class='test-meaning-sub'>{0}</div>", Server.HtmlEncode(item.PlainExplanation));
                     sbTable.Append("</td>");
 
-                    // Column 2: Result Value & Unit
+                    // Column 2: Result Value & Unit + Qualitative flag
                     sbTable.Append("<td>");
                     sbTable.AppendFormat("<div class='test-val-wrap {0}'>", statusClass);
                     sbTable.AppendFormat("<span class='test-val-num'>{0}</span>", Server.HtmlEncode(item.ValueStr));
@@ -346,6 +434,10 @@ namespace MedicineAssistAI.Patient
                         sbTable.AppendFormat("<span class='test-val-unit'>{0}</span>", Server.HtmlEncode(item.Unit));
                     }
                     sbTable.Append("</div>");
+                    if (!string.IsNullOrWhiteSpace(item.Flag))
+                    {
+                        sbTable.AppendFormat("<div style='font-size:10px;font-weight:700;color:#dc2626;margin-top:2px;'>Flag: {0}</div>", Server.HtmlEncode(item.Flag));
+                    }
                     sbTable.Append("</td>");
 
                     // Column 3: Visual Range Gauge Bar
@@ -381,7 +473,7 @@ namespace MedicineAssistAI.Patient
                     if (!string.IsNullOrWhiteSpace(item.ImpactNote))
                     {
                         string tipBoxClass = item.Status == "Normal" ? "tip-normal" : (item.Status == "High" ? "tip-high" : "tip-low");
-                        sbTable.Append("<tr class='lab-tip-row'>");
+                        sbTable.AppendFormat("<tr class='lab-tip-row' data-status='{0}' data-name='{1}'>", statusLower, testNameSafe.ToLowerInvariant());
                         sbTable.AppendFormat("<td colspan='5'><div class='lab-tip-box {0}'><span class='material-symbols-outlined' style='font-size:15px;flex-shrink:0;'>info</span><span><strong>Patient Note:</strong> {1}</span></div></td>", tipBoxClass, Server.HtmlEncode(item.ImpactNote));
                         sbTable.Append("</tr>");
                     }
@@ -391,22 +483,22 @@ namespace MedicineAssistAI.Patient
             }
             else
             {
-                litLabRows.Text = "<tr><td colspan='5' style='text-align:center;padding:24px;color:#94a3b8;'>No individual lab metrics recognized in this report. Review the extracted text below.</td></tr>";
+                litLabRows.Text = "<tr><td colspan='5' style='text-align:center;padding:28px;color:#94a3b8;line-height:1.6;'><span class='material-symbols-outlined' style='font-size:32px;display:block;margin-bottom:8px;color:#cbd5e1;'>text_snippet</span>No individual laboratory parameters matched automatically.<br/>Review the extracted raw text in the accordion below or try a higher-contrast photo.</td></tr>";
             }
 
-            // AI Findings
+            // 4. AI Findings
             litAiNormal.Text = "<p class='ai-box-text'>" + Server.HtmlEncode(result.NormalFindingsText) + "</p>";
             litAiConcerns.Text = "<p class='ai-box-text'>" + Server.HtmlEncode(result.CriticalConcernsText) + "</p>";
             litAiAction.Text = "<p class='ai-box-text'>" + Server.HtmlEncode(result.ActionPlanText) + "</p>";
 
-            // Smart Questions for Doctor
+            // 5. Smart Questions for Doctor
             if (result.DoctorQuestions != null && result.DoctorQuestions.Count > 0)
             {
                 StringBuilder sbQ = new StringBuilder();
-                sbQ.Append("<ul class='doctor-q-list'>");
+                sbQ.Append("<ul class='doctor-q-list' id='doctorQList'>");
                 foreach (string q in result.DoctorQuestions)
                 {
-                    sbQ.AppendFormat("<li><span class='material-symbols-outlined' style='font-size:18px;color:#0b63e5;flex-shrink:0;'>help_outline</span><span>\"{0}\"</span></li>", Server.HtmlEncode(q));
+                    sbQ.AppendFormat("<li><span class='material-symbols-outlined' style='font-size:18px;color:#7c3aed;flex-shrink:0;'>help_outline</span><span>\"{0}\"</span></li>", Server.HtmlEncode(q));
                 }
                 sbQ.Append("</ul>");
                 litDoctorQuestions.Text = sbQ.ToString();
@@ -416,7 +508,7 @@ namespace MedicineAssistAI.Patient
                 litDoctorQuestions.Text = string.Empty;
             }
 
-            // Raw OCR text in accordion
+            // 6. Raw OCR text in accordion
             litReportOcrText.Text = string.IsNullOrWhiteSpace(result.RawOcrText)
                 ? "<i>No raw text captured for this report.</i>"
                 : Server.HtmlEncode(result.RawOcrText).Replace("\n", "<br/>");

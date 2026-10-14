@@ -501,6 +501,10 @@
                 </div>
             </div>
             <p class="score-subtext"><asp:Label ID="lblScoreSub" runat="server" Text="Loading your health score..."></asp:Label></p>
+            <a href="HealthAnalytics.aspx" style="font-size: 11px; font-weight: 700; color: #006970; text-decoration: none; margin-top: 8px; display: inline-flex; align-items: center; gap: 4px;">
+                <span>View Full Analytics</span>
+                <span class="material-symbols-outlined" style="font-size: 14px;">arrow_forward</span>
+            </a>
         </div>
     </div>
 
@@ -513,11 +517,11 @@
             <span>Upload Prescription</span>
         </a>
 
-        <a href="MedicineScan.aspx" class="quick-action-pill">
-            <div class="action-icon-box" style="background:#f0fdf4;color:#16a34a;">
-                <span class="material-symbols-outlined">qr_code_scanner</span>
+        <a href="HealthAnalytics.aspx" class="quick-action-pill">
+            <div class="action-icon-box" style="background:#f0fdf4;color:#059669;">
+                <span class="material-symbols-outlined">analytics</span>
             </div>
-            <span>Scan Medicine</span>
+            <span>Health Analytics</span>
         </a>
 
         <a href="ChatBot.aspx" class="quick-action-pill">

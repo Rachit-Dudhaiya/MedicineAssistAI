@@ -74,7 +74,7 @@
                     <span>Download System Report</span>
                 </asp:LinkButton>
                 <asp:LinkButton ID="btnEmergencyLockdown" runat="server" CssClass="btn-secondary"
-                    OnClick="btnEmergencyLockdown_Click" OnClientClick="return confirm('Activate emergency lockdown?');"
+                    OnClick="btnEmergencyLockdown_Click"
                     style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
                     <span class="material-symbols-outlined" style="font-size:18px;">lock</span>
                     <span>Emergency Lockdown</span>

@@ -16,11 +16,13 @@ namespace MedicineAssistAI.Admin
         {
             public int ContactID { get; set; }
             public string Name { get; set; }
-            public string Role { get; set; }
-            public string Institution { get; set; }
             public string Email { get; set; }
             public string Subject { get; set; }
+            public string Message { get; set; }
+            public string MessageShort { get; set; }
+            public string MetaLine { get; set; }
             public string Status { get; set; }
+            public DateTime CreatedAt { get; set; }
             public string Initials
             {
                 get
@@ -38,7 +40,29 @@ namespace MedicineAssistAI.Admin
         {
             if (!IsPostBack)
             {
+                PopulateSubjectFilter();
                 BindContactGrid();
+            }
+        }
+
+        private void PopulateSubjectFilter()
+        {
+            try
+            {
+                DataTable dt = DBHelper.ExecuteReader("SELECT DISTINCT Subject FROM ContactInquiries WHERE Subject IS NOT NULL AND Subject <> '' ORDER BY Subject", null);
+                ddlSubjectFilter.Items.Clear();
+                ddlSubjectFilter.Items.Add(new ListItem("All Subjects", ""));
+                foreach (DataRow r in dt.Rows)
+                {
+                    string s = r["Subject"] != DBNull.Value ? r["Subject"].ToString().Trim() : "";
+                    if (!string.IsNullOrEmpty(s)) ddlSubjectFilter.Items.Add(new ListItem(s, s));
+                }
+            }
+            catch
+            {
+                ddlSubjectFilter.Items.Clear();
+                ddlSubjectFilter.Items.Add(new ListItem("All Subjects", ""));
+                ddlSubjectFilter.Items.Add(new ListItem("General Inquiry", "General Inquiry"));
             }
         }
 
@@ -54,37 +78,31 @@ namespace MedicineAssistAI.Admin
                 {
                     string name = row["Name"] != DBNull.Value ? row["Name"].ToString().Trim() : "";
                     string email = row["Email"] != DBNull.Value ? row["Email"].ToString().Trim() : "";
-                    string subject = row["Subject"] != DBNull.Value ? row["Subject"].ToString().Trim() : "General";
+                    string phone = row["PhoneNumber"] != DBNull.Value ? row["PhoneNumber"].ToString().Trim() : "";
+                    string subject = row["Subject"] != DBNull.Value ? row["Subject"].ToString().Trim() : "";
+                    if (string.IsNullOrWhiteSpace(subject)) subject = "General Inquiry";
+                    string message = row["Message"] != DBNull.Value ? row["Message"].ToString().Trim() : "";
                     string status = row["Status"] != DBNull.Value ? row["Status"].ToString().Trim() : "Pending";
+                    DateTime created = DateTime.MinValue;
+                    if (row["CreatedAt"] != DBNull.Value) DateTime.TryParse(row["CreatedAt"].ToString(), out created);
 
-                    // Determine Role/Institution from subject or message if available
-                    string role = "Clinician";
-                    string inst = "Medical Network";
-                    if (email.Contains("admin") || subject.ToLower().Contains("admin") || subject.ToLower().Contains("access"))
-                    {
-                        role = "Administrator";
-                        inst = "Mercy Medical Center";
-                    }
-                    else if (subject.ToLower().Contains("system") || subject.ToLower().Contains("navigation"))
-                    {
-                        role = "Clinician";
-                        inst = "CityGeneral Hospital";
-                    }
-                    else
-                    {
-                        role = "Patient/Partner";
-                        inst = "Valley Health Clinic";
-                    }
+                    string shortMsg = string.IsNullOrWhiteSpace(message) ? "(no message)"
+                        : (message.Length > 60 ? message.Substring(0, 60) + "…" : message);
+                    string meta = "";
+                    if (!string.IsNullOrWhiteSpace(phone)) meta = phone;
+                    if (created != DateTime.MinValue) meta = (meta == "" ? "" : meta + " • ") + created.ToString("dd MMM yyyy");
 
                     list.Add(new ContactItem
                     {
                         ContactID = Convert.ToInt32(row["ContactID"]),
                         Name = name,
-                        Role = role,
-                        Institution = inst,
                         Email = email,
                         Subject = subject,
-                        Status = status
+                        Message = message,
+                        MessageShort = shortMsg,
+                        MetaLine = meta,
+                        Status = status,
+                        CreatedAt = created
                     });
                 }
             }
@@ -103,18 +121,22 @@ namespace MedicineAssistAI.Admin
             var allContacts = FetchContactsFromDatabase();
             var list = allContacts.AsEnumerable();
 
-            // Filter Role
-            string role = ddlRoleFilter.SelectedValue;
-            if (!string.IsNullOrEmpty(role))
+            // Filter Subject
+            string subj = ddlSubjectFilter.SelectedValue;
+            if (!string.IsNullOrEmpty(subj))
             {
-                list = list.Where(c => c.Role.Equals(role, StringComparison.OrdinalIgnoreCase));
+                list = list.Where(c => c.Subject.Equals(subj, StringComparison.OrdinalIgnoreCase));
             }
 
-            // Filter Institution
-            string inst = ddlInstitutionFilter.SelectedValue;
-            if (!string.IsNullOrEmpty(inst))
+            // Filter Date
+            string date = ddlDateFilter.SelectedValue;
+            if (date == "today")
             {
-                list = list.Where(c => c.Institution.Equals(inst, StringComparison.OrdinalIgnoreCase));
+                list = list.Where(c => c.CreatedAt.Date == DateTime.Today);
+            }
+            else if (date == "week")
+            {
+                list = list.Where(c => c.CreatedAt.Date >= DateTime.Today.AddDays(-7));
             }
 
             // Filter Status
@@ -130,7 +152,7 @@ namespace MedicineAssistAI.Admin
             {
                 list = list.Where(c => c.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
                                        c.Email.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                       c.Institution.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                       c.Message.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
                                        c.Subject.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0);
             }
 
@@ -151,35 +173,27 @@ namespace MedicineAssistAI.Admin
         {
             int contactId = Convert.ToInt32(e.CommandArgument);
 
-            if (e.CommandName == "EditContact")
+            if (e.CommandName == "CompleteContact")
             {
                 try
                 {
-                    // Toggle / cycle status in database: Pending -> Active -> Resolved -> Pending
-                    string checkQuery = "SELECT Status FROM ContactInquiries WHERE InquiryID = @Id";
-                    SqlParameter[] checkParams = new SqlParameter[] { new SqlParameter("@Id", contactId) };
-                    object curStatusObj = DBHelper.ExecuteScalar(checkQuery, checkParams);
-                    string curStatus = curStatusObj != null ? curStatusObj.ToString() : "Pending";
+                    // Mark inquiry as Resolved (complete) in database
+                    string resolveQuery = "UPDATE ContactInquiries SET Status = 'Resolved', ResolvedAt = GETDATE() WHERE InquiryID = @Id AND Status <> 'Resolved'";
+                    SqlParameter[] resolveParams = new SqlParameter[] { new SqlParameter("@Id", contactId) };
 
-                    string nextStatus = "Active";
-                    if (curStatus.Equals("Pending", StringComparison.OrdinalIgnoreCase)) nextStatus = "Active";
-                    else if (curStatus.Equals("Active", StringComparison.OrdinalIgnoreCase)) nextStatus = "Resolved";
-                    else nextStatus = "Pending";
-
-                    string updateQuery = "UPDATE ContactInquiries SET Status = @Status WHERE InquiryID = @Id";
-                    SqlParameter[] updateParams = new SqlParameter[]
-                    {
-                        new SqlParameter("@Status", nextStatus),
-                        new SqlParameter("@Id", contactId)
-                    };
-
-                    int rows = DBHelper.ExecuteNonQuery(updateQuery, updateParams);
+                    int rows = DBHelper.ExecuteNonQuery(resolveQuery, resolveParams);
                     if (rows > 0)
                     {
-                        lblMessage.Text = "Contact inquiry #" + contactId + " status updated to <strong>" + nextStatus + "</strong> in database.";
-                        lblMessage.CssClass = "alert-info";
+                        lblMessage.Text = "Contact inquiry #" + contactId + " marked <strong>Complete (Resolved)</strong> in database.";
+                        lblMessage.CssClass = "alert-success";
                         lblMessage.Visible = true;
                         BindContactGrid();
+                    }
+                    else
+                    {
+                        lblMessage.Text = "Contact inquiry #" + contactId + " is already marked complete.";
+                        lblMessage.CssClass = "alert-info";
+                        lblMessage.Visible = true;
                     }
                 }
                 catch (Exception ex)
@@ -229,9 +243,14 @@ namespace MedicineAssistAI.Admin
             {
                 case "active": return "status-active";
                 case "pending": return "status-pending";
-                case "resolved": return "status-active";
+                case "resolved": return "status-resolved";
                 default: return "status-pending";
             }
+        }
+
+        public bool IsResolved(object status)
+        {
+            return status != null && status.ToString().Equals("Resolved", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

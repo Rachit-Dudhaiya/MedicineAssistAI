@@ -166,6 +166,11 @@
                 color: #64748b;
             }
 
+            .status-resolved {
+                background: #dcfce7;
+                color: #15803d;
+            }
+
             /* Bottom Grid Layout */
             .cm-bottom-grid {
                 display: grid;
@@ -374,7 +379,7 @@
         <!-- Page Header -->
         <div class="cm-header">
             <h1 class="cm-title">Contact Management</h1>
-            <p class="cm-subtitle">Manage network clinicians, administrators, and technical leads.</p>
+            <p class="cm-subtitle">Review and resolve messages sent from the Contact Us page.</p>
         </div>
 
         <!-- Notification Message -->
@@ -384,20 +389,15 @@
         <!-- Filter Card Bar -->
         <div class="cm-filter-card">
             <div class="cm-filter-group">
-                <asp:DropDownList ID="ddlRoleFilter" runat="server" AutoPostBack="true"
+                <asp:DropDownList ID="ddlSubjectFilter" runat="server" AutoPostBack="true"
                     OnSelectedIndexChanged="Filter_Changed" CssClass="cm-select">
-                    <asp:ListItem Text="All Roles" Value="" Selected="True"></asp:ListItem>
-                    <asp:ListItem Text="Clinicians" Value="Clinician"></asp:ListItem>
-                    <asp:ListItem Text="Administrators" Value="Administrator"></asp:ListItem>
-                    <asp:ListItem Text="Technical Leads" Value="Technical"></asp:ListItem>
                 </asp:DropDownList>
 
-                <asp:DropDownList ID="ddlInstitutionFilter" runat="server" AutoPostBack="true"
+                <asp:DropDownList ID="ddlDateFilter" runat="server" AutoPostBack="true"
                     OnSelectedIndexChanged="Filter_Changed" CssClass="cm-select">
-                    <asp:ListItem Text="All Institutions" Value="" Selected="True"></asp:ListItem>
-                    <asp:ListItem Text="CityGeneral Hospital" Value="CityGeneral Hospital"></asp:ListItem>
-                    <asp:ListItem Text="Mercy Medical Center" Value="Mercy Medical Center"></asp:ListItem>
-                    <asp:ListItem Text="Valley Health Clinic" Value="Valley Health Clinic"></asp:ListItem>
+                    <asp:ListItem Text="All Time" Value="" Selected="True"></asp:ListItem>
+                    <asp:ListItem Text="Today" Value="today"></asp:ListItem>
+                    <asp:ListItem Text="Last 7 Days" Value="week"></asp:ListItem>
                 </asp:DropDownList>
 
                 <asp:DropDownList ID="ddlStatusFilter" runat="server" AutoPostBack="true"
@@ -405,6 +405,7 @@
                     <asp:ListItem Text="Status: All" Value="" Selected="True"></asp:ListItem>
                     <asp:ListItem Text="Active" Value="Active"></asp:ListItem>
                     <asp:ListItem Text="Pending" Value="Pending"></asp:ListItem>
+                    <asp:ListItem Text="Resolved" Value="Resolved"></asp:ListItem>
                 </asp:DropDownList>
             </div>
 
@@ -447,7 +448,9 @@
                                 </div>
                             </td>
                             <td>
-                                <%# Eval("Institution") %>
+                                <span title='<%# Server.HtmlEncode(Convert.ToString(Eval("Message"))) %>'>
+                                    <%# Eval("MessageShort") %>
+                                </span>
                             </td>
                             <td>
                                 <div style="font-weight:600;color:#0f172a;">
@@ -456,22 +459,30 @@
                                 <div style="font-size:12px;color:#64748b;">
                                     <%# Eval("Subject") %>
                                 </div>
+                                <div style="font-size:11px;color:#94a3b8;">
+                                    <%# Eval("MetaLine") %>
+                                </div>
                             </td>
                             <td>
                                 <span class='status-pill <%# GetStatusClass(Eval("Status").ToString()) %>'>
                                     <%# Eval("Status") %>
                                 </span>
                             </td>
-                            <td style="text-align:right;">
-                                <asp:LinkButton ID="btnEdit" runat="server" CommandName="EditContact"
+                            <td style="text-align:right;white-space:nowrap;">
+                                <asp:LinkButton ID="btnComplete" runat="server" CommandName="CompleteContact"
                                     CommandArgument='<%# Eval("ContactID") %>'
-                                    style="text-decoration:none;color:#64748b;margin-right:8px;padding:8px;display:inline-flex;align-items:center;"
-                                    title="Edit">
-                                    <span class="material-symbols-outlined" style="font-size:18px;">edit</span>
+                                    Visible='<%# !IsResolved(Eval("Status")) %>'
+                                    style="text-decoration:none;color:#16a34a;margin-right:4px;padding:8px;display:inline-flex;align-items:center;"
+                                    title="Mark Complete">
+                                    <span class="material-symbols-outlined" style="font-size:18px;">task_alt</span>
                                 </asp:LinkButton>
+                                <asp:Label ID="lblDone" runat="server" Visible='<%# IsResolved(Eval("Status")) %>'
+                                    style="color:#16a34a;margin-right:4px;padding:8px;display:inline-flex;align-items:center;"
+                                    title="Completed">
+                                    <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>
+                                </asp:Label>
                                 <asp:LinkButton ID="btnDelete" runat="server" CommandName="DeleteContact"
                                     CommandArgument='<%# Eval("ContactID") %>'
-                                    OnClientClick="return confirm('Delete this contact?');"
                                     style="text-decoration:none;color:#ef4444;padding:8px;display:inline-flex;align-items:center;"
                                     title="Delete">
                                     <span class="material-symbols-outlined" style="font-size:18px;">delete</span>

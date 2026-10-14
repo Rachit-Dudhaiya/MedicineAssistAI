@@ -682,7 +682,7 @@
                         </div>
                     </div>
 
-                    <a href="#" class="btn-switch-profile" onclick="alert('Switching to Riya\'s profile...'); return false;">Switch to Profile</a>
+                    <a href="#" class="btn-switch-profile" onclick="showToast('Switching to Riya\'s profile...'); return false;">Switch to Profile</a>
                 </div>
 
                 <!-- Member 2 -->
@@ -706,7 +706,7 @@
                         </div>
                     </div>
 
-                    <a href="#" class="btn-switch-profile" onclick="alert('Switching to Deep\'s profile...'); return false;">Switch to Profile</a>
+                    <a href="#" class="btn-switch-profile" onclick="showToast('Switching to Deep\'s profile...'); return false;">Switch to Profile</a>
                 </div>
 
                 <!-- Member 3 -->
@@ -730,11 +730,11 @@
                         </div>
                     </div>
 
-                    <a href="#" class="btn-switch-profile" onclick="alert('Switching to Kanhai\'s profile...'); return false;">Switch to Profile</a>
+                    <a href="#" class="btn-switch-profile" onclick="showToast('Switching to Kanhai\'s profile...'); return false;">Switch to Profile</a>
                 </div>
 
                 <!-- Card 4: Add Family Member -->
-                <div class="add-family-card" onclick="alert('Open Add Family Member Dialog');">
+                <div class="add-family-card" onclick="showToast('Open Add Family Member Dialog');">
                     <div style="width:48px;height:48px;border-radius:50%;background:#eff6ff;color:#0b63e5;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
                         <span class="material-symbols-outlined" style="font-size:24px;">group_add</span>
                     </div>
@@ -749,7 +749,7 @@
         // PDF Export Helper
         function downloadPatientProfilePDF() {
             var nameVal = document.getElementById('<%= txtName.ClientID %>') ? document.getElementById('<%= txtName.ClientID %>').value : 'Patient';
-            alert('Exporting PDF profile for ' + nameVal + '...');
+            showToast('Exporting PDF profile for ' + nameVal + '...');
         }
     </script>
 </asp:Content>

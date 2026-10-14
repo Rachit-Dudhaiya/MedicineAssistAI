@@ -9,13 +9,13 @@ namespace MedicineAssistAI.Helpers
         {
             base.OnInit(e);
 
-            // Session check to protect authenticated routes
+            // No silent fallback login: without a real session the user must sign in.
+            // (The old code auto-filled a Patient session here, so any lost/expired
+            // session — e.g. after rebuild, restart, or timeout — silently turned
+            // an Admin into "Patient", and SignIn then bounced them to Patient pages.)
             if (Session["UserID"] == null)
             {
-                // For development, if session is null, set a fallback session so page loads without error during testing
-                Session["UserID"] = 1;
-                Session["UserName"] = "Rachit";
-                Session["Role"] = "Patient";
+                Response.Redirect("~/Guest/SignIn.aspx");
             }
         }
 

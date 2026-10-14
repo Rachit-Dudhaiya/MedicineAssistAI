@@ -132,7 +132,7 @@
                 </div>
 
                 <div class="card-actions">
-                    <button type="button" class="btn-book" onclick="alert('Booking appointment at City Health Urgent Care');">Book Appt</button>
+                    <button type="button" class="btn-book" onclick="showToast('Booking appointment at City Health Urgent Care');">Book Appt</button>
                     <a href="https://maps.google.com" target="_blank" class="btn-dir">
                         <span class="material-symbols-outlined" style="font-size: 16px;">explore</span>
                         <span>Dir</span>
@@ -169,7 +169,7 @@
                 </div>
 
                 <div class="card-actions">
-                    <button type="button" class="btn-book" onclick="alert('Booking appointment at Metro Pediatrics Clinic');">Book Appt</button>
+                    <button type="button" class="btn-book" onclick="showToast('Booking appointment at Metro Pediatrics Clinic');">Book Appt</button>
                     <a href="https://maps.google.com" target="_blank" class="btn-dir">
                         <span class="material-symbols-outlined" style="font-size: 16px;">explore</span>
                         <span>Dir</span>
@@ -257,10 +257,10 @@
         function getLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(function (position) {
-                    alert("Location updated: Lat " + position.coords.latitude.toFixed(4) + ", Lon " + position.coords.longitude.toFixed(4));
+                    showToast("Location updated: Lat " + position.coords.latitude.toFixed(4) + ", Lon " + position.coords.longitude.toFixed(4));
                 });
             } else {
-                alert("Geolocation is not supported by this browser.");
+                showToast("Geolocation is not supported by this browser.");
             }
         }
     </script>

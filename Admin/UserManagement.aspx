@@ -721,7 +721,6 @@
                                     </asp:LinkButton>
                                     <asp:LinkButton ID="btnDelete" runat="server" CommandName="DeleteUser"
                                         CommandArgument='<%# Eval("UserID") %>'
-                                        OnClientClick="return confirm('Are you sure you want to permanently delete this user from the database?');"
                                         CssClass="btn-export"
                                         style="padding:4px 8px;font-size:12px;color:#ef4444;border-color:#fca5a5;display:inline-flex;align-items:center;gap:3px;">
                                         <span class="material-symbols-outlined" style="font-size:14px;">delete</span> Delete

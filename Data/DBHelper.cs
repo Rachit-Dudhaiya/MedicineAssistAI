@@ -160,6 +160,15 @@ BEGIN
     );
 END
 
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[HealthRecords]') AND name = 'RecordCategory')
+    ALTER TABLE [dbo].[HealthRecords] ADD [RecordCategory] VARCHAR(50) NOT NULL DEFAULT 'Prescription';
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[HealthRecords]') AND name = 'DoctorName')
+    ALTER TABLE [dbo].[HealthRecords] ADD [DoctorName] VARCHAR(100) NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[HealthRecords]') AND name = 'HospitalClinicName')
+    ALTER TABLE [dbo].[HealthRecords] ADD [HospitalClinicName] VARCHAR(150) NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[HealthRecords]') AND name = 'FilePath')
+    ALTER TABLE [dbo].[HealthRecords] ADD [FilePath] VARCHAR(255) NULL;
+
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'MedicineReminders')
 BEGIN
     CREATE TABLE [dbo].[MedicineReminders]
@@ -230,6 +239,11 @@ BEGIN
         [RecordedDate] DATETIME NOT NULL DEFAULT GETDATE()
     );
 END
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[HealthAnalytics]') AND name = 'MealContext')
+    ALTER TABLE [dbo].[HealthAnalytics] ADD [MealContext] VARCHAR(50) NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[HealthAnalytics]') AND name = 'Notes')
+    ALTER TABLE [dbo].[HealthAnalytics] ADD [Notes] NVARCHAR(MAX) NULL;
 
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Clinics')
 BEGIN
