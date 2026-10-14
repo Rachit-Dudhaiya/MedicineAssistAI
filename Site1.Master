@@ -1,0 +1,267 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site1.Master.cs" Inherits="MedicineAssistAI.Site1" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - MedicineAssist AI</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+    
+    <link href="~/Content/site.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/authenticated.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+
+    <!-- PDF Generation (html2pdf/jsPDF), PDF Viewer (PDF.js) & QR Code Generator (qrcode.js) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
+    <style>
+        .common-header-brand-icon {
+            width: 38px;
+            height: 38px;
+            background: #0b63e5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(11, 99, 229, 0.25);
+        }
+        .header-v-divider {
+            width: 1px;
+            height: 24px;
+            background: #e2e8f0;
+            margin: 0 8px;
+        }
+        .header-search-rounded {
+            border-radius: 20px !important;
+            padding-left: 36px !important;
+            background: #f1f5f9 !important;
+            border: 1px solid transparent !important;
+        }
+        .header-search-rounded:focus {
+            border-color: #0b63e5 !important;
+            background: #ffffff !important;
+        }
+        .auth-topbar {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1000 !important;
+            background: #ffffff !important;
+        }
+    </style>
+</head>
+<body class="auth-body">
+    <form id="form1" runat="server" style="display:flex;flex-direction:column;flex:1;width:100%;margin:0;padding:0;">
+        
+        <!-- Common Top Navigation Bar -->
+        <header class="auth-topbar" style="position: sticky; top: 0; z-index: 1000; background: #ffffff;">
+            <div class="auth-topbar-inner">
+                <!-- Hamburger menu toggle button for Admin mobile drawer -->
+                <button type="button" class="auth-mobile-toggle" id="adminSidebarToggle" aria-label="Toggle admin navigation drawer" aria-expanded="false">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+
+                <a href='<%= ResolveUrl("~/Admin/Dashboard.aspx") %>' class="auth-brand">
+                    <div class="common-header-brand-icon">
+                        <span class="material-symbols-outlined" style="font-size:22px;">medical_services</span>
+                    </div>
+                    <div>
+                        <span class="auth-brand-name">MedAssist AI</span>
+                        <span class="auth-brand-sub">Clinical Excellence</span>
+                    </div>
+                </a>
+
+                <!-- Search Input -->
+                <div class="auth-search-wrap">
+                    <span class="material-symbols-outlined auth-search-icon" style="font-size:18px;">search</span>
+                    <input type="text" class="auth-search-input header-search-rounded" placeholder="Search system resources..." />
+                </div>
+
+                <!-- Header Actions & Admin User -->
+                <div class="auth-topbar-actions">
+                    <button type="button" class="topbar-icon-btn" title="Notifications">
+                        <span class="material-symbols-outlined" style="font-size:20px;">notifications</span>
+                    </button>
+                    <button type="button" class="topbar-icon-btn" title="Calendar">
+                        <span class="material-symbols-outlined" style="font-size:20px;">calendar_month</span>
+                    </button>
+                    <button type="button" class="topbar-icon-btn" title="Theme">
+                        <span class="material-symbols-outlined" style="font-size:20px;">dark_mode</span>
+                    </button>
+                    
+                    <div class="header-v-divider"></div>
+
+                    <a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="topbar-user" title="Admin Profile">
+                        <span class="topbar-user-name">Admin User</span>
+                        <div class="topbar-avatar">A</div>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Backdrop overlay for Admin mobile sidebar drawer -->
+        <div class="auth-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+        <!-- Sidebar + Main Content Layout -->
+        <div class="auth-layout">
+            <aside class="auth-sidebar" id="adminSidebar">
+                <nav class="sidebar-nav">
+                    <ul class="sidebar-menu">
+                        <asp:ContentPlaceHolder ID="SidebarContent" runat="server">
+                        </asp:ContentPlaceHolder>
+                    </ul>
+                    <div class="sidebar-bottom">
+                        <a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="sidebar-link">
+                            <span class="material-symbols-outlined" style="font-size:20px;">settings</span>
+                            <span>Settings</span>
+                        </a>
+                        <a href='<%= ResolveUrl("~/Guest/Logout.aspx") %>' class="sidebar-link sidebar-logout-link">
+                            <span class="material-symbols-outlined" style="font-size:20px;">logout</span>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </nav>
+            </aside>
+
+            <main class="auth-main-content">
+                <div style="flex:1;">
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                    </asp:ContentPlaceHolder>
+                </div>
+            </main>
+        </div>
+
+        <!-- Common Blue Footer -->
+        <footer class="common-blue-footer">
+            <div style="max-width:1200px;margin:0 auto;">
+                <div class="footer-grid" style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:40px;margin-bottom:40px;">
+                    <!-- Brand Column -->
+                    <div>
+                        <h2 style="font-size:24px;font-weight:800;color:#ffffff;margin:0 0 12px 0;">MedAssist <span style="color:#2dd4bf;">AI</span></h2>
+                        <p style="font-size:13px;color:#93c5fd;line-height:1.6;max-width:280px;margin:0;">
+                            Precision care through technology. We build the bridges between data and human empathy.
+                        </p>
+                    </div>
+
+                    <!-- Platform Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Platform</h4>
+                        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Clinical Dashboard</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Precision Scanners</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>AI Scribe Assistant</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Integrations Hub</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Company Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Company</h4>
+                        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                            <li><a href='<%= ResolveUrl("~/Admin/Dashboard.aspx") %>'>Dashboard</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/UserManagement.aspx") %>'>User Management</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/Clinical.aspx") %>'>Clinical</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>'>Security</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/ContactManagement.aspx") %>'>Contact Management</a></li>
+                            <li><a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>'>Profile</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Stay Informed Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Stay Informed</h4>
+                        <p style="font-size:13px;color:#93c5fd;line-height:1.6;margin:0;">
+                            Get the latest clinical AI research delivered to your inbox.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Footer Bottom Bar -->
+                <div class="footer-bottom" style="border-top:1px solid rgba(255,255,255,0.15);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:12px;color:#93c5fd;">
+                    <div>&copy; 2024 HealAI Systems. Clinical excellence through machine intelligence.</div>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        <span class="footer-badge-pill">HIPAA COMPLIANT</span>
+                        <span class="footer-badge-pill">GDPR CERTIFIED</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+
+    </form>
+
+    <!-- Global non-blocking toast (replaces all alert() popups project-wide) -->
+    <style>
+        #appToast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #ffffff; padding: 12px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 9999; max-width: 90vw; text-align: center; }
+        #appToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+    <script>
+        function showToast(msg) {
+            var t = document.getElementById('appToast');
+            if (!t) { t = document.createElement('div'); t.id = 'appToast'; document.body.appendChild(t); }
+            t.textContent = msg;
+            t.classList.add('show');
+            if (window._toastTimer) clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3000);
+        }
+    </script>
+
+    <!-- Vanilla JavaScript for Mobile Admin Drawer -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Admin Mobile Drawer Toggle
+            var adminToggle = document.getElementById('adminSidebarToggle');
+            var adminSidebar = document.getElementById('adminSidebar');
+            var adminBackdrop = document.getElementById('adminSidebarBackdrop');
+
+            if (adminToggle && adminSidebar) {
+                adminToggle.addEventListener('click', function () {
+                    var isOpen = adminSidebar.classList.contains('sidebar-open');
+                    if (isOpen) {
+                        adminSidebar.classList.remove('sidebar-open');
+                        adminToggle.setAttribute('aria-expanded', 'false');
+                        if (adminBackdrop) adminBackdrop.classList.remove('show');
+                    } else {
+                        adminSidebar.classList.add('sidebar-open');
+                        adminToggle.setAttribute('aria-expanded', 'true');
+                        if (adminBackdrop) adminBackdrop.classList.add('show');
+                    }
+                });
+
+                if (adminBackdrop) {
+                    adminBackdrop.addEventListener('click', function () {
+                        adminSidebar.classList.remove('sidebar-open');
+                        adminToggle.setAttribute('aria-expanded', 'false');
+                        adminBackdrop.classList.remove('show');
+                    });
+                }
+            }
+
+            // Close with Escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (adminSidebar && adminSidebar.classList.contains('sidebar-open')) {
+                        adminSidebar.classList.remove('sidebar-open');
+                        if (adminToggle) adminToggle.setAttribute('aria-expanded', 'false');
+                        if (adminBackdrop) adminBackdrop.classList.remove('show');
+                    }
+                }
+            });
+
+
+        });
+    </script>
+</body>
+</html>

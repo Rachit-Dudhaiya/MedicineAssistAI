@@ -1,0 +1,33 @@
+name: Sync master to Rachit and Kanhai
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync master into Rachit and Kanhai
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for BRANCH in Rachit Kanhai; do
+            echo "=== Syncing $BRANCH ==="
+            git checkout $BRANCH
+            git pull origin $BRANCH
+            if git merge origin/master --no-edit; then
+              git push origin $BRANCH
+            else
+              echo "Conflict merging master into $BRANCH. Aborting merge."
+              git merge --abort
+              exit 1
+            fi
+          done

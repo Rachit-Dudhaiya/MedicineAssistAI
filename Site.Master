@@ -1,48 +1,365 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.Master.cs" Inherits="MedicineAssistAI.SiteMaster" %>
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="MedicineAssistAI.Site" %>
+
 <!DOCTYPE html>
 <html lang="en">
 <head runat="server">
     <meta charset="utf-8" />
-    <title>MedicineAssist AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - MedicineAssist AI</title>
+    
+    <!-- Speed Optimization: Resource Hints for DNS & Connection pre-warm -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+
+    <link href="~/Content/site.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/authenticated.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+
+    <!-- Deferred Heavy Scripts (Non-blocking rendering) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7f6; color: #333; }
-        .navbar { background-color: #0056b3; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .navbar a { color: white; text-decoration: none; padding: 10px 15px; font-weight: bold; }
-        .navbar a:hover { background-color: #004494; border-radius: 5px; }
-        .nav-logo { font-size: 24px; font-weight: bold; }
-        .container { padding: 40px; min-height: 80vh; max-width: 1200px; margin: 0 auto; }
-        .footer { background-color: #333; color: white; text-align: center; padding: 15px; margin-top: auto; }
-        .error { color: #d9534f; }
-        .success { color: #5cb85c; }
-        .btn { background-color: #0056b3; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-weight:bold; }
-        .btn:hover { background-color: #004494; }
-        /* Forms */
-        .form-container, .form-section { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 0 auto; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .form-group input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        /* Smooth Instant Page Transition */
+        @keyframes pageFadeIn {
+            from { opacity: 0.9; transform: translateY(2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .patient-main-content {
+            animation: pageFadeIn 0.15s ease-out;
+        }
+        .common-header-brand-icon {
+            width: 38px;
+            height: 38px;
+            background: #0b63e5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(11, 99, 229, 0.25);
+        }
+        .header-v-divider {
+            width: 1px;
+            height: 24px;
+            background: #e2e8f0;
+            margin: 0 8px;
+        }
+        .header-search-rounded {
+            border-radius: 20px !important;
+            padding-left: 38px !important;
+            background: #f1f5f9 !important;
+            border: 1px solid transparent !important;
+        }
+        .header-search-rounded:focus {
+            border-color: #0b63e5 !important;
+            background: #ffffff !important;
+        }
+        .auth-topbar,
+        .site-header {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1000 !important;
+            background: #ffffff !important;
+        }
     </style>
-    <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
 </head>
-<body>
-    <form id="form1" runat="server">
-        <nav class="navbar">
-            <div class="nav-logo">MedicineAssist AI</div>
-            <div class="nav-links">
-                <a href="~/Guest/Home.aspx" runat="server">Home</a>
-                <a href="~/Guest/Features.aspx" runat="server">Features</a>
-                <a href="~/Guest/SignUp.aspx" runat="server" id="navSignUp">Sign Up</a>
-                <a href="~/Guest/SignIn.aspx" runat="server" id="navSignIn">Sign In</a>
+<body style="display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0;width:100%;overflow-x:clip;background:#f8fafc;font-family:'Plus Jakarta Sans', sans-serif;">
+    <form id="form1" runat="server" style="display:flex;flex-direction:column;flex:1;width:100%;margin:0;padding:0;">
+        
+        <% if (IsPatientPage()) { %>
+            <!-- Patient Authenticated Header Topbar -->
+            <header class="auth-topbar" style="position: sticky; top: 0; z-index: 1000; background: #ffffff;">
+                <div class="auth-topbar-inner">
+                    <!-- Mobile Hamburger Toggle for Patient Sidebar Drawer -->
+                    <button type="button" class="auth-mobile-toggle" id="patientSidebarToggle" aria-label="Toggle navigation drawer" aria-expanded="false">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+
+                    <!-- Logo / Brand -->
+                    <a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>' style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+                        <div class="common-header-brand-icon">
+                            <span class="material-symbols-outlined" style="font-size:22px;">medical_services</span>
+                        </div>
+                        <div>
+                            <span style="font-size:18px;font-weight:800;color:#0b63e5;display:block;line-height:1.1;">MedAssist AI</span>
+                            <span class="auth-brand-sub" style="font-size:11px;color:#64748b;display:block;">Clinical Excellence</span>
+                        </div>
+                    </a>
+
+                    <!-- Top Search -->
+                    <div class="auth-search-wrap" style="margin:0 12px;">
+                        <span class="material-symbols-outlined auth-search-icon" style="font-size:20px;">search</span>
+                        <input type="text" class="auth-search-input header-search-rounded" placeholder="Search medical records, symptoms..." />
+                    </div>
+
+                    <!-- Right Icons + User -->
+                    <div class="auth-topbar-actions">
+                        <button type="button" class="topbar-icon-btn" title="Notifications">
+                            <span class="material-symbols-outlined" style="font-size:22px;">notifications</span>
+                        </button>
+                        <button type="button" class="topbar-icon-btn" title="Theme">
+                            <span class="material-symbols-outlined" style="font-size:22px;">dark_mode</span>
+                        </button>
+                        <button type="button" class="topbar-icon-btn" title="Calendar">
+                            <span class="material-symbols-outlined" style="font-size:22px;">calendar_month</span>
+                        </button>
+
+                        <div class="header-v-divider"></div>
+
+                        <a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>' class="topbar-user" title="My Profile">
+                            <span class="topbar-user-name"><%= GetUserName() %></span>
+                            <div class="topbar-avatar">
+                                <%= (!string.IsNullOrEmpty(GetUserName()) ? GetUserName().Substring(0, 1).ToUpper() : "P") %>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Backdrop overlay for mobile drawer -->
+            <div class="patient-sidebar-backdrop" id="patientSidebarBackdrop"></div>
+
+            <!-- Patient Sidebar + Main Content Layout -->
+            <div class="patient-layout-wrap">
+                <aside class="patient-sidebar" id="patientSidebar">
+                    <nav class="sidebar-nav">
+                        <ul class="patient-sidebar-menu">
+                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("Dashboard.aspx") %>'><span class="material-symbols-outlined">grid_view</span><span>Dashboard</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("MedicineScan.aspx") %>'><span class="material-symbols-outlined">qr_code_scanner</span><span>Medicine Scanner</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ReportScan.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("ReportScan.aspx") %>'><span class="material-symbols-outlined">description</span><span>Medical Reports</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("ChatBot.aspx") %>'><span class="material-symbols-outlined">smart_toy</span><span>AI Health Assistant</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("HealthAnalytics.aspx") %>'><span class="material-symbols-outlined">analytics</span><span>Health Analytics</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("HealthRecord.aspx") %>'><span class="material-symbols-outlined">folder_shared</span><span>Health Records</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("MedicineReminder.aspx") %>'><span class="material-symbols-outlined">medication</span><span>Medicine Reminder</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("Profile.aspx") %>'><span class="material-symbols-outlined">group</span><span>Family &amp; Profile</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/NearClinic.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("NearClinic.aspx") %>'><span class="material-symbols-outlined">location_on</span><span>Clinic Location</span></a></li>
+                        </ul>
+
+                        <div style="margin-top:auto;">
+                            <a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>' class="patient-quick-upload-btn">
+                                <span class="material-symbols-outlined" style="font-size:20px;">upload_file</span>
+                                <span>Quick Upload</span>
+                            </a>
+                            <a href='<%= ResolveUrl("~/Guest/Logout.aspx") %>' class="patient-logout-link">
+                                <span class="material-symbols-outlined" style="font-size:20px;">logout</span>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </nav>
+                </aside>
+
+                <main class="patient-main-content">
+        <% } else { %>
+            <!-- Public Guest Header -->
+            <header class="site-header" style="position: sticky; top: 0; z-index: 1000; background: #ffffff;">
+                <div class="header-container">
+                    <a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="brand-logo">
+                        <span class="logo-text">MedAssist <span style="color:#00a896;">AI</span></span>
+                    </a>
+
+                    <!-- Hamburger menu toggle button with full aria accessibility -->
+                    <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navMenu">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+
+                    <nav>
+                        <ul class="nav-menu" id="navMenu">
+                            <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>' class="nav-link <%= GetActiveClass("Home.aspx") %>">Home</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>' class="nav-link <%= GetActiveClass("About.aspx") %>">About</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>' class="nav-link <%= GetActiveClass("Features.aspx") %>">Features</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>' class="nav-link <%= GetActiveClass("HowItWorks.aspx") %>">How It Works</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>' class="nav-link <%= GetActiveClass("Contact.aspx") %>">Contact</a></li>
+                            <li class="mobile-action-item" style="display:none;">
+                                <a href='<%= ResolveUrl("~/Guest/SignIn.aspx") %>' class="btn-get-started" style="width:100%;box-sizing:border-box;text-align:center;">Get Started</a>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <div class="header-actions">
+                        <a href='<%= ResolveUrl("~/Guest/SignIn.aspx") %>' class="btn-get-started">Get Started</a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Backdrop overlay for mobile menu -->
+            <div class="mobile-nav-backdrop" id="guestNavBackdrop"></div>
+
+            <main class="main-container guest-main-layout">
+        <% } %>
+
+        <!-- Single Unique ContentPlaceHolder ID="MainContent" -->
+        <asp:ContentPlaceHolder ID="MainContent" runat="server">
+        </asp:ContentPlaceHolder>
+
+        <% if (IsPatientPage()) { %>
+                </main>
             </div>
-        </nav>
-        <div class="container">
-            <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
-        </div>
-        <div class="footer">
-            &copy; 2026 MedicineAssist AI. All rights reserved.
-        </div>
+        <% } else { %>
+            </main>
+        <% } %>
+
+        <!-- Common Blue Footer for All Pages -->
+        <footer class="common-blue-footer">
+            <div style="max-width:1200px;margin:0 auto;">
+                <div class="footer-grid" style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:40px;margin-bottom:40px;">
+                    <!-- Brand Column -->
+                    <div>
+                        <h2 style="font-size:24px;font-weight:800;color:#ffffff;margin:0 0 12px 0;">MedAssist <span style="color:#2dd4bf;">AI</span></h2>
+                        <p style="font-size:13px;color:#93c5fd;line-height:1.6;max-width:280px;margin:0;">
+                            Precision care through technology. We build the bridges between clinical data and human empathy.
+                        </p>
+                    </div>
+
+                    <!-- Platform Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Platform</h4>
+                        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                            <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Clinical Dashboard</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Precision Scanners</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>AI Scribe Assistant</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Integrations Hub</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Company Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Company</h4>
+                        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                            <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>'>Home</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>'>About</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Features.aspx") %>'>Features</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/HowItWorks.aspx") %>'>How it Works</a></li>
+                            <li><a href='<%= ResolveUrl("~/Guest/Contact.aspx") %>'>Contact</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Stay Informed Column -->
+                    <div>
+                        <h4 style="font-size:14px;font-weight:700;color:#ffffff;margin:0 0 16px 0;">Stay Informed</h4>
+                        <p style="font-size:13px;color:#93c5fd;line-height:1.6;margin:0;">
+                            Get the latest clinical AI research delivered to your inbox.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Footer Bottom Bar -->
+                <div class="footer-bottom" style="border-top:1px solid rgba(255,255,255,0.15);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:12px;color:#93c5fd;">
+                    <div>&copy; 2024 HealAI Systems. Clinical excellence through machine intelligence.</div>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        <span class="footer-badge-pill">HIPAA COMPLIANT</span>
+                        <span class="footer-badge-pill">GDPR CERTIFIED</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+
     </form>
+
+    <!-- Global non-blocking toast (replaces all alert() popups project-wide) -->
+    <style>
+        #appToast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #ffffff; padding: 12px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 9999; max-width: 90vw; text-align: center; }
+        #appToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+    <script>
+        function showToast(msg) {
+            var t = document.getElementById('appToast');
+            if (!t) { t = document.createElement('div'); t.id = 'appToast'; document.body.appendChild(t); }
+            t.textContent = msg;
+            t.classList.add('show');
+            if (window._toastTimer) clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3000);
+        }
+    </script>
+
+    <!-- Vanilla JavaScript for Mobile Menus & Drawers -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Guest Mobile Navbar Toggle
+            var guestToggle = document.getElementById('mobileNavToggle');
+            var navMenu = document.getElementById('navMenu');
+            var guestBackdrop = document.getElementById('guestNavBackdrop');
+
+            if (guestToggle && navMenu) {
+                guestToggle.addEventListener('click', function () {
+                    var isOpen = navMenu.classList.contains('show');
+                    if (isOpen) {
+                        navMenu.classList.remove('show');
+                        guestToggle.setAttribute('aria-expanded', 'false');
+                        if (guestBackdrop) guestBackdrop.classList.remove('show');
+                    } else {
+                        navMenu.classList.add('show');
+                        guestToggle.setAttribute('aria-expanded', 'true');
+                        if (guestBackdrop) guestBackdrop.classList.add('show');
+                    }
+                });
+
+                if (guestBackdrop) {
+                    guestBackdrop.addEventListener('click', function () {
+                        navMenu.classList.remove('show');
+                        guestToggle.setAttribute('aria-expanded', 'false');
+                        guestBackdrop.classList.remove('show');
+                    });
+                }
+            }
+
+            // 2. Patient Mobile Sidebar Drawer Toggle
+            var patientToggle = document.getElementById('patientSidebarToggle');
+            var patientSidebar = document.getElementById('patientSidebar');
+            var patientBackdrop = document.getElementById('patientSidebarBackdrop');
+
+            if (patientToggle && patientSidebar) {
+                patientToggle.addEventListener('click', function () {
+                    var isOpen = patientSidebar.classList.contains('sidebar-open');
+                    if (isOpen) {
+                        patientSidebar.classList.remove('sidebar-open');
+                        patientToggle.setAttribute('aria-expanded', 'false');
+                        if (patientBackdrop) patientBackdrop.classList.remove('show');
+                    } else {
+                        patientSidebar.classList.add('sidebar-open');
+                        patientToggle.setAttribute('aria-expanded', 'true');
+                        if (patientBackdrop) patientBackdrop.classList.add('show');
+                    }
+                });
+
+                if (patientBackdrop) {
+                    patientBackdrop.addEventListener('click', function () {
+                        patientSidebar.classList.remove('sidebar-open');
+                        patientToggle.setAttribute('aria-expanded', 'false');
+                        patientBackdrop.classList.remove('show');
+                    });
+                }
+            }
+
+            // Close with Escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (navMenu && navMenu.classList.contains('show')) {
+                        navMenu.classList.remove('show');
+                        if (guestToggle) guestToggle.setAttribute('aria-expanded', 'false');
+                        if (guestBackdrop) guestBackdrop.classList.remove('show');
+                    }
+                    if (patientSidebar && patientSidebar.classList.contains('sidebar-open')) {
+                        patientSidebar.classList.remove('sidebar-open');
+                        if (patientToggle) patientToggle.setAttribute('aria-expanded', 'false');
+                        if (patientBackdrop) patientBackdrop.classList.remove('show');
+                    }
+                }
+            });
+
+
+        });
+    </script>
 </body>
 </html>
-
-
