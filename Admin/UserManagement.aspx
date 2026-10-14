@@ -609,7 +609,6 @@
                     <asp:DropDownList ID="ddlRoleFilter" runat="server" AutoPostBack="true"
                         OnSelectedIndexChanged="Filter_Changed" CssClass="filter-select">
                         <asp:ListItem Text="All Roles" Value="" Selected="True"></asp:ListItem>
-                        <asp:ListItem Text="Doctor" Value="DOCTOR"></asp:ListItem>
                         <asp:ListItem Text="Patient" Value="PATIENT"></asp:ListItem>
                         <asp:ListItem Text="Admin" Value="ADMIN"></asp:ListItem>
                     </asp:DropDownList>
@@ -874,7 +873,6 @@
                     <label class="form-label">Role *</label>
                     <asp:DropDownList ID="ddlNewRole" runat="server" CssClass="form-input">
                         <asp:ListItem Text="Select Role" Value=""></asp:ListItem>
-                        <asp:ListItem Text="Doctor" Value="DOCTOR"></asp:ListItem>
                         <asp:ListItem Text="Patient" Value="PATIENT"></asp:ListItem>
                         <asp:ListItem Text="Admin" Value="ADMIN"></asp:ListItem>
                     </asp:DropDownList>
@@ -933,7 +931,6 @@
                 <div class="form-field">
                     <label class="form-label">Role *</label>
                     <asp:DropDownList ID="ddlEditRole" runat="server" CssClass="form-input">
-                        <asp:ListItem Text="Doctor" Value="DOCTOR"></asp:ListItem>
                         <asp:ListItem Text="Patient" Value="PATIENT"></asp:ListItem>
                         <asp:ListItem Text="Admin" Value="ADMIN"></asp:ListItem>
                     </asp:DropDownList>

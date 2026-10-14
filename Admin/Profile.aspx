@@ -704,8 +704,13 @@
                     <span class="material-symbols-outlined" style="color:#0b63e5;">person</span> Profile &amp; Personal
                     Information
                 </div>
-                <asp:Button ID="btnSaveDetails" runat="server" Text="Save Details" CssClass="btn-secondary btn-sm"
-                    OnClick="btnSaveDetails_Click" />
+                <div style="display:flex;gap:10px;align-items:center;">
+                    <button type="button" class="btn-primary btn-sm" onclick="openAdminExtraModal();" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;border:none;background:#0b63e5;color:#ffffff;">
+                        <span class="material-symbols-outlined" style="font-size:16px;">badge</span> Supplementary Details
+                    </button>
+                    <asp:Button ID="btnSaveDetails" runat="server" Text="Save Details" CssClass="btn-secondary btn-sm"
+                        OnClick="btnSaveDetails_Click" />
+                </div>
             </div>
 
             <asp:ValidationSummary ID="vsSummary" runat="server" CssClass="alert-warning" DisplayMode="BulletList"
@@ -1002,6 +1007,56 @@
                     });
                 });
             }
+
+            function openAdminExtraModal() {
+                var m = document.getElementById('adminExtraModal');
+                if (m) m.style.display = 'flex';
+            }
+            function closeAdminExtraModal() {
+                var m = document.getElementById('adminExtraModal');
+                if (m) m.style.display = 'none';
+            }
         </script>
+
+        <!-- Supplementary Admin Details Modal -->
+        <div class="modal-overlay" id="adminExtraModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;">
+            <div style="background:#ffffff;border-radius:20px;max-width:520px;width:90%;box-shadow:0 20px 40px rgba(0,0,0,0.2);overflow:hidden;">
+                <div style="padding:22px 28px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <h3 style="font-size:19px;font-weight:800;color:#0f172a;margin:0 0 4px;">Supplementary Admin Details</h3>
+                        <p style="font-size:13px;color:#64748b;margin:0;">Clinical administrative role & credential metadata.</p>
+                    </div>
+                    <button type="button" onclick="closeAdminExtraModal();" style="background:none;border:none;font-size:24px;color:#64748b;cursor:pointer;">&times;</button>
+                </div>
+                <div style="padding:22px 28px;display:flex;flex-direction:column;gap:14px;">
+                    <div>
+                        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Administrative Department</label>
+                        <asp:TextBox ID="txtAdminDept" runat="server" CssClass="form-control" placeholder="e.g. Chief Medical Informatics"></asp:TextBox>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                        <div>
+                            <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">License / Badge ID</label>
+                            <asp:TextBox ID="txtAdminBadge" runat="server" CssClass="form-control" placeholder="MED-992011"></asp:TextBox>
+                        </div>
+                        <div>
+                            <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Security Clearance</label>
+                            <asp:DropDownList ID="ddlClearance" runat="server" CssClass="form-control">
+                                <asp:ListItem Text="Tier 3 (Super Admin)" Value="Tier 3"></asp:ListItem>
+                                <asp:ListItem Text="Tier 2 (Clinical Admin)" Value="Tier 2"></asp:ListItem>
+                                <asp:ListItem Text="Tier 1 (Audit Log)" Value="Tier 1"></asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Emergency Escalation Contact</label>
+                        <asp:TextBox ID="txtAdminEmergency" runat="server" CssClass="form-control" placeholder="e.g. +1 (800) 555-0199"></asp:TextBox>
+                    </div>
+                </div>
+                <div style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:12px;">
+                    <button type="button" onclick="closeAdminExtraModal();" style="background:#ffffff;border:1px solid #cbd5e1;color:#475569;padding:9px 18px;border-radius:10px;font-weight:700;cursor:pointer;">Cancel</button>
+                    <asp:Button ID="btnSaveExtraAdmin" runat="server" Text="Save Supplementary Details" OnClick="btnSaveExtraAdmin_Click" style="background:#0b63e5;color:#ffffff;border:none;padding:9px 22px;border-radius:10px;font-weight:700;cursor:pointer;" />
+                </div>
+            </div>
+        </div>
 
     </asp:Content>
