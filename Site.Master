@@ -362,6 +362,14 @@
                         if (guestToggle) guestToggle.setAttribute('aria-expanded', 'false');
                         if (guestBackdrop) guestBackdrop.classList.remove('show');
                     }
+                    if (patientSidebar && patientSidebar.classList.contains('sidebar-open')) {
+                        patientSidebar.classList.remove('sidebar-open');
+                        if (patientToggle) patientToggle.setAttribute('aria-expanded', 'false');
+                        if (patientBackdrop) patientBackdrop.classList.remove('show');
+                    }
+                }
+            });
+
             // Auto-dismiss alert notifications after 4 seconds
             setTimeout(function () {
                 var alerts = document.querySelectorAll('.alert-info, .alert-success, .alert-warning, .alert-danger, .success, .success-msg');
