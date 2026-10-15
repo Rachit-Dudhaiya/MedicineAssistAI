@@ -17,8 +17,8 @@
     <link href="~/Content/site.css" rel="stylesheet" type="text/css" />
     <link href="~/Content/authenticated.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons&display=block" />
 
     <!-- Deferred Heavy Scripts (Non-blocking rendering) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -139,6 +139,7 @@
                             <li><a href='<%= ResolveUrl("~/Patient/ReportScan.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("ReportScan.aspx") %>'><span class="material-symbols-outlined">description</span><span>Medical Reports</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("ChatBot.aspx") %>'><span class="material-symbols-outlined">smart_toy</span><span>AI Health Assistant</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("HealthAnalytics.aspx") %>'><span class="material-symbols-outlined">analytics</span><span>Health Analytics</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("HealthRecord.aspx") %>'><span class="material-symbols-outlined">folder_shared</span><span>Health Records</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("MedicineReminder.aspx") %>'><span class="material-symbols-outlined">medication</span><span>Medicine Reminder</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("Profile.aspx") %>'><span class="material-symbols-outlined">group</span><span>Family Profiles &amp; Profile</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/NearClinic.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("NearClinic.aspx") %>'><span class="material-symbols-outlined">location_on</span><span>Clinic Location</span></a></li>

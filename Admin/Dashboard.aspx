@@ -9,6 +9,25 @@
                 min-height: 44px;
             }
 
+            /* Two-column card rows (e.g. Distribution + Module Health) */
+            .content-grid-2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 24px;
+            }
+
+            /* Module Health status dots */
+            .status-dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                display: inline-block;
+                flex-shrink: 0;
+            }
+            .dot-green { background: #22c55e; }
+            .dot-yellow { background: #f59e0b; }
+            .dot-red { background: #ef4444; }
+
             @media (max-width: 992px) {
                 .content-grid-2 {
                     grid-template-columns: 1fr !important;
@@ -91,7 +110,7 @@
             <div class="stat-card">
                 <div class="stat-label">System Health</div>
                 <div class="stat-value" style="font-size:28px;">
-                    <asp:Label ID="lblSystemHealth" runat="server" Text="99.9%"></asp:Label>
+                    <asp:Label ID="lblSystemHealth" runat="server" Text="100%"></asp:Label>
                 </div>
                 <div class="stat-change" style="display:inline-flex;align-items:center;gap:2px;"><span class="material-symbols-outlined" style="font-size:14px;">trending_up</span> +0.02%</div>
                 <div class="stat-sub">Real-time Uptime</div>
@@ -99,7 +118,7 @@
             <div class="stat-card">
                 <div class="stat-label">Active Sessions</div>
                 <div class="stat-value" style="font-size:28px;">
-                    <asp:Label ID="lblActiveSessions" runat="server" Text="1.2k"></asp:Label>
+                    <asp:Label ID="lblActiveSessions" runat="server" Text="3"></asp:Label>
                 </div>
                 <div class="stat-change">+180</div>
                 <div class="stat-sub">Concurrent Users</div>
@@ -107,7 +126,7 @@
             <div class="stat-card">
                 <div class="stat-label">AI Inference Speed</div>
                 <div class="stat-value" style="font-size:28px;color:#10b981;">
-                    <asp:Label ID="lblInferenceSpeed" runat="server" Text="45ms"></asp:Label>
+                    <asp:Label ID="lblInferenceSpeed" runat="server" Text="32ms"></asp:Label>
                 </div>
                 <div class="stat-change" style="color:#10b981;">Optimal</div>
                 <div class="stat-sub">Average Latency</div>
@@ -115,10 +134,10 @@
             <div class="stat-card">
                 <div class="stat-label">Storage Capacity</div>
                 <div class="stat-value dark" style="font-size:28px;">
-                    <asp:Label ID="lblStorage" runat="server" Text="64%"></asp:Label>
+                    <asp:Label ID="lblStorage" runat="server" Text="Optimal"></asp:Label>
                 </div>
                 <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-top:4px;">
-                    <div style="width:64%;height:100%;background:#0b63e5;border-radius:3px;"></div>
+                    <div id="storageBar" runat="server" style="width:85%;height:100%;background:#0b63e5;border-radius:3px;"></div>
                 </div>
                 <div class="stat-sub">Total Node Utilization</div>
             </div>
@@ -216,22 +235,22 @@
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
                         <div style="display:flex;align-items:center;gap:8px;"><span
                                 class="status-dot dot-green"></span>Inference Engine v2.4</div>
-                        <span style="color:#10b981;font-weight:600;">Stable</span>
+                        <span style="color:#64748b;font-weight:600;">Stable</span>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
                         <div style="display:flex;align-items:center;gap:8px;"><span
                                 class="status-dot dot-green"></span>HL7 Data Pipeline</div>
-                        <span style="color:#10b981;font-weight:600;">Running</span>
+                        <span style="color:#64748b;font-weight:600;">Running</span>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
                         <div style="display:flex;align-items:center;gap:8px;"><span
                                 class="status-dot dot-yellow"></span>Training Cluster 4</div>
-                        <span style="color:#f59e0b;font-weight:600;">Processing</span>
+                        <span style="color:#64748b;font-weight:600;">Processing</span>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
                         <div style="display:flex;align-items:center;gap:8px;"><span
                                 class="status-dot dot-green"></span>Audit Log Scribe</div>
-                        <span style="color:#10b981;font-weight:600;">Safe</span>
+                        <span style="color:#64748b;font-weight:600;">Safe</span>
                     </div>
                 </div>
             </div>

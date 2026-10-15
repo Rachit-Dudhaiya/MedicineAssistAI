@@ -95,7 +95,7 @@ namespace MedicineAssistAI.Helpers
                         client.DeliveryMethod = SmtpDeliveryMethod.Network;
                         client.UseDefaultCredentials = false;
                         client.Credentials = new NetworkCredential(senderEmail, senderPassword);
-                        client.Timeout = 7000; // 7s fast failover if blocked by ISP/firewall
+                        client.Timeout = 30000; // 30s: Gmail TLS handshake often exceeds 7s on slow networks
 
                         client.Send(mail);
                     }

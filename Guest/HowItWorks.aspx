@@ -16,7 +16,9 @@
         .step-text { font-size: 15px; color: #64748b; line-height: 1.6; margin: 0; }
 
         /* Step Graphic Boxes */
-        .step-graphic-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 32px; box-shadow: 0 4px 14px rgba(0,0,0,0.02); display: flex; flex-direction: column; justify-content: center; }
+        .step-graphic-wrap { display: flex; justify-content: center; align-items: center; }
+        .step-graphic-img { width: 100%; max-width: 460px; height: auto; border-radius: 16px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04); display: block; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+        .step-graphic-img:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12); }
 
         /* Why Trust Grid */
         .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
@@ -30,6 +32,7 @@
 
         @media (max-width: 992px) {
             .step-showcase-row { grid-template-columns: 1fr; gap: 28px; }
+            .step-graphic-wrap { order: 2; }
             .trust-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
@@ -44,7 +47,6 @@
 
         @media (max-width: 576px) {
             .how-hero-title { font-size: 26px; }
-            .step-graphic-box { padding: 20px; }
             .trust-card { padding: 20px; }
         }
     </style>
@@ -76,27 +78,15 @@
                 </p>
             </div>
 
-            <div class="step-graphic-box" style="background:#eff6ff; border-color:#bfdbfe;">
-                <div style="background:#ffffff; border-radius:14px; padding:24px; box-shadow:0 4px 12px rgba(11,99,229,0.08);">
-                    <div style="width:40px; height:12px; background:#e2e8f0; border-radius:6px; margin-bottom:16px;"></div>
-                    <div style="height:36px; background:#f1f5f9; border-radius:8px; margin-bottom:12px; border:1px solid #cbd5e1;"></div>
-                    <div style="height:36px; background:#f1f5f9; border-radius:8px; margin-bottom:20px; border:1px solid #cbd5e1;"></div>
-                    <div style="height:40px; background:#006970; color:#ffffff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;">Join MedAssist</div>
-                </div>
+            <div class="step-graphic-wrap">
+                <img src='<%= ResolveUrl("~/Content/images/how-it-works-step1.png") %>' alt="Create Your Profile" class="step-graphic-img" />
             </div>
         </div>
 
         <!-- 3. Step 02: Scan Your Prescriptions -->
         <div class="step-showcase-row">
-            <div class="step-graphic-box">
-                <div style="position:relative; background:#1e293b; border-radius:16px; padding:24px; color:#ffffff; text-align:center;">
-                    <span class="material-symbols-outlined" style="font-size:64px; color:#38bdf8; margin-bottom:12px;">photo_camera</span>
-                    <div style="font-size:14px; font-weight:700; margin-bottom:4px;">Scanning Medication Bottle...</div>
-                    <div style="display:inline-flex; align-items:center; gap:6px; background:#10b981; color:#ffffff; font-size:12px; font-weight:800; padding:6px 14px; border-radius:20px; margin-top:8px;">
-                        <span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>
-                        Medicine Identified: Metformin 500mg
-                    </div>
-                </div>
+            <div class="step-graphic-wrap">
+                <img src='<%= ResolveUrl("~/Content/images/how-it-works-step2.png") %>' alt="Scan Your Prescriptions" class="step-graphic-img" />
             </div>
 
             <div>
@@ -124,30 +114,15 @@
                 </p>
             </div>
 
-            <div class="step-graphic-box" style="border-style:dashed; border-color:#94a3b8; background:#f8fafc; text-align:center;">
-                <span class="material-symbols-outlined" style="font-size:48px; color:#0b63e5; margin-bottom:8px;">upload_file</span>
-                <div style="font-size:13px; font-weight:700; color:#475569; margin-bottom:16px;">Drop lab reports here or click to browse</div>
-                
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="material-symbols-outlined" style="color:#0b63e5;">picture_as_pdf</span>
-                        <span style="font-size:12px; font-weight:700; color:#1e293b;">Blood_Panel_Jan.pdf</span>
-                    </div>
-                    <span style="font-size:11px; font-weight:800; color:#16a34a;">98% Done</span>
-                </div>
+            <div class="step-graphic-wrap">
+                <img src='<%= ResolveUrl("~/Content/images/how-it-works-step3.png") %>' alt="Digitize Health Records" class="step-graphic-img" />
             </div>
         </div>
 
         <!-- 5. Step 04: AI-Powered Synthesis -->
         <div class="step-showcase-row">
-            <div class="step-graphic-box" style="background:#0f172a; color:#ffffff; border-color:#334155;">
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-                    <span class="material-symbols-outlined" style="color:#38bdf8;">psychology</span>
-                    <strong style="font-size:14px;">Neural Engine</strong>
-                </div>
-                <p style="font-size:13px; color:#94a3b8; line-height:1.5; margin:0;">
-                    Cross-referencing 4.2M clinical data points with prescription rules...
-                </p>
+            <div class="step-graphic-wrap">
+                <img src='<%= ResolveUrl("~/Content/images/how-it-works-step4.png") %>' alt="AI-Powered Synthesis" class="step-graphic-img" />
             </div>
 
             <div>
@@ -175,27 +150,8 @@
                 </p>
             </div>
 
-            <div class="step-graphic-box">
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:20px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                        <span style="font-size:12px; font-weight:700; color:#64748b;">Health Score</span>
-                        <strong style="font-size:20px; font-weight:800; color:#0b63e5;">88/100</strong>
-                    </div>
-
-                    <div style="background:#ccfbf1; border-radius:8px; padding:10px 12px; font-size:11px; color:#0f766e; margin-bottom:16px; display:flex; align-items:center; gap:6px;">
-                        <span class="material-symbols-outlined" style="font-size:16px;">info</span>
-                        <span><strong>Optimized Routine:</strong> Vitamin D absorption is better with breakfast meds.</span>
-                    </div>
-
-                    <!-- Mini Bar Chart Graphic -->
-                    <div style="display:flex; align-items:flex-end; gap:8px; height:40px;">
-                        <div style="flex:1; height:60%; background:#93c5fd; border-radius:4px;"></div>
-                        <div style="flex:1; height:75%; background:#93c5fd; border-radius:4px;"></div>
-                        <div style="flex:1; height:65%; background:#93c5fd; border-radius:4px;"></div>
-                        <div style="flex:1; height:100%; background:#0b63e5; border-radius:4px;"></div>
-                        <div style="flex:1; height:80%; background:#93c5fd; border-radius:4px;"></div>
-                    </div>
-                </div>
+            <div class="step-graphic-wrap">
+                <img src='<%= ResolveUrl("~/Content/images/how-it-works-step5.png") %>' alt="Personalized Health Dashboard" class="step-graphic-img" />
             </div>
         </div>
 

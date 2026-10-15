@@ -403,7 +403,7 @@
 
         /* 6. HOW IT WORKS (Alternating Vertical Timeline) */
         .timeline-section-wrap {
-            max-width: 780px;
+            max-width: 100%;
             margin: 40px auto 0;
             position: relative;
         }
@@ -469,7 +469,7 @@
 
         /* 7. FREQUENTLY ASKED QUESTIONS */
         .faq-accordion-wrap {
-            max-width: 820px;
+            max-width: 100%;
             margin: 36px auto 0;
             display: flex;
             flex-direction: column;

@@ -30,6 +30,7 @@ namespace MedicineAssistAI.Admin
                 lblSystemHealth.Text = "100%";
                 lblInferenceSpeed.Text = "32ms";
                 lblStorage.Text = "Optimal";
+                storageBar.Style["width"] = "85%";
             }
             catch (Exception ex)
             {

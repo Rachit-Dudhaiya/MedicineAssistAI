@@ -15,6 +15,7 @@ namespace MedicineAssistAI.Admin
         protected global::System.Web.UI.WebControls.Label lblActiveSessions;
         protected global::System.Web.UI.WebControls.Label lblInferenceSpeed;
         protected global::System.Web.UI.WebControls.Label lblStorage;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl storageBar;
         protected global::System.Web.UI.WebControls.LinkButton btnBroadcast;
     }
 }

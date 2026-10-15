@@ -10,3 +10,9 @@
 [2026-10-14 19:00:47] Recipient: dudhaiyarachit45@gmail.com | OTP: 539663 | Success: NO | Details: Delivery Exception: The operation has timed out.
 [2026-10-14 19:01:57] Recipient: dudhaiyarachit45@gmail.com | OTP: 334457 | Success: YES | Details: Dispatched successfully via smtp.gmail.com:587
 [2026-10-14 19:02:18] Recipient: dudhaiyarachit45@gmail.com | OTP: 461314 | Success: YES | Details: Dispatched successfully via smtp.gmail.com:587
+[2026-10-15 19:42:08] Recipient: apixgamer40@gmail.com | OTP: 549046 | Success: NO | Details: Delivery Exception: The operation has timed out.
+[2026-10-15 19:42:53] Recipient: apixgamer40@gmail.com | OTP: 655573 | Success: NO | Details: Delivery Exception: The operation has timed out.
+[2026-10-15 19:43:35] Recipient: dudhaiyarachit45@gmail.com | OTP: 469690 | Success: NO | Details: Delivery Exception: The operation has timed out.
+[2026-10-15 19:44:18] Recipient: dudhaiyarachit45@gmail.com | OTP: 986472 | Success: NO | Details: Delivery Exception: The operation has timed out.
+[2026-10-15 19:44:27] Recipient: dudhaiyarachit45@gmail.com | OTP: 107183 | Success: NO | Details: Delivery Exception: The operation has timed out.
+[2026-10-15 19:52:26] Recipient: apixgamer40@gmail.com | OTP: 473261 | Success: YES | Details: Dispatched successfully via smtp.gmail.com:587
