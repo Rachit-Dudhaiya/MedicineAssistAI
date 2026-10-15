@@ -23,7 +23,7 @@ namespace MedicineAssistAI.Guest
                 try
                 {
                     // Use Parameterized query via DBHelper
-                    string query = "SELECT Id AS UserID, Role, FullName AS Name FROM Users WHERE Email = @Email AND PasswordHash = @Password";
+                    string query = "SELECT UserID, Role, Name FROM Users WHERE Email = @Email AND PasswordHash = @Password";
                     
                     SqlParameter[] parameters = new SqlParameter[]
                     {

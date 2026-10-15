@@ -26,17 +26,21 @@ namespace MedicineAssistAI.Data
                 }
             }
 
-            // 2. LocalDB with AttachDbFilename pointing to Database1.mdf in App_Data
-            list.Add(@"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\Database1.mdf;Initial Catalog=MedicineAssistDB;Integrated Security=True;Connect Timeout=30;");
+            // 2. LocalDB with MedicineAssist database
+            list.Add(@"Server=(localdb)\mssqllocaldb;Database=MedicineAssist;Trusted_Connection=True;Connect Timeout=30;");
+            list.Add(@"Data Source=(LocalDB)\MSSQLLocalDB;Initial Catalog=MedicineAssist;Integrated Security=True;Connect Timeout=30;");
 
-            // 3. LocalDB without AttachDbFilename (for pre-attached database instance)
+            // 3. LocalDB with MedicineAssistDB (alternate name)
             list.Add(@"Server=(localdb)\mssqllocaldb;Database=MedicineAssistDB;Trusted_Connection=True;Connect Timeout=30;");
 
             // 4. Standalone default SQL Server instance
-            list.Add(@"Server=.;Database=MedicineAssistDB;Trusted_Connection=True;Connect Timeout=15;");
+            list.Add(@"Server=.;Database=MedicineAssist;Trusted_Connection=True;Connect Timeout=15;");
 
             // 5. SQLEXPRESS local instance
-            list.Add(@"Server=localhost\SQLEXPRESS;Database=MedicineAssistDB;Trusted_Connection=True;Connect Timeout=15;");
+            list.Add(@"Server=localhost\SQLEXPRESS;Database=MedicineAssist;Trusted_Connection=True;Connect Timeout=15;");
+
+            // 6. LocalDB with AttachDbFilename pointing to Database1.mdf in App_Data
+            list.Add(@"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\Database1.mdf;Initial Catalog=MedicineAssist;Integrated Security=True;Connect Timeout=30;");
 
             return list;
         }
@@ -95,7 +99,7 @@ namespace MedicineAssistAI.Data
             {
                 return new SqlConnection(ConfigurationManager.ConnectionStrings["SqlConnection"].ConnectionString);
             }
-            return new SqlConnection(@"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\Database1.mdf;Initial Catalog=MedicineAssistDB;Integrated Security=True;Connect Timeout=30;");
+            return new SqlConnection(@"Data Source=(LocalDB)\MSSQLLocalDB;Initial Catalog=MedicineAssist;Integrated Security=True;Connect Timeout=30;");
         }
 
         private static void EnsureSchema(SqlConnection conn)
