@@ -28,32 +28,31 @@
         .pass-toggle-btn:hover { color: #0b63e5; background: #f1f5f9; }
 
         .btn-auth-primary { 
-            background: #0b63e5; 
+            background: #006970; 
             color: #ffffff; 
             width: 100%; 
             min-height: 48px; 
             padding: 13px 22px; 
-            border: 2px solid #0b63e5; 
-            border-radius: 12px; 
+            border: 2px solid #006970; 
+            border-radius: 10px; 
             font-size: 15px; 
             font-weight: 700; 
             cursor: pointer; 
             transition: all 0.25s ease-in-out; 
-            box-shadow: 0 4px 14px rgba(11, 99, 229, 0.25); 
+            box-shadow: 0 4px 14px rgba(0, 105, 112, 0.25);                        
             display: inline-flex; 
             align-items: center; 
-            justify-content: center; 
+            justify-content: center;     
             gap: 8px; 
             text-decoration: none;
             box-sizing: border-box;
         }
 
-        /* Hover state: changes blue background to white, with blue text & border */
         .btn-auth-primary:hover { 
-            background: #ffffff !important; 
-            color: #0b63e5 !important; 
-            border: 2px solid #0b63e5 !important;
-            box-shadow: 0 6px 20px rgba(11, 99, 229, 0.3) !important;
+            background: #00545a !important; 
+            color: #ffffff !important; 
+            border-color: #00545a !important;
+            box-shadow: 0 6px 20px rgba(0, 105, 112, 0.3) !important;
             transform: translateY(-2px);
         }
         .btn-auth-primary:hover .material-symbols-outlined,
@@ -201,7 +200,7 @@
 
                 <h1 class="auth-title">Reset Password</h1>
                 <p class="auth-desc">
-                    Enter your registered email address to receive a secure 6-digit One-Time Password (OTP) verification code.
+                    Enter your clinical email address associated with your account, and we'll send you secure instructions to reset your password.
                 </p>
 
                 <!-- Status Banner / Messages -->
@@ -211,12 +210,12 @@
                 <!-- Step 1: Request OTP via Email -->
                 <asp:Panel ID="pnlStep1" runat="server">
                     <div class="auth-form-group">
-                        <label class="auth-label">Registered Email Address</label>
-                        <asp:TextBox ID="txtEmail" runat="server" CssClass="auth-input-ctrl" placeholder="Enter the email address"></asp:TextBox>
+                        <label class="auth-label">Email Address</label>
+                        <asp:TextBox ID="txtEmail" runat="server" CssClass="auth-input-ctrl" placeholder="youremail@example.com"></asp:TextBox>
                         <asp:RequiredFieldValidator ID="reqEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="Step1" ErrorMessage="Email address is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                         <asp:RegularExpressionValidator ID="regEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="Step1" ErrorMessage="Please enter a valid email address." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" CssClass="error-msg" Display="Dynamic"></asp:RegularExpressionValidator>
                     </div>
-                    <asp:Button ID="btnCheckEmail" runat="server" Text="Send OTP Verification Code &rarr;" CssClass="btn-auth-primary" ValidationGroup="Step1" OnClick="btnCheckEmail_Click" />
+                    <asp:Button ID="btnCheckEmail" runat="server" Text="Send Reset Link &rarr;" CssClass="btn-auth-primary" ValidationGroup="Step1" OnClick="btnCheckEmail_Click" />
                 </asp:Panel>
 
                 <!-- Step 2: Verify OTP Sent to Email -->
@@ -343,38 +342,23 @@
             <div class="auth-graphic-side">
                 <div class="graphic-card-white">
                     <div class="graphic-icon-badge">
-                        <span class="material-symbols-outlined">verified_user</span>
+                        <span class="material-symbols-outlined">security</span>
                     </div>
 
-                    <h3 class="graphic-title">Multi-Factor Verification</h3>
+                    <h3 class="graphic-title">Secure Clinical Intelligence</h3>
                     <p class="graphic-desc">
-                        Our clinical security model verifies your identity using timed one-time passcodes delivered directly to your verified inbox.
+                        Access our next-generation AI diagnostic companion, protected by institutional-grade encryption and HIPAA-compliant data silos. Precision medicine starts with secure data.
                     </p>
-
-                    <ul class="flow-step-list">
-                        <li class="flow-step-item <%= pnlStep1.Visible ? "active" : "completed" %>">
-                            <span class="flow-step-num"><%= pnlStep1.Visible ? "1" : "✓" %></span>
-                            <span>Enter registered clinical email</span>
-                        </li>
-                        <li class="flow-step-item <%= pnlStep2.Visible ? "active" : (pnlStep3.Visible || pnlStep4.Visible ? "completed" : "") %>">
-                            <span class="flow-step-num"><%= (pnlStep3.Visible || pnlStep4.Visible) ? "✓" : "2" %></span>
-                            <span>Verify 6-digit OTP from your inbox</span>
-                        </li>
-                        <li class="flow-step-item <%= pnlStep3.Visible ? "active" : (pnlStep4.Visible ? "completed" : "") %>">
-                            <span class="flow-step-num"><%= pnlStep4.Visible ? "✓" : "3" %></span>
-                            <span>Configure and confirm new password</span>
-                        </li>
-                    </ul>
 
                     <div class="graphic-stats-row">
                         <div class="stat-box-small">
-                            <div class="stat-lbl-sm">OTP LIFETIME</div>
-                            <div class="stat-val-sm">10 Minutes</div>
+                            <div class="stat-lbl-sm">UPTIME</div>
+                            <div class="stat-val-sm">99.9%</div>
                         </div>
 
                         <div class="stat-box-small">
-                            <div class="stat-lbl-sm">DELIVERY</div>
-                            <div class="stat-val-sm">Instant SMTP</div>
+                            <div class="stat-lbl-sm">DATA SYNC</div>
+                            <div class="stat-val-sm">Real-time</div>
                         </div>
                     </div>
                 </div>

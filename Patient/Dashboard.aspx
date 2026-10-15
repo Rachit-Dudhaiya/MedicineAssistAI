@@ -474,17 +474,20 @@
 
             <div class="dash-hero-stats">
                 <div>
-                    <div class="hero-stat-label">Medicines Today</div>
-                    <div class="hero-stat-val"><asp:Label ID="lblStatMeds" runat="server" Text="0"></asp:Label></div>
+                    <div class="hero-stat-label">Steps Today</div>
+                    <div class="hero-stat-val">6,432</div>
                 </div>
                 <div>
-                    <div class="hero-stat-label">Medicine Scans</div>
-                    <div class="hero-stat-val"><asp:Label ID="lblStatScans" runat="server" Text="0"></asp:Label></div>
+                    <div class="hero-stat-label">Water Intake</div>
+                    <div class="hero-stat-val">1.8 L</div>
                 </div>
                 <div>
-                    <div class="hero-stat-label">Reports Scanned</div>
-                    <div class="hero-stat-val"><asp:Label ID="lblStatReports" runat="server" Text="0"></asp:Label></div>
+                    <div class="hero-stat-label">Sleep Quality</div>
+                    <div class="hero-stat-val">Good</div>
                 </div>
+                <asp:Label ID="lblStatMeds" runat="server" style="display:none;"></asp:Label>
+                <asp:Label ID="lblStatScans" runat="server" style="display:none;"></asp:Label>
+                <asp:Label ID="lblStatReports" runat="server" style="display:none;"></asp:Label>
             </div>
         </div>
 
@@ -496,11 +499,11 @@
                     <circle id="scoreBar" runat="server" class="score-circle-bar" cx="60" cy="60" r="50"></circle>
                 </svg>
                 <div class="score-text-inner">
-                    <div class="score-num"><asp:Label ID="lblHealthScore" runat="server" Text="--"></asp:Label></div>
+                    <div class="score-num"><asp:Label ID="lblHealthScore" runat="server" Text="86"></asp:Label></div>
                     <div class="score-lbl">HEALTH SCORE</div>
                 </div>
             </div>
-            <p class="score-subtext"><asp:Label ID="lblScoreSub" runat="server" Text="Loading your health score..."></asp:Label></p>
+            <p class="score-subtext"><asp:Label ID="lblScoreSub" runat="server" Text="Excellent! You're in the top 10% of health maintainers this week."></asp:Label></p>
             <a href="HealthAnalytics.aspx" style="font-size: 11px; font-weight: 700; color: #006970; text-decoration: none; margin-top: 8px; display: inline-flex; align-items: center; gap: 4px;">
                 <span>View Full Analytics</span>
                 <span class="material-symbols-outlined" style="font-size: 14px;">arrow_forward</span>
@@ -511,29 +514,29 @@
     <!-- Quick Action Pills Bar -->
     <div class="quick-actions-bar">
         <a href="MedicineScan.aspx" class="quick-action-pill">
-            <div class="action-icon-box">
-                <span class="material-symbols-outlined">upload_file</span>
+            <div class="action-icon-box" style="background:#eff6ff;color:#0b63e5;">
+                <span class="material-symbols-outlined">description</span>
             </div>
             <span>Upload Prescription</span>
         </a>
 
-        <a href="HealthAnalytics.aspx" class="quick-action-pill">
-            <div class="action-icon-box" style="background:#f0fdf4;color:#059669;">
-                <span class="material-symbols-outlined">analytics</span>
+        <a href="MedicineScan.aspx" class="quick-action-pill">
+            <div class="action-icon-box" style="background:#ecfdf5;color:#059669;">
+                <span class="material-symbols-outlined">qr_code_scanner</span>
             </div>
-            <span>Health Analytics</span>
+            <span>Scan Medicine</span>
         </a>
 
         <a href="ChatBot.aspx" class="quick-action-pill">
-            <div class="action-icon-box" style="background:#fdf4ff;color:#c084fc;">
-                <span class="material-symbols-outlined">auto_awesome</span>
+            <div class="action-icon-box" style="background:#ecfdf5;color:#059669;">
+                <span class="material-symbols-outlined">chat_bubble_outline</span>
             </div>
             <span>Ask MedAssist AI</span>
         </a>
 
         <a href="MedicineReminder.aspx" class="quick-action-pill">
-            <div class="action-icon-box" style="background:#fef2f2;color:#ef4444;">
-                <span class="material-symbols-outlined">add_circle</span>
+            <div class="action-icon-box" style="background:#fff1f2;color:#e11d48;">
+                <span class="material-symbols-outlined">add_circle_outline</span>
             </div>
             <span>Add Medicine</span>
         </a>

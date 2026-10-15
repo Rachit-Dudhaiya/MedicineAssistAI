@@ -81,71 +81,100 @@
             </div>
         </div>
 
-        <!-- 2. Featured Highlight 1: Smart Medicine Manager -->
-        <div class="feature-hero-card">
-            <div>
-                <div class="f-icon-box"><span class="material-symbols-outlined">medical_services</span></div>
-                <h2 class="f-title">Smart Medicine Manager</h2>
-                <p class="f-desc">
-                    Our intelligent inventory system tracks every pill, dosage, and refill. It learns your schedule and anticipates needs before they become urgent.
-                </p>
+        <!-- 2. Highlight Row 1: Smart Medicine Manager (2fr) + Precision Reminders (1fr) -->
+        <div style="display:grid; grid-template-columns: 1.8fr 1fr; gap:24px;">
+            <div class="feature-hero-card" style="display:flex; justify-content:space-between; align-items:center; gap:32px;">
+                <div style="flex:1;">
+                    <div class="f-icon-box"><span class="material-symbols-outlined">medical_services</span></div>
+                    <h2 class="f-title">Smart Medicine Manager</h2>
+                    <p class="f-desc">
+                        Our intelligent inventory system tracks every pill, dosage, and refill. It learns your schedule and anticipates needs before they become urgent.
+                    </p>
 
-                <ul class="f-bullet-list">
-                    <li class="f-bullet-item">
-                        <span class="material-symbols-outlined" style="color:#16a34a; font-size:18px;">check_circle</span>
-                        Automatic dosage calibration
-                    </li>
-                    <li class="f-bullet-item">
-                        <span class="material-symbols-outlined" style="color:#16a34a; font-size:18px;">check_circle</span>
-                        One-tap pharmacy refills
-                    </li>
-                </ul>
+                    <ul class="f-bullet-list">
+                        <li class="f-bullet-item">
+                            <span class="material-symbols-outlined" style="color:#16a34a; font-size:18px;">check_circle</span>
+                            Automatic dosage calibration
+                        </li>
+                        <li class="f-bullet-item">
+                            <span class="material-symbols-outlined" style="color:#16a34a; font-size:18px;">check_circle</span>
+                            One-tap pharmacy refills
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mobile-mockup-box" style="flex-shrink:0; width:220px;">
+                    <div class="app-screen-card" style="max-width:100%;">
+                        <div style="font-size:10px; font-weight:800; color:#64748b; margin-bottom:8px;">MY MEDICATIONS</div>
+                        
+                        <div style="background:#eff6ff; border-radius:8px; padding:8px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-size:12px; font-weight:800; color:#0f172a;">Lisinopril (20mg)</div>
+                                <div style="font-size:9.5px; color:#64748b;">Daily &bull; 8 AM</div>
+                            </div>
+                            <span style="font-size:9.5px; font-weight:800; background:#0b63e5; color:#ffffff; padding:2px 6px; border-radius:10px;">Taken</span>
+                        </div>
+
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-size:12px; font-weight:800; color:#0f172a;">Metformin (500mg)</div>
+                                <div style="font-size:9.5px; color:#64748b;">Twice Daily &bull; 8 PM</div>
+                            </div>
+                            <span style="font-size:9.5px; font-weight:800; background:#f1f5f9; color:#64748b; padding:2px 6px; border-radius:10px;">Upcoming</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="mobile-mockup-box">
-                <div class="app-screen-card">
-                    <div style="font-size:11px; font-weight:800; color:#64748b; margin-bottom:8px;">MY MEDICATIONS</div>
-                    
-                    <div style="background:#eff6ff; border-radius:8px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-                        <div>
-                            <div style="font-size:13px; font-weight:800; color:#0f172a;">Lisinopril (20mg)</div>
-                            <div style="font-size:10px; color:#64748b;">Daily &bull; 8 AM</div>
-                        </div>
-                        <span style="font-size:10px; font-weight:800; background:#0b63e5; color:#ffffff; padding:2px 8px; border-radius:10px;">Taken</span>
-                    </div>
-
-                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
-                        <div>
-                            <div style="font-size:13px; font-weight:800; color:#0f172a;">Metformin (500mg)</div>
-                            <div style="font-size:10px; color:#64748b;">Twice Daily &bull; 8 PM</div>
-                        </div>
-                        <span style="font-size:10px; font-weight:800; background:#f1f5f9; color:#64748b; padding:2px 8px; border-radius:10px;">Upcoming</span>
-                    </div>
+            <!-- Precision Reminders Card -->
+            <div class="suite-card" style="padding:32px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                    <div class="f-icon-box" style="color:#0f766e; background:#f0fdfa;"><span class="material-symbols-outlined">notifications_active</span></div>
+                    <h3 class="suite-title">Precision Reminders</h3>
+                    <p class="suite-desc">Context-aware notifications that respect your sleep cycles and daily routine.</p>
+                </div>
+                
+                <div style="margin-top:20px; padding-top:16px; border-top:1px solid #f1f5f9; font-size:11px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">
+                    BENEFIT
+                    <div style="color:#0b63e5; font-size:18px; font-weight:800; text-transform:none; margin-top:2px;">99.2% Adherence Rate</div>
                 </div>
             </div>
         </div>
 
-        <!-- 3. Split 2 Grid: Precision Reminders & Advanced Scanners -->
-        <div class="split-feature-grid">
-            <div class="suite-card" style="padding:32px;">
-                <div class="f-icon-box" style="color:#d97706; background:#fffbeb;"><span class="material-symbols-outlined">notifications_active</span></div>
-                <h3 class="suite-title">Precision Reminders</h3>
-                <p class="suite-desc">Context-aware notifications that respect your sleep cycles and daily routine.</p>
-                
-                <div style="margin-top:20px; padding-top:16px; border-top:1px solid #f1f5f9; font-size:12px; color:#64748b;">
-                    <strong style="color:#16a34a; font-size:16px; display:block; margin-bottom:2px;">99.2% Adherence Rate</strong>
-                    BENEFIT FOR PATIENTS
-                </div>
-            </div>
-
-            <div class="suite-card" style="padding:32px;">
-                <div class="f-icon-box" style="color:#006970; background:#f0fdf4;"><span class="material-symbols-outlined">document_scanner</span></div>
+        <!-- 3. Highlight Row 2: Advanced Scanners (1fr) + Health Timeline (1.8fr) -->
+        <div style="display:grid; grid-template-columns: 1fr 1.8fr; gap:24px;">
+            <div class="suite-card" style="padding:32px; display:flex; flex-direction:column; justify-content:center;">
+                <div class="f-icon-box" style="color:#0f766e; background:#f0fdfa;"><span class="material-symbols-outlined">qr_code_scanner</span></div>
                 <h3 class="suite-title">Advanced Scanners</h3>
                 <p class="suite-desc">OCR-powered scanning for prescriptions, test results, and drug labels with instant digitization.</p>
-                
-                <div style="margin-top:20px; padding-top:16px; border-top:1px solid #f1f5f9; font-size:12px; color:#64748b;">
-                    <strong style="color:#0b63e5; font-size:16px; display:block; margin-bottom:2px;">Instant Extraction</strong>
-                    AI RECOGNITION
+            </div>
+
+            <div class="feature-hero-card" style="display:flex; justify-content:space-between; align-items:center; gap:32px;">
+                <div style="flex:1;">
+                    <h3 class="f-title" style="font-size:22px;">Health Timeline</h3>
+                    <p class="f-desc">
+                        A unified, chronological view of your entire medical journey. Correlate medications with symptoms and vital trends effortlessly.
+                    </p>
+                    <div style="display:flex; gap:6px; margin-top:18px;">
+                        <div style="width:36px; height:4px; border-radius:2px; background:#0b63e5;"></div>
+                        <div style="width:36px; height:4px; border-radius:2px; background:#cbd5e1;"></div>
+                        <div style="width:36px; height:4px; border-radius:2px; background:#cbd5e1;"></div>
+                    </div>
+                </div>
+
+                <div style="flex:1; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="width:8px; height:8px; border-radius:50%; background:#0b63e5;"></span>
+                        <div style="height:8px; width:65%; background:#cbd5e1; border-radius:4px;"></div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="width:8px; height:8px; border-radius:50%; background:#16a34a;"></span>
+                        <div style="height:8px; width:85%; background:#cbd5e1; border-radius:4px;"></div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="width:8px; height:8px; border-radius:50%; background:#0b63e5;"></span>
+                        <div style="height:8px; width:50%; background:#cbd5e1; border-radius:4px;"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -194,42 +223,60 @@
                     <div class="f-icon-box"><span class="material-symbols-outlined">folder_shared</span></div>
                     <h3 class="suite-title">Digital Records</h3>
                     <p class="suite-desc">Secure, encrypted cloud storage for all your medical history, imaging, and lab work.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; 256-bit AES Encryption</div>
+                    <div style="font-size:12px; font-weight:600; color:#475569; display:flex; flex-direction:column; gap:4px;">
+                        <span>&bull; 256-bit AES Encryption</span>
+                        <span>&bull; One-click PDF sharing</span>
+                    </div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box" style="color:#dc2626; background:#fef2f2;"><span class="material-symbols-outlined">warning</span></div>
                     <h3 class="suite-title">Drug Interaction</h3>
                     <p class="suite-desc">Real-time alerts when new prescriptions might conflict with your existing medication list.</p>
-                    <div style="font-size:11px; font-weight:700; color:#dc2626;">&bull; Contraindication alerts</div>
+                    <div style="font-size:12px; font-weight:600; color:#475569; display:flex; flex-direction:column; gap:4px;">
+                        <span style="color:#dc2626;">&bull; Contraindication alerts</span>
+                        <span style="color:#dc2626;">&bull; Food-drug interaction warnings</span>
+                    </div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box"><span class="material-symbols-outlined">group</span></div>
                     <h3 class="suite-title">Family Profiles</h3>
                     <p class="suite-desc">Manage the health of your children, spouse, or elderly parents from a single administrative hub.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; Switch profiles in one tap</div>
+                    <div style="font-size:12px; font-weight:600; color:#475569; display:flex; flex-direction:column; gap:4px;">
+                        <span>&bull; Switch profiles in one tap</span>
+                        <span>&bull; Caregiver access control</span>
+                    </div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box"><span class="material-symbols-outlined">badge</span></div>
                     <h3 class="suite-title">Health Passport</h3>
                     <p class="suite-desc">A simplified, international health summary for travel, translated instantly into multiple languages.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; QR code access for ERs</div>
+                    <div style="font-size:12px; font-weight:600; color:#475569; display:flex; flex-direction:column; gap:4px;">
+                        <span>&bull; QR code access for ERs</span>
+                        <span>&bull; Global insurance integration</span>
+                    </div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box"><span class="material-symbols-outlined">smart_toy</span></div>
                     <h3 class="suite-title">AI Assistant</h3>
                     <p class="suite-desc">Available 24/7 to answer basic health queries, find specialists, and organize your medical calendar.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; Natural language processing</div>
+                    <div style="font-size:12px; font-weight:600; color:#475569; display:flex; flex-direction:column; gap:4px;">
+                        <span>&bull; Natural language processing</span>
+                        <span>&bull; Specialist matching engine</span>
+                    </div>
                 </div>
 
                 <div class="suite-card">
                     <div class="f-icon-box"><span class="material-symbols-outlined">analytics</span></div>
                     <h3 class="suite-title">Smart Analytics</h3>
                     <p class="suite-desc">Visualized health trends over months and years. See how your lifestyle choices impact your vitals.</p>
-                    <div style="font-size:11px; font-weight:700; color:#0b63e5;">&bull; Predictive trend analysis</div>
+                    <div style="font-size:12px; font-weight:600; color:#475569; display:flex; flex-direction:column; gap:4px;">
+                        <span>&bull; Predictive trend analysis</span>
+                        <span>&bull; Wearable device syncing</span>
+                    </div>
                 </div>
             </div>
         </div>

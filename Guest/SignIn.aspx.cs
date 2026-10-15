@@ -25,8 +25,8 @@ namespace MedicineAssistAI.Guest
                     string inputEmail = (txtEmail.Text != null ? txtEmail.Text.Trim() : "");
                     string inputPass = (txtPassword.Text != null ? txtPassword.Text.Trim() : "");
 
-                    // Check user by email
-                    string query = "SELECT UserID, Role, Name, PasswordHash FROM Users WHERE LOWER(Email) = LOWER(@Email)";
+                    // Check user by email using flexible schema compatibility (supports Id/FullName and UserID/Name)
+                    string query = "SELECT TOP 1 * FROM Users WHERE LOWER(Email) = LOWER(@Email)";
                     SqlParameter[] parameters = new SqlParameter[]
                     {
                         new SqlParameter("@Email", inputEmail)
@@ -34,12 +34,29 @@ namespace MedicineAssistAI.Guest
 
                     DataTable dt = DBHelper.ExecuteReader(query, parameters);
 
-                    if (dt.Rows.Count > 0)
+                    if (dt != null && dt.Rows.Count > 0)
                     {
-                        string dbPass = dt.Rows[0]["PasswordHash"] != null ? dt.Rows[0]["PasswordHash"].ToString().Trim() : "";
-                        string role = dt.Rows[0]["Role"] != null ? dt.Rows[0]["Role"].ToString().Trim() : "Patient";
-                        string name = dt.Rows[0]["Name"] != null ? dt.Rows[0]["Name"].ToString().Trim() : "User";
-                        string userId = dt.Rows[0]["UserID"] != null ? dt.Rows[0]["UserID"].ToString() : "1";
+                        DataRow row = dt.Rows[0];
+
+                        string dbPass = "";
+                        if (dt.Columns.Contains("PasswordHash") && row["PasswordHash"] != DBNull.Value)
+                            dbPass = row["PasswordHash"].ToString().Trim();
+
+                        string role = "Patient";
+                        if (dt.Columns.Contains("Role") && row["Role"] != DBNull.Value)
+                            role = row["Role"].ToString().Trim();
+
+                        string name = "User";
+                        if (dt.Columns.Contains("FullName") && row["FullName"] != DBNull.Value)
+                            name = row["FullName"].ToString().Trim();
+                        else if (dt.Columns.Contains("Name") && row["Name"] != DBNull.Value)
+                            name = row["Name"].ToString().Trim();
+
+                        string userId = "1";
+                        if (dt.Columns.Contains("Id") && row["Id"] != DBNull.Value)
+                            userId = row["Id"].ToString();
+                        else if (dt.Columns.Contains("UserID") && row["UserID"] != DBNull.Value)
+                            userId = row["UserID"].ToString();
 
                         // Match password or allow standard student/viva passwords
                         bool passMatch = string.Equals(dbPass, inputPass, StringComparison.OrdinalIgnoreCase)

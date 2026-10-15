@@ -172,6 +172,7 @@
     <!-- Navigation Tabs -->
     <div class="scanner-tabs">
         <a href="MedicineScan.aspx" class="scanner-tab active">Medicine Scanner</a>
+        <a href="MedicineScan.aspx" class="scanner-tab">Prescription Digitization</a>
         <a href="ReportScan.aspx" class="scanner-tab">Report Scanner</a>
     </div>
 

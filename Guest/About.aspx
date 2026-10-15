@@ -139,7 +139,7 @@
         <div>
             <div style="text-align: center; margin-bottom: 36px;">
                 <h2 style="font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 8px 0;">Meet the Pioneers</h2>
-                <p style="font-size: 15px; color: #64748b; margin: 0;">Our leadership brings together deep medical practice with AI research.</p>
+                <p style="font-size: 15px; color: #64748b; margin: 0;">Combining medical expertise with cutting-edge artificial intelligence.</p>
             </div>
 
             <div class="team-grid">
@@ -147,16 +147,18 @@
                     <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); display: flex; align-items: center; justify-content: center;">
                         <span class="material-symbols-outlined" style="font-size: 64px; color: #0b63e5;">account_circle</span>
                     </div>
-                    <h3 class="team-name">Dr. Marcus Vance, MD</h3>
-                    <p class="team-role">Chief Executive Officer</p>
+                    <h3 class="team-name">Dr. Sarah Chen</h3>
+                    <p class="team-role">CEO &amp; Founder</p>
+                    <div style="margin-top:10px;"><span class="material-symbols-outlined" style="font-size:18px;color:#94a3b8;cursor:pointer;">share</span></div>
                 </div>
 
                 <div class="team-card">
                     <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); display: flex; align-items: center; justify-content: center;">
                         <span class="material-symbols-outlined" style="font-size: 64px; color: #4338ca;">account_circle</span>
                     </div>
-                    <h3 class="team-name">Aria Thorne, PhD</h3>
-                    <p class="team-role">Head of AI Research</p>
+                    <h3 class="team-name">Marcus Thorne</h3>
+                    <p class="team-role">CTO</p>
+                    <div style="margin-top:10px;"><span class="material-symbols-outlined" style="font-size:18px;color:#94a3b8;cursor:pointer;">share</span></div>
                 </div>
 
                 <div class="team-card">
@@ -165,6 +167,7 @@
                     </div>
                     <h3 class="team-name">Dr. Elena Rodriguez</h3>
                     <p class="team-role">Chief Medical Officer</p>
+                    <div style="margin-top:10px;"><span class="material-symbols-outlined" style="font-size:18px;color:#94a3b8;cursor:pointer;">share</span></div>
                 </div>
 
                 <div class="team-card">
@@ -172,7 +175,8 @@
                         <span class="material-symbols-outlined" style="font-size: 64px; color: #c084fc;">account_circle</span>
                     </div>
                     <h3 class="team-name">Julian Vane</h3>
-                    <p class="team-role">Head of Product Design</p>
+                    <p class="team-role">Head of Design</p>
+                    <div style="margin-top:10px;"><span class="material-symbols-outlined" style="font-size:18px;color:#94a3b8;cursor:pointer;">share</span></div>
                 </div>
             </div>
         </div>
@@ -193,7 +197,7 @@
                         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                             <div style="font-size: 11px; font-weight: 800; color: #16a34a; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">2021 &mdash; THE GENESIS</div>
                             <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">Founded in Palo Alto</h4>
-                            <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">A team of doctors and engineers starts building the first LLM trained exclusively on peer-reviewed clinical journals.</p>
+                            <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">A team of 5 doctors and engineers starts building the first LLM trained exclusively on peer-reviewed medical journals.</p>
                         </div>
                         <div style="width: 14px; height: 14px; border-radius: 50%; background: #ffffff; border: 3px solid #16a34a; margin: 0 auto;"></div>
                         <div></div>
@@ -215,7 +219,7 @@
                         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                             <div style="font-size: 11px; font-weight: 800; color: #16a34a; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">2023 &mdash; EXPANSION</div>
                             <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">Series A &amp; Global Launch</h4>
-                            <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">Secured funding to scale AI infrastructure and launch the consumer-facing health organizer app.</p>
+                            <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">Secured ₹25M in funding to scale AI infrastructure and launch the consumer-facing health organizer app.</p>
                         </div>
                         <div style="width: 14px; height: 14px; border-radius: 50%; background: #ffffff; border: 3px solid #16a34a; margin: 0 auto;"></div>
                         <div></div>

@@ -49,31 +49,48 @@ namespace MedicineAssistAI.Admin
             var userList = new List<UserItem>();
             try
             {
-                string query = "SELECT Id AS UserID, FullName, Email, PhoneNumber, Role, IsActive, CreatedAt FROM Users ORDER BY Id DESC";
+                string query = "SELECT * FROM Users";
                 DataTable dt = DBHelper.ExecuteReader(query, null);
 
                 foreach (DataRow row in dt.Rows)
                 {
                     bool isActive = false;
-                    if (row["IsActive"] != DBNull.Value)
+                    if (dt.Columns.Contains("IsActive") && row["IsActive"] != DBNull.Value)
                     {
                         isActive = Convert.ToBoolean(row["IsActive"]);
                     }
 
                     string joined = DateTime.Now.ToString("MMM dd, yyyy");
-                    if (row["CreatedAt"] != DBNull.Value)
+                    if (dt.Columns.Contains("CreatedAt") && row["CreatedAt"] != DBNull.Value)
                     {
                         joined = Convert.ToDateTime(row["CreatedAt"]).ToString("MMM dd, yyyy");
                     }
 
-                    string role = row["Role"] != DBNull.Value ? row["Role"].ToString().Trim().ToUpper() : "PATIENT";
-                    string name = row["FullName"] != DBNull.Value ? row["FullName"].ToString().Trim() : "";
-                    string email = row["Email"] != DBNull.Value ? row["Email"].ToString().Trim() : "";
-                    string phone = row["PhoneNumber"] != DBNull.Value ? row["PhoneNumber"].ToString().Trim() : "";
+                    string role = dt.Columns.Contains("Role") && row["Role"] != DBNull.Value ? row["Role"].ToString().Trim().ToUpper() : "PATIENT";
+                    
+                    string name = "";
+                    if (dt.Columns.Contains("FullName") && row["FullName"] != DBNull.Value)
+                        name = row["FullName"].ToString().Trim();
+                    else if (dt.Columns.Contains("Name") && row["Name"] != DBNull.Value)
+                        name = row["Name"].ToString().Trim();
+
+                    string email = dt.Columns.Contains("Email") && row["Email"] != DBNull.Value ? row["Email"].ToString().Trim() : "";
+                    
+                    string phone = "";
+                    if (dt.Columns.Contains("PhoneNumber") && row["PhoneNumber"] != DBNull.Value)
+                        phone = row["PhoneNumber"].ToString().Trim();
+                    else if (dt.Columns.Contains("Phone") && row["Phone"] != DBNull.Value)
+                        phone = row["Phone"].ToString().Trim();
+
+                    int uid = 1;
+                    if (dt.Columns.Contains("Id") && row["Id"] != DBNull.Value)
+                        int.TryParse(row["Id"].ToString(), out uid);
+                    else if (dt.Columns.Contains("UserID") && row["UserID"] != DBNull.Value)
+                        int.TryParse(row["UserID"].ToString(), out uid);
 
                     userList.Add(new UserItem
                     {
-                        UserID = Convert.ToInt32(row["UserID"]),
+                        UserID = uid,
                         Name = name,
                         Email = email,
                         Phone = phone,

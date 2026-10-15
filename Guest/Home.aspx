@@ -569,7 +569,7 @@
 
                 <h1 class="hero-title-main">
                     Your Personal <span class="text-ai-highlight">AI</span><br />
-                    Healthcare Assistant
+                    <span class="text-ai-highlight">Healthcare</span> Assistant
                 </h1>
 
                 <p class="hero-subtitle-text">
@@ -598,7 +598,7 @@
                         </div>
                         <div>
                             <div class="mac-card-title">Amoxicillin 500mg</div>
-                            <div class="mac-card-sub">1 Tablet &bull; After Meal &bull; 08:00 AM</div>
+                            <div class="mac-card-sub">1 Tablet &bull; After Meal &bull; 08:00 PM</div>
                         </div>
                     </div>
                     <span class="tag-scheduled-pill">SCHEDULED</span>
@@ -612,7 +612,8 @@
                         </div>
                         <div>
                             <div class="mac-card-title">CBC &amp; Blood Glucose Analysis</div>
-                            <div class="mac-card-sub">All Main Parameters within normal range. &bull; 12 Aug 2026</div>
+                            <div class="mac-card-sub" style="color:#38bdf8;">AI Note: Parameters within normal range.</div>
+                            <div style="font-size:10px;color:#94a3b8;margin-top:2px;">OCR extracted on 17 Aug 2026</div>
                         </div>
                     </div>
                     <div class="check-circle-green">
@@ -622,7 +623,7 @@
 
                 <!-- Bottom Wave Chart -->
                 <div class="mac-wave-box">
-                    <div class="mac-wave-label">HEALTH METRICS TREND (GLUCOSE 110MG/DL)</div>
+                    <div class="mac-wave-label">HEALTH METRICS TREND (BLOOD SUGAR)</div>
                     <svg viewBox="0 0 360 60" style="width:100%;height:45px;overflow:visible;">
                         <path d="M 0 45 Q 60 10, 120 35 T 240 20 T 360 30" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" />
                         <circle cx="120" cy="35" r="4" fill="#2dd4bf" />
@@ -637,7 +638,7 @@
                         <span class="material-symbols-outlined" style="font-size:14px;">check_circle</span>
                     </div>
                     <div style="font-size:12px;font-weight:700;color:#0f172a;">
-                        AI Accuracy: <span style="color:#0284c7;font-weight:800;">99.4% Precision</span>
+                        AI Accuracy: <span style="color:#0284c7;font-weight:800;">99.8% Precision</span>
                     </div>
                 </div>
             </div>
@@ -747,7 +748,7 @@
                 <div class="comp-feat-card">
                     <span class="material-symbols-outlined comp-card-icon" style="color:#16a34a;">photo_camera</span>
                     <h4 class="comp-card-title">Medicine Scanner</h4>
-                    <p class="comp-card-desc">Scan packaging to identify &amp; log.</p>
+                    <p class="comp-card-desc">Scan packaging to identify drugs.</p>
                 </div>
 
                 <!-- 4 -->

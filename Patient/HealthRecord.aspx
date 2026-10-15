@@ -35,10 +35,10 @@
         }
 
         .btn-download-passport {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            color: #006970;
-            padding: 10px 18px;
+            background: #006970;
+            border: none;
+            color: #ffffff;
+            padding: 10px 20px;
             border-radius: 10px;
             font-size: 13px;
             font-weight: 700;
@@ -48,9 +48,9 @@
             cursor: pointer;
             text-decoration: none;
             transition: all 0.2s;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            box-shadow: 0 4px 12px rgba(0, 105, 112, 0.25);
         }
-        .btn-download-passport:hover { background: #f0fdf4; border-color: #006970; transform: translateY(-1px); }
+        .btn-download-passport:hover { background: #00545a; transform: translateY(-1px); }
 
         .btn-new-record {
             background: #006970;

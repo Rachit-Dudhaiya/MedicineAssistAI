@@ -243,6 +243,10 @@
         .ocr-accordion summary:hover { background: #f1f5f9; color: #0b63e5; }
         .ocr-accordion-body { padding: 16px; border-top: 1px solid #e2e8f0; }
         .ocr-text-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 12px; color: #334155; line-height: 1.6; max-height: 200px; overflow-y: auto; word-wrap: break-word; font-family: monospace; }
+        .file-preview-frame { width: 100%; height: 520px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+        .file-preview-img { max-width: 100%; max-height: 520px; border: 1px solid #e2e8f0; border-radius: 12px; display: block; margin: 0 auto; }
+        .link-action-btn { background: #eff6ff; color: #0b63e5; border: 1px solid #bfdbfe; padding: 6px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+        .link-action-btn:hover { background: #0b63e5; color: #ffffff; border-color: #0b63e5; }
 
         /* Onboarding Empty Guide */
         .onboarding-guide-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 36px 28px; text-align: center; box-shadow: 0 4px 16px rgba(15,23,42,0.03); }
@@ -296,12 +300,13 @@
     <!-- Header Title -->
     <div class="scanner-header">
         <h1 class="scanner-title">Scanner Hub</h1>
-        <p class="scanner-subtitle">Instant clinical diagnostics, biomarker extraction, and prescription digitization powered by AI.</p>
+        <p class="scanner-subtitle">Instant medicine identification and prescription digitization powered by AI.</p>
     </div>
 
     <!-- Navigation Tabs -->
     <div class="scanner-tabs">
         <a href="MedicineScan.aspx" class="scanner-tab">Medicine Scanner</a>
+        <a href="MedicineScan.aspx" class="scanner-tab">Prescription Digitization</a>
         <a href="ReportScan.aspx" class="scanner-tab active">Report Scanner</a>
     </div>
 
@@ -464,6 +469,18 @@
                         </table>
                     </div>
                 </div>
+
+                <!-- Uploaded File Preview (browser-native viewer: iframe for PDF, img for photos — no library needed) -->
+                <asp:Panel ID="pnlFilePreview" runat="server" Visible="false" CssClass="extracted-card">
+                    <div class="extracted-header">
+                        <h3 class="extracted-title">
+                            <span class="material-symbols-outlined" style="color: #0b63e5;">visibility</span>
+                            <span>Uploaded File Preview</span>
+                        </h3>
+                        <asp:HyperLink ID="lnkDownloadFile" runat="server" Text="Download" CssClass="link-action-btn" Target="_blank"></asp:HyperLink>
+                    </div>
+                    <asp:Literal ID="litFilePreview" runat="server"></asp:Literal>
+                </asp:Panel>
 
                 <!-- AI Health Analysis Card -->
                 <div class="ai-analysis-card">

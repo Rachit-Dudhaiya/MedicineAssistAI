@@ -23,7 +23,6 @@
     <!-- Deferred Heavy Scripts (Non-blocking rendering) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 
     <asp:ContentPlaceHolder ID="HeadContent" runat="server">
@@ -140,9 +139,8 @@
                             <li><a href='<%= ResolveUrl("~/Patient/ReportScan.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("ReportScan.aspx") %>'><span class="material-symbols-outlined">description</span><span>Medical Reports</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("ChatBot.aspx") %>'><span class="material-symbols-outlined">smart_toy</span><span>AI Health Assistant</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("HealthAnalytics.aspx") %>'><span class="material-symbols-outlined">analytics</span><span>Health Analytics</span></a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("HealthRecord.aspx") %>'><span class="material-symbols-outlined">folder_shared</span><span>Health Records</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("MedicineReminder.aspx") %>'><span class="material-symbols-outlined">medication</span><span>Medicine Reminder</span></a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("Profile.aspx") %>'><span class="material-symbols-outlined">group</span><span>Family &amp; Profile</span></a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("Profile.aspx") %>'><span class="material-symbols-outlined">group</span><span>Family Profiles &amp; Profile</span></a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/NearClinic.aspx") %>' class='patient-sidebar-link <%= GetSidebarActiveClass("NearClinic.aspx") %>'><span class="material-symbols-outlined">location_on</span><span>Clinic Location</span></a></li>
                         </ul>
 
@@ -209,15 +207,15 @@
             </main>
         <% } %>
 
-        <!-- Common Blue Footer for All Pages (10% margin on both sides) -->
+        <!-- Common Blue Footer for All Pages (full width) -->
         <footer class="common-blue-footer" style="width:100%;">
-            <div style="margin-left:10%;margin-right:10%;max-width:none;">
+            <div style="margin:0;max-width:100%;">
                 <div class="footer-grid" style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:40px;margin-bottom:40px;">
                     <!-- Brand Column -->
                     <div>
-                        <h2 style="font-size:24px;font-weight:800;color:#ffffff;margin:0 0 12px 0;">MedAssist <span style="color:#2dd4bf;">AI</span></h2>
+                        <h2 style="font-size:24px;font-weight:800;color:#ffffff;margin:0 0 12px 0;">MedAssist AI</h2>
                         <p style="font-size:13px;color:#93c5fd;line-height:1.6;max-width:280px;margin:0;">
-                            Precision care through technology. We build the bridges between clinical data and human empathy.
+                            Precision care through technology. We build the bridges between data and human empathy.
                         </p>
                     </div>
 
@@ -238,14 +236,12 @@
                         <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13px;">
                             <% if (IsPatientPage()) { %>
                             <li><a href='<%= ResolveUrl("~/Patient/Dashboard.aspx") %>'>Dashboard</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Medicine Scanner</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/ReportScan.aspx") %>'>Medical Reports</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>AI Health Assistant</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>'>Health Analytics</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Health Records</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>'>Scanner Hub</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>'>Health Record</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>'>Health Analytic</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/ChatBot.aspx") %>'>Chat bot</a></li>
                             <li><a href='<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>'>Medicine Reminder</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>'>Family &amp; Profile</a></li>
-                            <li><a href='<%= ResolveUrl("~/Patient/NearClinic.aspx") %>'>Clinic Location</a></li>
+                            <li><a href='<%= ResolveUrl("~/Patient/Profile.aspx") %>'>Profile</a></li>
                             <% } else { %>
                             <li><a href='<%= ResolveUrl("~/Guest/Home.aspx") %>'>Home</a></li>
                             <li><a href='<%= ResolveUrl("~/Guest/About.aspx") %>'>About</a></li>

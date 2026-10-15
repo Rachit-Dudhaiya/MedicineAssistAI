@@ -134,6 +134,7 @@ namespace MedicineAssistAI.Patient
                     lblAlertMessage.Text = string.Format("Extracted and verified {0} clinical parameter(s). Review patient details, visual gauges, and AI health insights below.", analysis.TotalParameters);
 
                     DisplayAnalysisResult(analysis);
+                    ShowFilePreview(dbPath, ext);
                     LoadRecentReports(userId);
                     txtReportName.Text = "";
                 }
@@ -145,6 +146,26 @@ namespace MedicineAssistAI.Patient
                     lblAlertMessage.Text = "An error occurred while processing your report: " + ex.Message;
                 }
             }
+        }
+
+        // Shows the uploaded file inline using the browser's native viewer:
+        // PDF -> <iframe>, photo -> <img>. No external library needed.
+        // ASP.NET Web Forms has no built-in client PDF viewer, so the
+        // browser-native viewer is the correct built-in approach.
+        private void ShowFilePreview(string dbPath, string ext)
+        {
+            string url = ResolveUrl(dbPath);
+            string safeUrl = Server.HtmlEncode(url);
+            if (string.Equals(ext, ".pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                litFilePreview.Text = "<iframe class='file-preview-frame' src='" + safeUrl + "' title='Uploaded report preview'></iframe>";
+            }
+            else
+            {
+                litFilePreview.Text = "<img class='file-preview-img' src='" + safeUrl + "' alt='Uploaded report preview' />";
+            }
+            lnkDownloadFile.NavigateUrl = url;
+            pnlFilePreview.Visible = true;
         }
 
         protected void btnSampleCbc_Click(object sender, EventArgs e)

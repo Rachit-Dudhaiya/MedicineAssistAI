@@ -36,11 +36,15 @@
 
         .accuracy-callout-box { background: #e0f2fe; border-radius: 14px; padding: 20px; color: #0369a1; border: 1px solid #bae6fd; }
 
-        .faq-card-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.2s; }
-        .faq-card-item:hover, .faq-card-item:focus-visible { border-color: #0b63e5; outline: 2px solid #0b63e5; outline-offset: 2px; }
-        .faq-card-question { font-size: 16px; font-weight: 700; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
-        .faq-card-answer { font-size: 14px; color: #64748b; margin-top: 12px; line-height: 1.6; display: none; }
-        .faq-card-item.active .faq-card-answer { display: block; }
+        .faq-accordion-wrap { display: flex; flex-direction: column; gap: 14px; }
+        .faq-accordion-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: all 0.2s ease; }
+        .faq-accordion-item:hover { border-color: #cbd5e1; }
+        .faq-accordion-item.active { border-color: #0b63e5; box-shadow: 0 0 0 1px #0b63e5; }
+        .faq-question-btn { width: 100%; padding: 18px 24px; background: none; border: none; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; color: #0f172a; cursor: pointer; text-align: left; font-family: inherit; }
+        .faq-answer-content { padding: 0 24px 18px 24px; font-size: 13.5px; color: #64748b; line-height: 1.6; display: none; }
+        .faq-accordion-item.active .faq-answer-content { display: block; }
+        .faq-accordion-item.active .faq-chevron-icon { transform: rotate(180deg); }
+        .faq-chevron-icon { transition: transform 0.2s ease; font-size: 20px; color: #64748b; }
 
         .error-msg { color: #dc2626; font-size: 12px; margin-top: 4px; display: block; }
 
@@ -83,40 +87,33 @@
                 <div class="form-row-2">
                     <div class="form-group-item">
                         <label class="form-label">Full Name</label>
-                        <asp:TextBox ID="txtName" runat="server" CssClass="form-input-ctrl" placeholder="Enter the name"></asp:TextBox>
-                        <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtName" ErrorMessage="Name is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
+                        <asp:TextBox ID="txtName" runat="server" CssClass="form-input-ctrl" placeholder="Enter Full Name"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtName" ErrorMessage="Full Name is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                     </div>
 
                     <div class="form-group-item">
                         <label class="form-label">Email Address</label>
-                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-input-ctrl" placeholder="Enter the email address"></asp:TextBox>
+                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-input-ctrl" placeholder="youremail@example.com"></asp:TextBox>
                         <asp:RequiredFieldValidator ID="reqEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Email is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                         <asp:RegularExpressionValidator ID="regEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Invalid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" CssClass="error-msg" Display="Dynamic"></asp:RegularExpressionValidator>
                     </div>
                 </div>
 
-                <div class="form-row-2">
-                    <div class="form-group-item">
-                        <label class="form-label">Phone Number</label>
-                        <asp:TextBox ID="txtPhone" runat="server" CssClass="form-input-ctrl" placeholder="Enter the phone number"></asp:TextBox>
-                        <asp:RequiredFieldValidator ID="reqPhone" runat="server" ControlToValidate="txtPhone" ErrorMessage="Phone number is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
-                        <asp:RegularExpressionValidator ID="regPhone" runat="server" ControlToValidate="txtPhone" ErrorMessage="Invalid phone number format." ValidationExpression="^(\+?[0-9\s\-()]{7,20})$" CssClass="error-msg" Display="Dynamic"></asp:RegularExpressionValidator>
-                    </div>
+                <asp:TextBox ID="txtPhone" runat="server" style="display:none;"></asp:TextBox>
 
-                    <div class="form-group-item">
-                        <label class="form-label">Subject</label>
-                        <asp:DropDownList ID="ddlSubject" runat="server" CssClass="form-input-ctrl">
-                            <asp:ListItem Text="System Integration Inquiry" Value="System Integration Inquiry"></asp:ListItem>
-                            <asp:ListItem Text="General Support" Value="General Support"></asp:ListItem>
-                            <asp:ListItem Text="Partnership &amp; Clinical Pilots" Value="Partnership &amp; Clinical Pilots"></asp:ListItem>
-                            <asp:ListItem Text="Privacy &amp; Security Question" Value="Privacy &amp; Security Question"></asp:ListItem>
-                        </asp:DropDownList>
-                    </div>
+                <div class="form-group-item">
+                    <label class="form-label">Subject</label>
+                    <asp:DropDownList ID="ddlSubject" runat="server" CssClass="form-input-ctrl">
+                        <asp:ListItem Text="System Integration Inquiry" Value="System Integration Inquiry"></asp:ListItem>
+                        <asp:ListItem Text="General Support" Value="General Support"></asp:ListItem>
+                        <asp:ListItem Text="Partnership &amp; Clinical Pilots" Value="Partnership &amp; Clinical Pilots"></asp:ListItem>
+                        <asp:ListItem Text="Privacy &amp; Security Question" Value="Privacy &amp; Security Question"></asp:ListItem>
+                    </asp:DropDownList>
                 </div>
 
                 <div class="form-group-item">
                     <label class="form-label">Message</label>
-                    <asp:TextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="5" CssClass="form-input-ctrl" placeholder="Enter the message"></asp:TextBox>
+                    <asp:TextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="5" CssClass="form-input-ctrl" placeholder="How can our AI help your clinical workflow?"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="reqMessage" runat="server" ControlToValidate="txtMessage" ErrorMessage="Message is required." CssClass="error-msg" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 
@@ -155,10 +152,10 @@
 
                 <div style="border-top: 1px solid #e2e8f0; padding-top: 24px; display: flex; align-items: center; justify-content: space-between;">
                     <span style="font-size: 13px; font-weight: 700; color: #475569;">Follow our progress:</span>
-                    <div style="display: flex; gap: 12px;">
-                        <span class="material-symbols-outlined" style="color: #64748b; cursor: pointer;">language</span>
-                        <span class="material-symbols-outlined" style="color: #64748b; cursor: pointer;">smart_display</span>
-                        <span class="material-symbols-outlined" style="color: #64748b; cursor: pointer;">groups</span>
+                    <div style="display: flex; gap: 10px;">
+                        <div style="width:34px;height:34px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:#475569;cursor:pointer;"><span class="material-symbols-outlined" style="font-size:18px;">public</span></div>
+                        <div style="width:34px;height:34px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:#475569;cursor:pointer;"><span class="material-symbols-outlined" style="font-size:18px;">smart_display</span></div>
+                        <div style="width:34px;height:34px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:#475569;cursor:pointer;"><span class="material-symbols-outlined" style="font-size:18px;">groups</span></div>
                     </div>
                 </div>
             </div>
@@ -185,67 +182,86 @@
             </div>
 
             <!-- FAQ Questions List -->
-            <div>
-                <div class="faq-card-item" onclick="this.classList.toggle('active');">
-                    <div class="faq-card-question">
+            <div class="faq-accordion-wrap">
+                <div class="faq-accordion-item">
+                    <button type="button" class="faq-question-btn" onclick="toggleFaq(this);">
                         <span>What is MedAssist AI?</span>
-                        <span class="material-symbols-outlined">expand_more</span>
-                    </div>
-                    <div class="faq-card-answer">
+                        <span class="material-symbols-outlined faq-chevron-icon">expand_more</span>
+                    </button>
+                    <div class="faq-answer-content">
                         MedAssist AI is an intelligent medical companion designed to help patients manage medications, digitize health records, and synthesize lab results into clear actionable insights.
                     </div>
                 </div>
 
-                <div class="faq-card-item" onclick="this.classList.toggle('active');">
-                    <div class="faq-card-question">
+                <div class="faq-accordion-item">
+                    <button type="button" class="faq-question-btn" onclick="toggleFaq(this);">
                         <span>Does it replace doctors?</span>
-                        <span class="material-symbols-outlined">expand_more</span>
-                    </div>
-                    <div class="faq-card-answer">
+                        <span class="material-symbols-outlined faq-chevron-icon">expand_more</span>
+                    </button>
+                    <div class="faq-answer-content">
                         No. MedAssist AI works alongside healthcare professionals. It helps organize data and clarify medical jargon to enable richer, more informed conversations with your physician.
                     </div>
                 </div>
 
-                <div class="faq-card-item" onclick="this.classList.toggle('active');">
-                    <div class="faq-card-question">
+                <div class="faq-accordion-item">
+                    <button type="button" class="faq-question-btn" onclick="toggleFaq(this);">
                         <span>How are records secured?</span>
-                        <span class="material-symbols-outlined">expand_more</span>
-                    </div>
-                    <div class="faq-card-answer">
+                        <span class="material-symbols-outlined faq-chevron-icon">expand_more</span>
+                    </button>
+                    <div class="faq-answer-content">
                         All patient records are encrypted at rest and in transit using 256-bit AES protocol. Data silos strictly adhere to HIPAA and GDPR compliance regulations.
                     </div>
                 </div>
 
-                <div class="faq-card-item" onclick="this.classList.toggle('active');">
-                    <div class="faq-card-question">
+                <div class="faq-accordion-item">
+                    <button type="button" class="faq-question-btn" onclick="toggleFaq(this);">
                         <span>Can I upload PDFs?</span>
-                        <span class="material-symbols-outlined">expand_more</span>
-                    </div>
-                    <div class="faq-card-answer">
+                        <span class="material-symbols-outlined faq-chevron-icon">expand_more</span>
+                    </button>
+                    <div class="faq-answer-content">
                         Yes! You can upload lab PDFs, clinic visit summaries, and photos of prescriptions directly into your document scanner.
                     </div>
                 </div>
 
-                <div class="faq-card-item" onclick="this.classList.toggle('active');">
-                    <div class="faq-card-question">
+                <div class="faq-accordion-item">
+                    <button type="button" class="faq-question-btn" onclick="toggleFaq(this);">
                         <span>Can AI explain reports?</span>
-                        <span class="material-symbols-outlined">expand_more</span>
-                    </div>
-                    <div class="faq-card-answer">
+                        <span class="material-symbols-outlined faq-chevron-icon">expand_more</span>
+                    </button>
+                    <div class="faq-answer-content">
                         Yes. Our AI extracts key clinical markers and provides a plain-language summary detailing what each metric means for your routine.
                     </div>
                 </div>
 
-                <div class="faq-card-item" onclick="this.classList.toggle('active');">
-                    <div class="faq-card-question">
+                <div class="faq-accordion-item">
+                    <button type="button" class="faq-question-btn" onclick="toggleFaq(this);">
                         <span>Is there a free tier?</span>
-                        <span class="material-symbols-outlined">expand_more</span>
-                    </div>
-                    <div class="faq-card-answer">
+                        <span class="material-symbols-outlined faq-chevron-icon">expand_more</span>
+                    </button>
+                    <div class="faq-answer-content">
                         Yes, our core patient features&mdash;including medication tracking and basic report summaries&mdash;are completely free for individual users.
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Vanilla JS for Accordion (same as Home) -->
+    <script type="text/javascript">
+        function toggleFaq(btn) {
+            var item = btn.parentElement;
+            var wasActive = item.classList.contains('active');
+
+            // Close all items
+            var allItems = document.querySelectorAll('.faq-accordion-item');
+            allItems.forEach(function (el) {
+                el.classList.remove('active');
+            });
+
+            // Toggle clicked item
+            if (!wasActive) {
+                item.classList.add('active');
+            }
+        }
+    </script>
 </asp:Content>

@@ -147,9 +147,9 @@ textarea:focus-visible {
 }
 
 .header-container {
-    max-width: var(--container-max-width);
+    max-width: 100%;
     margin: 0 auto;
-    padding: 14px 24px;
+    padding: 14px 48px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -425,7 +425,7 @@ textarea:focus-visible {
 .common-blue-footer {
     background: linear-gradient(135deg, var(--bg-footer) 0%, var(--bg-footer-dark) 100%);
     color: #ffffff;
-    padding: 48px 10% 28px;
+    padding: 48px 48px 28px;
     margin-top: auto;
     width: 100%;
     box-sizing: border-box;
