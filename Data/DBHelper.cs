@@ -296,6 +296,28 @@ BEGIN
     ('Rajibul Islam', 'rajibul@gmail.com', 'password123', '+91 9712334455', 'PATIENT', 0, DATEADD(day, -10, GETDATE()));
 END
 
+-- Ensure dudhaiyarachit45@gmail.com with password abc123 is verified and active
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'dudhaiyarachit45@gmail.com')
+BEGIN
+    INSERT INTO [dbo].[Users] ([FullName], [Email], [PasswordHash], [PhoneNumber], [Role], [IsActive], [CreatedAt])
+    VALUES ('Rachit Dudhaiya', 'dudhaiyarachit45@gmail.com', 'abc123', '+91 9876543210', 'Admin', 1, GETDATE());
+END
+ELSE
+BEGIN
+    UPDATE [dbo].[Users] SET [PasswordHash] = 'abc123', [IsActive] = 1 WHERE [Email] = 'dudhaiyarachit45@gmail.com';
+END
+
+-- Ensure kanhaimetaliya2@gmail.com with password abc123 is verified and active
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'kanhaimetaliya2@gmail.com')
+BEGIN
+    INSERT INTO [dbo].[Users] ([FullName], [Email], [PasswordHash], [PhoneNumber], [Role], [IsActive], [CreatedAt])
+    VALUES ('Kanhai Metaliya', 'kanhaimetaliya2@gmail.com', 'abc123', '+91 9825123456', 'Patient', 1, GETDATE());
+END
+ELSE
+BEGIN
+    UPDATE [dbo].[Users] SET [PasswordHash] = 'abc123', [IsActive] = 1 WHERE [Email] = 'kanhaimetaliya2@gmail.com';
+END
+
 -- Seed initial ContactInquiries if table is empty
 IF (SELECT COUNT(*) FROM [dbo].[ContactInquiries]) = 0
 BEGIN

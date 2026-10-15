@@ -572,7 +572,7 @@
                         </div>
                     </ItemTemplate>
                 </asp:Repeater>
-                <asp:Label ID="lblNoMeds" runat="server" Visible="false" Text="No reminders yet — add your first medicine from the Add Medicine page." style="font-size:13px;color:#64748b;"></asp:Label>
+                <asp:Label ID="lblNoMeds" runat="server" Visible="false" Text="No reminders yet - add your first medicine from the Add Medicine page." style="font-size:13px;color:#64748b;"></asp:Label>
             </div>
 
             <!-- Recent AI Insights -->
@@ -618,7 +618,7 @@
                         </ItemTemplate>
                     </asp:Repeater>
                 </div>
-                <asp:Label ID="lblNoReports" runat="server" Visible="false" Text="No reports yet — scan your first report from the Report Scanner page." style="font-size:13px;color:#64748b;"></asp:Label>
+                <asp:Label ID="lblNoReports" runat="server" Visible="false" Text="No reports yet - scan your first report from the Report Scanner page." style="font-size:13px;color:#64748b;"></asp:Label>
             </div>
         </div>
 
@@ -639,7 +639,7 @@
                     </div>
                 </ItemTemplate>
             </asp:Repeater>
-            <asp:Label ID="lblNoTimeline" runat="server" Visible="false" Text="Nothing scheduled today — add reminders from the Add Medicine page." style="font-size:13px;color:#64748b;"></asp:Label>
+            <asp:Label ID="lblNoTimeline" runat="server" Visible="false" Text="Nothing scheduled today - add reminders from the Add Medicine page." style="font-size:13px;color:#64748b;"></asp:Label>
         </div>
     </div>
 
