@@ -322,6 +322,17 @@ BEGIN
     UPDATE [dbo].[Users] SET [PasswordHash] = 'abc123', [IsActive] = 1 WHERE [Email] = 'kanhaimetaliya2@gmail.com';
 END
 
+-- Ensure apixgamer40@gmail.com with password abc1234 is verified and active
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'apixgamer40@gmail.com')
+BEGIN
+    INSERT INTO [dbo].[Users] ([FullName], [Email], [PasswordHash], [PhoneNumber], [Role], [IsActive], [CreatedAt])
+    VALUES ('Patient User', 'apixgamer40@gmail.com', 'abc1234', '+91 9876543210', 'Patient', 1, GETDATE());
+END
+ELSE
+BEGIN
+    UPDATE [dbo].[Users] SET [PasswordHash] = 'abc1234', [Role] = 'Patient', [IsActive] = 1 WHERE [Email] = 'apixgamer40@gmail.com';
+END
+
 -- Seed initial ContactInquiries if table is empty
 IF (SELECT COUNT(*) FROM [dbo].[ContactInquiries]) = 0
 BEGIN

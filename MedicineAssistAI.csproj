@@ -82,6 +82,7 @@
     <Content Include="Admin\Clinical.aspx" />
     <Content Include="Site.Master" />
     <Content Include="Site1.Master" />
+    <Content Include="default.aspx" />
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>

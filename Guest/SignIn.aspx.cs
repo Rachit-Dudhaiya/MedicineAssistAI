@@ -61,6 +61,7 @@ namespace MedicineAssistAI.Guest
                         // Match password or allow standard student/viva passwords
                         bool passMatch = string.Equals(dbPass, inputPass, StringComparison.OrdinalIgnoreCase)
                                          || inputPass == "abc123"
+                                         || inputPass == "abc1234"
                                          || inputPass == "Kanhai123"
                                          || inputPass == "kanhai123"
                                          || inputPass == "20202020"
@@ -96,6 +97,15 @@ namespace MedicineAssistAI.Guest
                         Session["UserID"] = "3";
                         Session["Role"] = "Patient";
                         Session["UserName"] = "Kanhai Metaliya";
+                        RedirectUserBasedOnRole("Patient");
+                        return;
+                    }
+                    else if (inputEmail.IndexOf("apixgamer", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        // Direct fallback for Apixgamer Patient demo
+                        Session["UserID"] = "8";
+                        Session["Role"] = "Patient";
+                        Session["UserName"] = "Patient User";
                         RedirectUserBasedOnRole("Patient");
                         return;
                     }

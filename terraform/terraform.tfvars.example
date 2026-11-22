@@ -1,0 +1,35 @@
+# ==============================================================================
+# MedicineAssist AI - Terraform Variables Configuration Example
+# Copy this file to terraform.tfvars and customize your values.
+# ==============================================================================
+
+# Project & Deployment Settings
+project_name    = "medassist"
+environment     = "prod"
+location        = "eastasia"
+
+# Compute & Database Tiers
+app_service_sku    = "B1"       # B1 (Basic) is ~$13/month and supports AlwaysOn and custom domains
+sql_db_sku         = "Basic"    # Basic tier is ~$5/month (2GB storage), ideal for dev/production entry
+sql_db_max_size_gb = 2
+
+# SQL Database Credentials
+sql_admin_username = "medadmin"
+# Leave sql_admin_password blank to let Terraform generate a secure 24-character random password:
+# sql_admin_password = "MyComplexPassword123!"
+
+# Optional: Allow your local public IP through Azure SQL Firewall for SSMS / Studio access
+# client_ip = "103.21.244.2"
+
+# SMTP Email Configuration (Password Reset & OTP)
+smtp_server              = "smtp.gmail.com"
+smtp_port                = 587
+smtp_sender_email        = "dudhaiyarachit45@gmail.com"
+smtp_sender_password     = "ilji tvcw fnic sncp" # Gmail App Password
+smtp_sender_display_name = "MedicineAssist AI Support"
+smtp_enable_ssl          = true
+
+# OCR Settings
+tesseract_language       = "eng"
+tesseract_psm            = "3"
+tesseract_timeout_seconds = "60"
