@@ -113,6 +113,66 @@ namespace MedicineAssistAI.Helpers
         }
 
         /// <summary>
+        /// Sends a general notification email using configured SMTP settings.
+        /// </summary>
+        public static bool SendEmail(string toEmail, string subject, string body)
+        {
+            if (string.IsNullOrWhiteSpace(toEmail) || string.IsNullOrWhiteSpace(body))
+                return false;
+
+            try
+            {
+                string smtpServer = ConfigurationManager.AppSettings["SmtpServer"] ?? "smtp.gmail.com";
+                int smtpPort = 587;
+                int.TryParse(ConfigurationManager.AppSettings["SmtpPort"], out smtpPort);
+
+                string senderEmail = (ConfigurationManager.AppSettings["SmtpSenderEmail"] ?? "noreply.medicineassist@gmail.com").Trim();
+                string senderPassword = (ConfigurationManager.AppSettings["SmtpSenderPassword"] ?? "").Trim().Replace(" ", "");
+                if (string.IsNullOrWhiteSpace(senderPassword))
+                {
+                    senderPassword = (Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? "").Trim().Replace(" ", "");
+                }
+
+                string displayName = ConfigurationManager.AppSettings["SmtpSenderDisplayName"] ?? "MedicineAssist AI Support";
+                bool enableSsl = true;
+                bool.TryParse(ConfigurationManager.AppSettings["SmtpEnableSsl"], out enableSsl);
+
+                if (string.IsNullOrWhiteSpace(senderPassword))
+                    return false;
+
+                using (MailMessage mail = new MailMessage())
+                {
+                    mail.From = new MailAddress(senderEmail, displayName);
+                    mail.To.Add(new MailAddress(toEmail.Trim()));
+                    mail.Subject = subject ?? "MedicineAssist AI Notification";
+                    mail.IsBodyHtml = true;
+                    mail.Body = body;
+
+                    try
+                    {
+                        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+                    }
+                    catch { }
+
+                    using (SmtpClient client = new SmtpClient(smtpServer, smtpPort))
+                    {
+                        client.EnableSsl = enableSsl;
+                        client.DeliveryMethod = SmtpDeliveryMethod.Network;
+                        client.UseDefaultCredentials = false;
+                        client.Credentials = new NetworkCredential(senderEmail, senderPassword);
+                        client.Timeout = 30000;
+                        client.Send(mail);
+                    }
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Logs email dispatch attempts to App_Data/Email_Dispatch_Log.txt for auditing and local testing.
         /// </summary>
         public static void LogEmailDispatch(string toEmail, string otpCode, bool success, string details)

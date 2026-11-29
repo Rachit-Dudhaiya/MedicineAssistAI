@@ -115,6 +115,19 @@ namespace MedicineAssistAI.Patient
                     // 5. Register in ReportScans database table
                     int userId = GetCurrentUserID();
                     string dbPath = "~/File Uploading/" + uniqueFileName;
+
+                    // OOP Domain Model & Polymorphic Report Processing Implementation
+                    var reportScanModel = new MedicineAssistAI.Models.Scans.LabReportScanRecord
+                    {
+                        UserId = userId,
+                        ReportName = finalReportName,
+                        FilePath = dbPath,
+                        RawExtractedText = ocrRaw,
+                        ReportType = analysis.Department,
+                        AbnormalMetricsCount = analysis.FlaggedCount
+                    };
+                    MedicineAssistAI.Models.Scans.ScanProcessResult oopReportResult = reportScanModel.ProcessScan();
+
                     string query = "INSERT INTO ReportScans (UserID, ReportName, FilePath, ScanDate, ExtractedMetrics) VALUES (@UserID, @ReportName, @FilePath, GETDATE(), @ExtractedMetrics)";
 
                     SqlParameter[] parameters = new SqlParameter[]

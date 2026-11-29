@@ -25,6 +25,24 @@ namespace MedicineAssistAI.Guest
                     string inputEmail = (txtEmail.Text != null ? txtEmail.Text.Trim() : "");
                     string inputPass = (txtPassword.Text != null ? txtPassword.Text.Trim() : "");
 
+                    // =========================================================================
+                    // OOP ARCHITECTURE: Domain Model + Repository + Polymorphism Implementation
+                    // =========================================================================
+                    var userRepo = new MedicineAssistAI.Services.Repositories.UserRepository();
+                    MedicineAssistAI.Models.Users.UserBase userModel = userRepo.GetByEmail(inputEmail);
+
+                    if (userModel != null && userModel.VerifyPassword(inputPass))
+                    {
+                        Session["UserID"] = userModel.Id.ToString();
+                        Session["Role"] = userModel.Role;
+                        Session["UserName"] = userModel.FullName;
+
+                        // Demonstrates Polymorphism: Derived class (PatientUser/AdminUser) determines landing URL
+                        string targetUrl = userModel.GetDashboardUrl();
+                        Response.Redirect(targetUrl);
+                        return;
+                    }
+
                     // Check user by email using flexible schema compatibility (supports Id/FullName and UserID/Name)
                     string query = "SELECT TOP 1 * FROM Users WHERE LOWER(Email) = LOWER(@Email)";
                     SqlParameter[] parameters = new SqlParameter[]

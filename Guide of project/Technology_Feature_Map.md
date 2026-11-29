@@ -53,7 +53,18 @@
 - Responsive breakpoints (576/768/992/1200px); UTF-8 globalization; full-width header/footer.
 - Role-aware footer links; patient sidebar with active highlighting.
 
+## PART C — Object-Oriented Programming (OOP) & Collections Architecture
+
+| OOP Principle | Implementation in Project | Key Classes & Locations |
+| :--- | :--- | :--- |
+| **Encapsulation** | Private backing fields with validation in property setters, health telemetry calculations, state transition methods | `UserBase.cs`, `PatientUser.cs` (`CalculateBmi`, `CalculateAge`), `EntityBase.cs` |
+| **Inheritance** | Multi-tier domain hierarchies deriving common identity and behavior | `EntityBase` ➔ `UserBase` ➔ `PatientUser` / `AdminUser`<br/>`EntityBase` ➔ `MedicalScanBase` ➔ `MedicineScanRecord` / `LabReportScanRecord`<br/>`EntityBase` ➔ `HealthRecordEntry`, `MedicineReminderPlan` |
+| **Polymorphism** | Dynamic runtime dispatch via `virtual`/`override`, Interface implementation, Factory pattern | `GetDashboardUrl()` (directs Patient vs Admin to correct portal), `ProcessScan()`, `IRepository<T>`, `IScanProcessor`, `ScanProcessorFactory` |
+| **Abstraction** | Abstract base classes and interfaces enforcing contracts while hiding low-level details | `IEntity`, `IRepository<T>`, `IScanProcessor`, `INotificationService`, `EntityBase`, `UserBase`, `MedicalScanBase` |
+| **Collections & LINQ** | `List<T>`, `Dictionary<K,V>`, `HashSet<T>`, `Queue<T>` with LINQ queries | `MedicalKnowledgeCollection.cs` (fast $O(1)$ medicine/lab lookups), `SupportInquiryQueue.cs` (FIFO support ticket queue), `UserRepository.GetRoleDistribution()` |
+
 ## Viva one-liners
 - Stack: *"ASP.NET Web Forms (.NET 4.7.2) + SQL Server + Tesseract OCR, session auth, custom CSS/vanilla JS, with SMTP mail and CDN libraries for PDF/QR/charts/maps."*
+- OOP Architecture: *"Built with full OOP rigor: EntityBase and UserBase inheritance hierarchies, polymorphic scan processing with ScanProcessorFactory, generic IRepository<T>, and Dictionary/Queue collections with LINQ."*
 - OCR: *"Local Tesseract exe called via Process — no NuGet, no internet; upload never blocked by OCR failure."*
 - Security: *"Parameterized queries throughout, role guards on every page, no silent fallback login."*

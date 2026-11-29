@@ -134,6 +134,19 @@ namespace MedicineAssistAI.Patient
 
                     // 6. Save metadata + OCR text + dosage instructions via parameterized query
                     string dbPath = "~/File Uploading/" + uniqueFileName;
+
+                    // OOP Domain Model & Polymorphic Scan Processing Implementation
+                    var scanModel = new MedicineAssistAI.Models.Scans.MedicineScanRecord
+                    {
+                        UserId = GetCurrentUserID(),
+                        MedicineName = medInfo.CleanDisplayName,
+                        FilePath = dbPath,
+                        RawExtractedText = ocrRaw,
+                        DosageInstruction = medInfo.DosageInstructions,
+                        Manufacturer = medInfo.Manufacturer
+                    };
+                    MedicineAssistAI.Models.Scans.ScanProcessResult oopResult = scanModel.ProcessScan();
+
                     string query = "INSERT INTO MedicineScans (UserID, MedicineName, FilePath, ScanDate, ParsedText, DosageInstruction) VALUES (@UserID, @MedicineName, @FilePath, GETDATE(), @ParsedText, @DosageInstruction)";
 
                     SqlParameter[] parameters = new SqlParameter[]

@@ -74,7 +74,23 @@
     <Content Include="Content\site.css" />
     <Content Include="Content\authenticated.css" />
     <Content Include="Guest\Home.aspx" />
+    <Content Include="Guest\About.aspx" />
+    <Content Include="Guest\Contact.aspx" />
+    <Content Include="Guest\Features.aspx" />
+    <Content Include="Guest\ForgotPassword.aspx" />
+    <Content Include="Guest\HowItWorks.aspx" />
     <Content Include="Guest\Logout.aspx" />
+    <Content Include="Guest\SignIn.aspx" />
+    <Content Include="Guest\SignUp.aspx" />
+    <Content Include="Patient\ChatBot.aspx" />
+    <Content Include="Patient\Dashboard.aspx" />
+    <Content Include="Patient\HealthAnalytics.aspx" />
+    <Content Include="Patient\HealthRecord.aspx" />
+    <Content Include="Patient\MedicineReminder.aspx" />
+    <Content Include="Patient\MedicineScan.aspx" />
+    <Content Include="Patient\NearClinic.aspx" />
+    <Content Include="Patient\Profile.aspx" />
+    <Content Include="Patient\ReportScan.aspx" />
     <Content Include="Admin\Dashboard.aspx" />
     <Content Include="Admin\Profile.aspx" />
     <Content Include="Admin\UserManagement.aspx" />
@@ -87,6 +103,31 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Models\Common\IEntity.cs" />
+    <Compile Include="Models\Common\EntityBase.cs" />
+    <Compile Include="Models\Common\Enums.cs" />
+    <Compile Include="Models\Users\UserBase.cs" />
+    <Compile Include="Models\Users\PatientUser.cs" />
+    <Compile Include="Models\Users\AdminUser.cs" />
+    <Compile Include="Models\Scans\ScanProcessResult.cs" />
+    <Compile Include="Models\Scans\MedicalScanBase.cs" />
+    <Compile Include="Models\Scans\MedicineScanRecord.cs" />
+    <Compile Include="Models\Scans\LabReportScanRecord.cs" />
+    <Compile Include="Models\Clinical\HealthRecordEntry.cs" />
+    <Compile Include="Models\Clinical\MedicineReminderPlan.cs" />
+    <Compile Include="Models\Clinical\DoseLogEntry.cs" />
+    <Compile Include="Models\Clinical\ClinicLocation.cs" />
+    <Compile Include="Models\Clinical\ContactInquiryEntity.cs" />
+    <Compile Include="Services\Interfaces\IRepository.cs" />
+    <Compile Include="Services\Interfaces\IScanProcessor.cs" />
+    <Compile Include="Services\Interfaces\INotificationService.cs" />
+    <Compile Include="Services\Repositories\UserRepository.cs" />
+    <Compile Include="Services\Repositories\MedicineReminderRepository.cs" />
+    <Compile Include="Services\Repositories\HealthRecordRepository.cs" />
+    <Compile Include="Services\Scans\ScanProcessorFactory.cs" />
+    <Compile Include="Services\Collections\MedicalKnowledgeCollection.cs" />
+    <Compile Include="Services\Collections\SupportInquiryQueue.cs" />
+    <Compile Include="Services\Notifications\EmailNotificationService.cs" />
     <Compile Include="Helpers\AdminBasePage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
