@@ -9,10 +9,28 @@ namespace MedicineAssistAI.Guest
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // If user is already logged in, redirect them to the dashboard
-            if (Session["UserID"] != null)
+            // Only redirect on initial GET, never on POST (form submission)
+            if (!IsPostBack)
             {
-                RedirectUserBasedOnRole((Session["Role"] != null ? Session["Role"].ToString() : ""));
+                // If user is already logged in, refresh role directly from database and redirect to matching dashboard
+                if (Session["UserID"] != null)
+                {
+                    int userId;
+                    if (int.TryParse(Session["UserID"].ToString(), out userId))
+                    {
+                        try
+                        {
+                            object dbRole = DBHelper.ExecuteScalar("SELECT Role FROM Users WHERE Id = @Id OR UserID = @Id", new SqlParameter("@Id", userId));
+                            if (dbRole != null && dbRole != DBNull.Value)
+                            {
+                                Session["Role"] = dbRole.ToString().Trim();
+                            }
+                        }
+                        catch { }
+                    }
+
+                    RedirectUserBasedOnRole((Session["Role"] != null ? Session["Role"].ToString() : ""));
+                }
             }
         }
 

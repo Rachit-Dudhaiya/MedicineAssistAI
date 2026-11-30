@@ -361,37 +361,25 @@ BEGIN
     ('Rajibul Islam', 'rajibul@gmail.com', 'password123', '+91 9712334455', 'PATIENT', 0, DATEADD(day, -10, GETDATE()));
 END
 
--- Ensure dudhaiyarachit45@gmail.com with password abc123 is verified and active
+-- Ensure dudhaiyarachit45@gmail.com with password abc123 is verified and active (seed only if not exists)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'dudhaiyarachit45@gmail.com')
 BEGIN
     INSERT INTO [dbo].[Users] ([FullName], [Email], [PasswordHash], [PhoneNumber], [Role], [IsActive], [CreatedAt])
     VALUES ('Rachit Dudhaiya', 'dudhaiyarachit45@gmail.com', 'abc123', '+91 9876543210', 'Admin', 1, GETDATE());
 END
-ELSE
-BEGIN
-    UPDATE [dbo].[Users] SET [PasswordHash] = 'abc123', [Role] = 'Admin', [IsActive] = 1 WHERE [Email] = 'dudhaiyarachit45@gmail.com';
-END
 
--- Ensure kanhaimetaliya2@gmail.com with password abc123 is verified and active
+-- Ensure kanhaimetaliya2@gmail.com with password abc123 is verified and active (seed only if not exists)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'kanhaimetaliya2@gmail.com')
 BEGIN
     INSERT INTO [dbo].[Users] ([FullName], [Email], [PasswordHash], [PhoneNumber], [Role], [IsActive], [CreatedAt])
     VALUES ('Kanhai Metaliya', 'kanhaimetaliya2@gmail.com', 'abc123', '+91 9825123456', 'Patient', 1, GETDATE());
 END
-ELSE
-BEGIN
-    UPDATE [dbo].[Users] SET [PasswordHash] = 'abc123', [IsActive] = 1 WHERE [Email] = 'kanhaimetaliya2@gmail.com';
-END
 
--- Ensure apixgamer40@gmail.com with password abc1234 is verified and active
+-- Ensure apixgamer40@gmail.com with password abc1234 is verified and active (seed only if not exists)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = 'apixgamer40@gmail.com')
 BEGIN
     INSERT INTO [dbo].[Users] ([FullName], [Email], [PasswordHash], [PhoneNumber], [Role], [IsActive], [CreatedAt])
     VALUES ('Patient User', 'apixgamer40@gmail.com', 'abc1234', '+91 9876543210', 'Patient', 1, GETDATE());
-END
-ELSE
-BEGIN
-    UPDATE [dbo].[Users] SET [PasswordHash] = 'abc1234', [Role] = 'Patient', [IsActive] = 1 WHERE [Email] = 'apixgamer40@gmail.com';
 END
 
 -- Seed initial ContactInquiries if table is empty
