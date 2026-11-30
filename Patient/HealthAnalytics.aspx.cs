@@ -50,25 +50,35 @@ namespace MedicineAssistAI.Patient
                     ddlTimeframe.SelectedValue = CurrentTimeframe;
                 }
 
-                // 1. Calculate Date Cutoff
-                DateTime cutoffDate = DateTime.MinValue;
+                // 1. Calculate Date Cutoff (use 1753-01-01 min for SQL Server DATETIME when "all" is chosen)
+                bool filterByDate = true;
+                DateTime cutoffDate = new DateTime(1753, 1, 1);
                 if (CurrentTimeframe == "7")
                     cutoffDate = DateTime.Now.AddDays(-7);
                 else if (CurrentTimeframe == "30")
                     cutoffDate = DateTime.Now.AddDays(-30);
                 else if (CurrentTimeframe == "90")
                     cutoffDate = DateTime.Now.AddDays(-90);
+                else
+                    filterByDate = false;
 
                 // 2. Query Vitals in Timeframe
-                string vitalsQuery = @"
-                    SELECT VitalID, SystolicBP, DiastolicBP, BloodGlucose, WeightKg, HeartRate, MealContext, Notes, RecordedDate 
-                    FROM HealthAnalytics 
-                    WHERE UserID = @UserID AND RecordedDate >= @Cutoff 
-                    ORDER BY RecordedDate ASC";
+                string vitalsQuery = filterByDate
+                    ? @"SELECT VitalID, SystolicBP, DiastolicBP, BloodGlucose, WeightKg, HeartRate, MealContext, Notes, RecordedDate 
+                        FROM HealthAnalytics 
+                        WHERE UserID = @UserID AND RecordedDate >= @Cutoff 
+                        ORDER BY RecordedDate ASC"
+                    : @"SELECT VitalID, SystolicBP, DiastolicBP, BloodGlucose, WeightKg, HeartRate, MealContext, Notes, RecordedDate 
+                        FROM HealthAnalytics 
+                        WHERE UserID = @UserID 
+                        ORDER BY RecordedDate ASC";
 
-                DataTable dtVitals = DBHelper.ExecuteReader(vitalsQuery,
-                    new SqlParameter("@UserID", userId),
-                    new SqlParameter("@Cutoff", cutoffDate));
+                DataTable dtVitals = filterByDate
+                    ? DBHelper.ExecuteReader(vitalsQuery,
+                        new SqlParameter("@UserID", userId),
+                        new SqlParameter("@Cutoff", cutoffDate))
+                    : DBHelper.ExecuteReader(vitalsQuery,
+                        new SqlParameter("@UserID", userId));
 
                 // Also fetch all historical vitals for the table (up to 30 latest)
                 string historyQuery = @"

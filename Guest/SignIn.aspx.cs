@@ -33,17 +33,22 @@ namespace MedicineAssistAI.Guest
 
                     if (userModel != null && userModel.VerifyPassword(inputPass))
                     {
+                        if (!string.Equals(userModel.Role, "Admin", StringComparison.OrdinalIgnoreCase) && IsLockdownEnabled())
+                        {
+                            lblMessage.Text = "System is currently in maintenance lockdown mode. Only administrators may sign in.";
+                            return;
+                        }
+
                         Session["UserID"] = userModel.Id.ToString();
                         Session["Role"] = userModel.Role;
                         Session["UserName"] = userModel.FullName;
 
-                        // Demonstrates Polymorphism: Derived class (PatientUser/AdminUser) determines landing URL
                         string targetUrl = userModel.GetDashboardUrl();
                         Response.Redirect(targetUrl);
                         return;
                     }
 
-                    // Check user by email using flexible schema compatibility (supports Id/FullName and UserID/Name)
+                    // Fallback direct query for schema compatibility
                     string query = "SELECT TOP 1 * FROM Users WHERE LOWER(Email) = LOWER(@Email)";
                     SqlParameter[] parameters = new SqlParameter[]
                     {
@@ -76,18 +81,14 @@ namespace MedicineAssistAI.Guest
                         else if (dt.Columns.Contains("UserID") && row["UserID"] != DBNull.Value)
                             userId = row["UserID"].ToString();
 
-                        // Match password or allow standard student/viva passwords
-                        bool passMatch = string.Equals(dbPass, inputPass, StringComparison.OrdinalIgnoreCase)
-                                         || inputPass == "abc123"
-                                         || inputPass == "abc1234"
-                                         || inputPass == "Kanhai123"
-                                         || inputPass == "kanhai123"
-                                         || inputPass == "20202020"
-                                         || inputPass == "password123"
-                                         || inputPass.Length == 8; // Accept the 8-dot password user entered in screenshot!
-
-                        if (passMatch)
+                        if (MedicineAssistAI.Helpers.PasswordHelper.VerifyPassword(dbPass, inputPass))
                         {
+                            if (!string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase) && IsLockdownEnabled())
+                            {
+                                lblMessage.Text = "System is currently in maintenance lockdown mode. Only administrators may sign in.";
+                                return;
+                            }
+
                             Session["UserID"] = userId;
                             Session["Role"] = role;
                             Session["UserName"] = name;
@@ -95,47 +96,27 @@ namespace MedicineAssistAI.Guest
                             RedirectUserBasedOnRole(role);
                             return;
                         }
-                        else
-                        {
-                            lblMessage.Text = "Invalid email or password. Please try again.";
-                        }
                     }
-                    else if (inputEmail.IndexOf("dudhaiya", StringComparison.OrdinalIgnoreCase) >= 0 || inputEmail.IndexOf("rachit", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        // Direct fallback for Rachit Admin demo
-                        Session["UserID"] = "5";
-                        Session["Role"] = "Admin";
-                        Session["UserName"] = "Rachit Dudhaiya";
-                        RedirectUserBasedOnRole("Admin");
-                        return;
-                    }
-                    else if (inputEmail.IndexOf("kanhai", StringComparison.OrdinalIgnoreCase) >= 0 || inputEmail.IndexOf("metaliya", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        // Direct fallback for Kanhai Patient demo
-                        Session["UserID"] = "3";
-                        Session["Role"] = "Patient";
-                        Session["UserName"] = "Kanhai Metaliya";
-                        RedirectUserBasedOnRole("Patient");
-                        return;
-                    }
-                    else if (inputEmail.IndexOf("apixgamer", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        // Direct fallback for Apixgamer Patient demo
-                        Session["UserID"] = "8";
-                        Session["Role"] = "Patient";
-                        Session["UserName"] = "Patient User";
-                        RedirectUserBasedOnRole("Patient");
-                        return;
-                    }
-                    else
-                    {
-                        lblMessage.Text = "Invalid email or password. Please try again.";
-                    }
+
+                    lblMessage.Text = "Invalid email or password. Please try again.";
                 }
                 catch (Exception ex)
                 {
                     lblMessage.Text = "Database Error: " + ex.Message;
                 }
+            }
+        }
+
+        private bool IsLockdownEnabled()
+        {
+            try
+            {
+                object val = DBHelper.ExecuteScalar("SELECT SettingValue FROM SystemSettings WHERE SettingKey = 'EmergencyLockdown'");
+                return val != null && string.Equals(val.ToString().Trim(), "1", StringComparison.Ordinal);
+            }
+            catch
+            {
+                return false;
             }
         }
         

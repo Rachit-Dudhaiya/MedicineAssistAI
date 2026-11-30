@@ -17,6 +17,7 @@ namespace MedicineAssistAI.Patient
         public string Frequency { get; set; }
         public string Instructions { get; set; }
         public string DurationText { get; set; }
+        public string AlertSubtext { get; set; }
     }
 
     public partial class MedicineReminder : BasePage
@@ -79,18 +80,64 @@ namespace MedicineAssistAI.Patient
                         Dosage = row["Dosage"] != DBNull.Value ? row["Dosage"].ToString() : string.Empty,
                         Frequency = row["Frequency"].ToString(),
                         Instructions = row["Instructions"].ToString(),
-                        DurationText = duration
+                        DurationText = duration,
+                        AlertSubtext = (row["EndDate"] != DBNull.Value)
+                            ? "Ends " + Convert.ToDateTime(row["EndDate"]).ToString("MMM dd, yyyy")
+                            : ((row["ReminderTime"] != DBNull.Value ? row["ReminderTime"].ToString() : "Scheduled") + " • " + row["Frequency"].ToString())
                     };
                     reminderList.Add(item);
                 }
 
                 gvReminders.DataSource = reminderList;
                 gvReminders.DataBind();
+
+                // Bind active schedule alerts (top 3 reminders)
+                var alertList = reminderList.GetRange(0, Math.Min(3, reminderList.Count));
+                rptRefillAlerts.DataSource = alertList;
+                rptRefillAlerts.DataBind();
+                lblNoAlerts.Visible = alertList.Count == 0;
+
+                LoadAdherenceSummary(GetCurrentUserID());
             }
             catch (Exception ex)
             {
                 lblMessage.CssClass = "error";
                 lblMessage.Text = "Failed to load schedule: " + ex.Message;
+            }
+        }
+
+        private void LoadAdherenceSummary(int userId)
+        {
+            try
+            {
+                object totalObj = DBHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM DoseLogs WHERE UserID = @UserID AND TakenAt >= DATEADD(day, -7, GETDATE())",
+                    new SqlParameter("@UserID", userId));
+                object takenObj = DBHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM DoseLogs WHERE UserID = @UserID AND Status = 'Taken' AND TakenAt >= DATEADD(day, -7, GETDATE())",
+                    new SqlParameter("@UserID", userId));
+
+                int total = (totalObj != null && totalObj != DBNull.Value) ? Convert.ToInt32(totalObj) : 0;
+                int taken = (takenObj != null && takenObj != DBNull.Value) ? Convert.ToInt32(takenObj) : 0;
+                int pct = total == 0 ? 0 : (int)Math.Round(taken * 100.0 / total);
+
+                lblAdherencePct.Text = pct + "%";
+                adherenceBar.Style["width"] = pct + "%";
+                lblAdherenceState.Text = total == 0 ? "no logs yet" : (pct >= 80 ? "on track" : "needs focus");
+
+                object daysObj = DBHelper.ExecuteScalar(
+                    "SELECT COUNT(DISTINCT CAST(TakenAt AS DATE)) FROM DoseLogs WHERE UserID = @UserID AND Status = 'Taken' AND TakenAt >= DATEADD(day, -30, GETDATE())",
+                    new SqlParameter("@UserID", userId));
+                int activeDays = (daysObj != null && daysObj != DBNull.Value) ? Convert.ToInt32(daysObj) : 0;
+                lblStreakInfo.Text = activeDays > 0
+                    ? activeDays + (activeDays == 1 ? " Active Day (30d)" : " Active Days (30d)")
+                    : "Log doses on Dashboard to track";
+            }
+            catch
+            {
+                lblAdherencePct.Text = "0%";
+                adherenceBar.Style["width"] = "0%";
+                lblAdherenceState.Text = "unavailable";
             }
         }
 
@@ -161,10 +208,11 @@ namespace MedicineAssistAI.Patient
             try
             {
                 int reminderId = Convert.ToInt32(gvReminders.DataKeys[e.RowIndex].Value);
-                string deleteQuery = "DELETE FROM MedicineReminders WHERE ReminderID = @Id";
+                string deleteQuery = "DELETE FROM MedicineReminders WHERE ReminderID = @Id AND UserID = @UserID";
                 SqlParameter[] parameters = new SqlParameter[]
                 {
-                    new SqlParameter("@Id", reminderId)
+                    new SqlParameter("@Id", reminderId),
+                    new SqlParameter("@UserID", GetCurrentUserID())
                 };
 
                 int rows = DBHelper.ExecuteNonQuery(deleteQuery, parameters);

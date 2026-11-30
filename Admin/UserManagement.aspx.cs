@@ -188,6 +188,7 @@ namespace MedicineAssistAI.Admin
                     string role = ddlNewRole.SelectedValue;
                     string phone = !string.IsNullOrWhiteSpace(txtNewPhone.Text) ? txtNewPhone.Text.Trim() : "";
                     string password = !string.IsNullOrWhiteSpace(txtNewPassword.Text) ? txtNewPassword.Text.Trim() : "password123";
+                    string passwordHash = PasswordHelper.HashPassword(password);
 
                     string insertQuery = @"
 IF COLUMNPROPERTY(OBJECT_ID('Users'), 'Id', 'IsIdentity') = 1
@@ -206,7 +207,7 @@ END";
                     {
                         new SqlParameter("@Name", name),
                         new SqlParameter("@Email", email),
-                        new SqlParameter("@Password", password),
+                        new SqlParameter("@Password", passwordHash),
                         new SqlParameter("@Phone", phone),
                         new SqlParameter("@Role", role)
                     };
@@ -227,6 +228,14 @@ END";
                         lblMessage.CssClass = "alert-warning";
                         lblMessage.Visible = true;
                     }
+                }
+                catch (SqlException sqlEx)
+                {
+                    lblMessage.Text = (sqlEx.Number == 2627 || sqlEx.Number == 2601)
+                        ? "This email address is already registered."
+                        : "Database Error: " + Server.HtmlEncode(sqlEx.Message);
+                    lblMessage.CssClass = "alert-warning";
+                    lblMessage.Visible = true;
                 }
                 catch (Exception ex)
                 {
@@ -281,6 +290,14 @@ WHERE Id = @UserId";
                         lblMessage.CssClass = "alert-warning";
                         lblMessage.Visible = true;
                     }
+                }
+                catch (SqlException sqlEx)
+                {
+                    lblMessage.Text = (sqlEx.Number == 2627 || sqlEx.Number == 2601)
+                        ? "This email address is already used by another account."
+                        : "Database Error: " + Server.HtmlEncode(sqlEx.Message);
+                    lblMessage.CssClass = "alert-warning";
+                    lblMessage.Visible = true;
                 }
                 catch (Exception ex)
                 {
@@ -364,6 +381,10 @@ WHERE Id = @UserId";
                 try
                 {
                     string deleteQuery = @"
+DELETE FROM DoseLogs WHERE UserID = @UserId;
+DELETE FROM FamilyMembers WHERE UserID = @UserId;
+DELETE FROM AdminProfiles WHERE UserID = @UserId;
+DELETE FROM ClinicAppointments WHERE UserID = @UserId;
 DELETE FROM HealthRecords WHERE UserID = @UserId;
 DELETE FROM MedicineReminders WHERE UserID = @UserId;
 DELETE FROM MedicineScans WHERE UserID = @UserId;

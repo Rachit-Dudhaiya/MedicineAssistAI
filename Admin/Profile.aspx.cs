@@ -25,14 +25,17 @@ namespace MedicineAssistAI.Admin
             string name = GetCurrentUserName();
             string email = string.Empty, phone = string.Empty, blood = string.Empty,
                    height = string.Empty, weight = string.Empty, address = string.Empty,
-                   dob = string.Empty, memberSince = string.Empty;
+                   dob = string.Empty, memberSince = string.Empty, badgeId = string.Empty;
 
             try
             {
                 string query = @"SELECT u.FullName, u.Email, u.PhoneNumber, u.CreatedAt,
                                         p.DateOfBirth, p.BloodGroup, p.Address,
-                                        p.HeightCm, p.WeightKg
-                                 FROM Users u LEFT JOIN PatientProfiles p ON p.UserID = u.Id
+                                        p.HeightCm, p.WeightKg,
+                                        a.Department, a.BadgeID, a.SecurityClearance, a.EmergencyEscalationPhone
+                                 FROM Users u
+                                 LEFT JOIN PatientProfiles p ON p.UserID = u.Id
+                                 LEFT JOIN AdminProfiles a ON a.UserID = u.Id
                                  WHERE u.Id = @UserId";
                 DataTable dt = DBHelper.ExecuteReader(query, new SqlParameter("@UserId", userId));
 
@@ -58,6 +61,14 @@ namespace MedicineAssistAI.Admin
                         if (DateTime.TryParse(r["CreatedAt"].ToString(), out c))
                             memberSince = c.ToString("MMM yyyy");
                     }
+
+                    txtAdminDept.Text = Col(r, "Department");
+                    badgeId = Col(r, "BadgeID");
+                    txtAdminBadge.Text = badgeId;
+                    string clearance = Col(r, "SecurityClearance");
+                    if (!string.IsNullOrEmpty(clearance) && ddlClearance.Items.FindByValue(clearance) != null)
+                        ddlClearance.SelectedValue = clearance;
+                    txtAdminEmergency.Text = Col(r, "EmergencyEscalationPhone");
                 }
             }
             catch (Exception ex)
@@ -77,7 +88,7 @@ namespace MedicineAssistAI.Admin
             txtAddress.Text = address;
             txtDOB.Text = dob;
 
-            UpdateProfileDisplay(name, address, blood, height, weight, dob, memberSince);
+            UpdateProfileDisplay(name, address, blood, height, weight, dob, memberSince, badgeId);
         }
 
         protected void btnSaveDetails_Click(object sender, EventArgs e)
@@ -145,22 +156,35 @@ namespace MedicineAssistAI.Admin
 
         protected void btnSaveExtraAdmin_Click(object sender, EventArgs e)
         {
+            int userId = GetCurrentUserID();
             string dept = txtAdminDept.Text.Trim();
             string badge = txtAdminBadge.Text.Trim();
             string clearance = ddlClearance.SelectedValue;
             string emergency = txtAdminEmergency.Text.Trim();
 
-            Session["AdminDept"] = dept;
-            Session["AdminBadge"] = badge;
-            Session["AdminClearance"] = clearance;
-            Session["AdminEmergency"] = emergency;
-
-            if (!string.IsNullOrWhiteSpace(badge))
+            try
             {
-                lblAdminID.Text = badge;
-            }
+                DBHelper.ExecuteNonQuery(
+                    @"IF EXISTS (SELECT 1 FROM AdminProfiles WHERE UserID = @UserID)
+                          UPDATE AdminProfiles SET Department = @Dept, BadgeID = @Badge, SecurityClearance = @Clearance,
+                              EmergencyEscalationPhone = @Emergency, UpdatedAt = GETDATE()
+                          WHERE UserID = @UserID
+                      ELSE
+                          INSERT INTO AdminProfiles (UserID, Department, BadgeID, SecurityClearance, EmergencyEscalationPhone, UpdatedAt)
+                          VALUES (@UserID, @Dept, @Badge, @Clearance, @Emergency, GETDATE())",
+                    new SqlParameter("@UserID", userId),
+                    new SqlParameter("@Dept", NullIfEmpty(dept)),
+                    new SqlParameter("@Badge", NullIfEmpty(badge)),
+                    new SqlParameter("@Clearance", NullIfEmpty(clearance)),
+                    new SqlParameter("@Emergency", NullIfEmpty(emergency)));
 
-            ShowMessage("Supplementary admin details and clinical credentials saved successfully.", true);
+                LoadProfile();
+                ShowMessage("Supplementary admin details and clinical credentials saved to database.", true);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Database Error: " + ex.Message, false);
+            }
         }
 
         private void ShowMessage(string text, bool success)
@@ -170,7 +194,7 @@ namespace MedicineAssistAI.Admin
             lblSaveMessage.Visible = true;
         }
 
-        private void UpdateProfileDisplay(string name, string address, string blood, string height, string weight, string dob, string memberSince)
+        private void UpdateProfileDisplay(string name, string address, string blood, string height, string weight, string dob, string memberSince, string badgeId)
         {
             // Update Avatar & Name
             lblAdminName.Text = string.IsNullOrEmpty(name) ? "Admin User" : name;
@@ -188,7 +212,7 @@ namespace MedicineAssistAI.Admin
             lblAdminMeta.Text = "Age: " + ageText
                 + (string.IsNullOrWhiteSpace(memberSince) ? "" : " &bull; Member since " + memberSince);
             lblLocation.Text = !string.IsNullOrEmpty(address) ? address : "-";
-            lblAdminID.Text = "ADM-" + GetCurrentUserID().ToString("D3");
+            lblAdminID.Text = !string.IsNullOrWhiteSpace(badgeId) ? badgeId : ("ADM-" + GetCurrentUserID().ToString("D3"));
 
             // Update Quick Stats
             lblBloodGroup.Text = !string.IsNullOrEmpty(blood) ? blood : "-";

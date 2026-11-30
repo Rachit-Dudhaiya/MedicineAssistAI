@@ -120,7 +120,7 @@
         </button>
     </div>
 
-    <asp:ValidationSummary ID="valSummary" runat="server" CssClass="error" HeaderText="Please fix the following errors:" />
+    <asp:ValidationSummary ID="valSummary" runat="server" ValidationGroup="AddReminderGroup" CssClass="error" HeaderText="Please fix the following errors:" />
     <asp:Label ID="lblMessage" runat="server"></asp:Label>
 
     <!-- Main Content Grid -->
@@ -200,7 +200,7 @@
                         <asp:BoundField DataField="ReminderTime" HeaderText="Time" />
                         <asp:TemplateField HeaderText="Action">
                             <ItemTemplate>
-                                <asp:LinkButton ID="btnDeleteReminder" runat="server" CommandName="Delete"
+                                <asp:LinkButton ID="btnDeleteReminder" runat="server" CommandName="Delete" CausesValidation="false"
                                     style="color:#ef4444;font-size:12px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:4px;">
                                     <span class="material-symbols-outlined" style="font-size:14px;">delete</span> Delete
                                 </asp:LinkButton>
@@ -217,15 +217,15 @@
             <div class="adherence-card">
                 <div class="adherence-title">Weekly Adherence</div>
                 <div class="adherence-num">
-                    92%
-                    <span class="adherence-sub">on track</span>
+                    <asp:Label ID="lblAdherencePct" runat="server" Text="0%"></asp:Label>
+                    <span class="adherence-sub"><asp:Label ID="lblAdherenceState" runat="server" Text="this week"></asp:Label></span>
                 </div>
                 <div class="progress-bar-wrap">
-                    <div class="progress-bar-fill" style="width: 92%;"></div>
+                    <div id="adherenceBar" runat="server" class="progress-bar-fill" style="width: 0%;"></div>
                 </div>
                 <div class="streak-info">
                     <span class="material-symbols-outlined" style="font-size: 18px;">local_fire_department</span>
-                    <span>14 Day Streak!</span>
+                    <asp:Label ID="lblStreakInfo" runat="server" Text="Log doses to build a streak"></asp:Label>
                 </div>
             </div>
 
@@ -233,24 +233,21 @@
             <div class="refill-card">
                 <div class="refill-header">
                     <span class="material-symbols-outlined" style="font-size: 20px;">warning</span>
-                    Refill Alerts
+                    Active Schedule Alerts
                 </div>
 
-                <div class="refill-item">
-                    <div>
-                        <h4 class="refill-med">Lisinopril</h4>
-                        <p class="refill-days">3 days remaining</p>
-                    </div>
-                    <a href="#" class="refill-link" onclick="showToast('Refill request sent to pharmacy!'); return false;">Request Refill</a>
-                </div>
-
-                <div class="refill-item">
-                    <div>
-                        <h4 class="refill-med">Atorvastatin</h4>
-                        <p class="refill-days">7 days remaining</p>
-                    </div>
-                    <a href="#" class="refill-link" onclick="showToast('Refill request sent to pharmacy!'); return false;">Request Refill</a>
-                </div>
+                <asp:Repeater ID="rptRefillAlerts" runat="server">
+                    <ItemTemplate>
+                        <div class="refill-item">
+                            <div>
+                                <h4 class="refill-med"><%# Server.HtmlEncode(Eval("MedicineName").ToString()) %></h4>
+                                <p class="refill-days"><%# Server.HtmlEncode(Eval("AlertSubtext").ToString()) %></p>
+                            </div>
+                            <a href="#" class="refill-link" onclick="showToast('Refill reminder noted for <%# Server.HtmlEncode(Eval("MedicineName").ToString()).Replace("'", "\\'") %>'); return false;">Request Refill</a>
+                        </div>
+                    </ItemTemplate>
+                </asp:Repeater>
+                <asp:Label ID="lblNoAlerts" runat="server" Visible="false" Text="No active medication alerts." style="font-size:12px;color:#64748b;display:block;"></asp:Label>
             </div>
         </div>
     </div>
@@ -271,7 +268,7 @@
                 <div class="field-group">
                     <label class="field-label">Medicine Name</label>
                     <asp:TextBox ID="txtMedicine" runat="server" CssClass="form-input-custom" placeholder="Start typing medication name..."></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="reqMedicine" runat="server" ControlToValidate="txtMedicine" ErrorMessage="Medicine name is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
+                    <asp:RequiredFieldValidator ID="reqMedicine" runat="server" ControlToValidate="txtMedicine" ValidationGroup="AddReminderGroup" ErrorMessage="Medicine name is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 
                 <!-- Dosage & Frequency -->
@@ -279,7 +276,7 @@
                     <div class="field-group">
                         <label class="field-label">Dosage</label>
                         <asp:TextBox ID="txtDosage" runat="server" CssClass="form-input-custom" placeholder="e.g., 500mg, 1 tablet"></asp:TextBox>
-                        <asp:RequiredFieldValidator ID="reqDosage" runat="server" ControlToValidate="txtDosage" ErrorMessage="Dosage is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
+                        <asp:RequiredFieldValidator ID="reqDosage" runat="server" ControlToValidate="txtDosage" ValidationGroup="AddReminderGroup" ErrorMessage="Dosage is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
                     </div>
 
                     <div class="field-group">
@@ -308,7 +305,7 @@
                 <div class="field-group">
                     <label class="field-label">Reminder Time</label>
                     <asp:TextBox ID="txtTime" runat="server" TextMode="Time" CssClass="form-input-custom"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="reqTime" runat="server" ControlToValidate="txtTime" ErrorMessage="Reminder time is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
+                    <asp:RequiredFieldValidator ID="reqTime" runat="server" ControlToValidate="txtTime" ValidationGroup="AddReminderGroup" ErrorMessage="Reminder time is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
 
                 <!-- Instructions & Duration with Calendar Date Pickers -->
@@ -350,7 +347,7 @@
 
             <div class="modal-footer">
                 <button type="button" class="btn-cancel-modal" onclick="closeModal();">Cancel</button>
-                <asp:Button ID="btnAddReminder" runat="server" Text="Save Reminder" CssClass="btn-save-modal" OnClick="btnAddReminder_Click" />
+                <asp:Button ID="btnAddReminder" runat="server" Text="Save Reminder" CssClass="btn-save-modal" ValidationGroup="AddReminderGroup" OnClick="btnAddReminder_Click" />
             </div>
         </div>
     </div>

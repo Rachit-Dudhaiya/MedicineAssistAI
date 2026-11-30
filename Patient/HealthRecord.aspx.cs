@@ -224,13 +224,13 @@ namespace MedicineAssistAI.Patient
             string userName = GetCurrentUserName();
             string email = Session["UserEmail"] != null ? Session["UserEmail"].ToString().Trim() : "";
             string phone = "";
-            string bloodGroup = "O+ (Positive)";
-            string dobDisplay = "15 Aug 1990 (34 Yrs)";
-            string gender = "Male";
-            string emergency = "Priya (Spouse) • +91 98765 43210";
-            string address = "Flat 402, Greenview Heights, Andheri West, Mumbai, MH";
-            string vitalsDisplay = "172 cm • 70 kg • BMI: 23.7 (Normal)";
-            string allergies = "No Known Drug Allergies (NKDA) • No adverse reaction history";
+            string bloodGroup = "Not specified";
+            string dobDisplay = "Not specified";
+            string gender = "Not specified";
+            string emergency = "Not specified";
+            string address = "Not specified";
+            string vitalsDisplay = "Not specified";
+            string allergies = "No allergies or medical summary recorded";
 
             try
             {

@@ -18,7 +18,7 @@ namespace MedicineAssistAI.Services.Repositories
     {
         public UserBase GetById(int id)
         {
-            string sql = "SELECT TOP 1 * FROM Users WHERE Id = @Id OR UserID = @Id";
+            string sql = "SELECT TOP 1 * FROM Users WHERE Id = @Id";
             DataTable dt = DBHelper.ExecuteReader(sql, new SqlParameter("@Id", id));
             if (dt != null && dt.Rows.Count > 0)
             {
@@ -118,7 +118,7 @@ UPDATE Users
 SET FullName = @FullName, 
     PhoneNumber = @PhoneNumber, 
     IsActive = @IsActive
-WHERE Id = @Id OR UserID = @Id";
+WHERE Id = @Id";
 
             SqlParameter[] parameters = new SqlParameter[]
             {
@@ -133,7 +133,7 @@ WHERE Id = @Id OR UserID = @Id";
 
         public bool Delete(int id)
         {
-            string sql = "DELETE FROM Users WHERE Id = @Id OR UserID = @Id";
+            string sql = "DELETE FROM Users WHERE Id = @Id";
             return DBHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", id)) > 0;
         }
 
@@ -155,7 +155,9 @@ WHERE Id = @Id OR UserID = @Id";
             string email = row.Table.Columns.Contains("Email") ? row["Email"].ToString() : "";
             string passwordHash = row.Table.Columns.Contains("PasswordHash") ? row["PasswordHash"].ToString() : "";
             string phone = row.Table.Columns.Contains("PhoneNumber") ? row["PhoneNumber"].ToString() : (row.Table.Columns.Contains("Phone") ? row["Phone"].ToString() : "");
-            string role = row.Table.Columns.Contains("Role") ? row["Role"].ToString() : "Patient";
+            string role = (row.Table.Columns.Contains("Role") && row["Role"] != DBNull.Value)
+                ? row["Role"].ToString().Trim()
+                : "Patient";
 
             bool isActive = true;
             if (row.Table.Columns.Contains("IsActive") && row["IsActive"] != DBNull.Value)
@@ -166,7 +168,8 @@ WHERE Id = @Id OR UserID = @Id";
                 createdAt = Convert.ToDateTime(row["CreatedAt"]);
 
             // Polymorphic instantiation based on role
-            if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(role, "Administrator", StringComparison.OrdinalIgnoreCase))
             {
                 return new AdminUser(id, email, fullName, passwordHash, phone, createdAt, isActive);
             }

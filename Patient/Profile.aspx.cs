@@ -10,6 +10,7 @@ namespace MedicineAssistAI.Patient
     [Serializable]
     public class FamilyMemberItem
     {
+        public int MemberID { get; set; }
         public string FullName { get; set; }
         public string Relationship { get; set; }
         public string Notes { get; set; }
@@ -145,39 +146,109 @@ namespace MedicineAssistAI.Patient
                 return;
             }
 
-            var list = Session["FamilyMembers"] as List<FamilyMemberItem>;
-            if (list == null) list = new List<FamilyMemberItem>();
-
+            int userId = GetCurrentUserID();
             string rel = ddlFamRelation.SelectedValue;
             string dob = txtFamDOB.Text.Trim();
             string notes = txtFamNotes.Text.Trim();
-            string noteText = (!string.IsNullOrWhiteSpace(dob) ? "DOB: " + dob + " • " : "") + notes;
 
-            list.Add(new FamilyMemberItem
+            try
             {
-                FullName = name,
-                Relationship = rel,
-                Notes = string.IsNullOrWhiteSpace(noteText) ? "General Health Linked" : noteText,
-                Avatar = name.Substring(0, 1).ToUpper()
-            });
+                object dobVal = DBNull.Value;
+                DateTime parsedDob;
+                if (!string.IsNullOrWhiteSpace(dob) && DateTime.TryParse(dob, out parsedDob))
+                {
+                    dobVal = parsedDob;
+                }
 
-            Session["FamilyMembers"] = list;
-            txtFamName.Text = "";
-            txtFamNotes.Text = "";
-            BindFamilyMembers();
+                DBHelper.ExecuteNonQuery(
+                    @"INSERT INTO FamilyMembers (UserID, FullName, Relationship, DateOfBirth, Notes, CreatedAt)
+                      VALUES (@UserID, @FullName, @Relationship, @DOB, @Notes, GETDATE())",
+                    new SqlParameter("@UserID", userId),
+                    new SqlParameter("@FullName", name),
+                    new SqlParameter("@Relationship", rel),
+                    new SqlParameter("@DOB", dobVal),
+                    new SqlParameter("@Notes", string.IsNullOrWhiteSpace(notes) ? (object)DBNull.Value : notes));
 
-            lblMessage.CssClass = "success";
-            lblMessage.Text = "Family member '" + name + "' added successfully to your health passport!";
+                txtFamName.Text = "";
+                txtFamDOB.Text = "";
+                txtFamNotes.Text = "";
+                BindFamilyMembers();
+
+                lblMessage.CssClass = "success";
+                lblMessage.Text = "Family member '" + Server.HtmlEncode(name) + "' saved to your health passport!";
+            }
+            catch (Exception ex)
+            {
+                lblMessage.CssClass = "error";
+                lblMessage.Text = "Could not save family member: " + Server.HtmlEncode(ex.Message);
+            }
+        }
+
+        protected void rptFamilyMembers_ItemCommand(object source, System.Web.UI.WebControls.RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName == "DeleteFamily")
+            {
+                int memberId;
+                if (int.TryParse(Convert.ToString(e.CommandArgument), out memberId))
+                {
+                    try
+                    {
+                        DBHelper.ExecuteNonQuery(
+                            "DELETE FROM FamilyMembers WHERE MemberID = @MemberID AND UserID = @UserID",
+                            new SqlParameter("@MemberID", memberId),
+                            new SqlParameter("@UserID", GetCurrentUserID()));
+                        BindFamilyMembers();
+                        lblMessage.CssClass = "success";
+                        lblMessage.Text = "Family member removed from your health passport.";
+                    }
+                    catch (Exception ex)
+                    {
+                        lblMessage.CssClass = "error";
+                        lblMessage.Text = "Could not remove family member: " + Server.HtmlEncode(ex.Message);
+                    }
+                }
+            }
         }
 
         private void BindFamilyMembers()
         {
-            var list = Session["FamilyMembers"] as List<FamilyMemberItem>;
-            if (list != null)
+            var list = new List<FamilyMemberItem>();
+            try
             {
-                rptFamilyMembers.DataSource = list;
-                rptFamilyMembers.DataBind();
+                DataTable dt = DBHelper.ExecuteReader(
+                    "SELECT MemberID, FullName, Relationship, DateOfBirth, Notes FROM FamilyMembers WHERE UserID = @UserID ORDER BY CreatedAt DESC",
+                    new SqlParameter("@UserID", GetCurrentUserID()));
+
+                foreach (DataRow r in dt.Rows)
+                {
+                    string name = r["FullName"] != DBNull.Value ? r["FullName"].ToString().Trim() : "";
+                    string rel = r["Relationship"] != DBNull.Value ? r["Relationship"].ToString().Trim() : "Relative";
+                    string dobStr = "";
+                    if (r["DateOfBirth"] != DBNull.Value)
+                    {
+                        DateTime d;
+                        if (DateTime.TryParse(r["DateOfBirth"].ToString(), out d))
+                            dobStr = "DOB: " + d.ToString("yyyy-MM-dd");
+                    }
+                    string notes = r["Notes"] != DBNull.Value ? r["Notes"].ToString().Trim() : "";
+                    string combined = !string.IsNullOrEmpty(dobStr) && !string.IsNullOrEmpty(notes)
+                        ? dobStr + " • " + notes
+                        : (!string.IsNullOrEmpty(dobStr) ? dobStr : (!string.IsNullOrEmpty(notes) ? notes : "General Health Linked"));
+
+                    list.Add(new FamilyMemberItem
+                    {
+                        MemberID = Convert.ToInt32(r["MemberID"]),
+                        FullName = name,
+                        Relationship = rel,
+                        Notes = combined,
+                        Avatar = string.IsNullOrEmpty(name) ? "F" : name.Substring(0, 1).ToUpper()
+                    });
+                }
             }
+            catch { }
+
+            rptFamilyMembers.DataSource = list;
+            rptFamilyMembers.DataBind();
         }
 
         protected void btnUpdate_Click(object sender, EventArgs e)

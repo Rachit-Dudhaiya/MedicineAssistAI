@@ -97,6 +97,9 @@ namespace MedicineAssistAI.Patient
 
                     if (!analysis.IsValidReport)
                     {
+                        // Remove invalid upload so server storage does not accumulate non-medical files
+                        try { if (File.Exists(savePath)) File.Delete(savePath); } catch { }
+
                         // File does not contain medical laboratory content
                         pnlScanAlert.Visible = true;
                         pnlScanAlert.CssClass = "scan-alert-error";
@@ -227,6 +230,7 @@ namespace MedicineAssistAI.Patient
                 if (dt.Rows.Count > 0)
                 {
                     string repName = dt.Rows[0]["ReportName"].ToString();
+                    string filePath = dt.Rows[0]["FilePath"] != DBNull.Value ? dt.Rows[0]["FilePath"].ToString() : "";
                     string metricsRaw = dt.Rows[0]["ExtractedMetrics"] != DBNull.Value ? dt.Rows[0]["ExtractedMetrics"].ToString() : "";
                     DateTime scanDate = dt.Rows[0]["ScanDate"] != DBNull.Value ? Convert.ToDateTime(dt.Rows[0]["ScanDate"]) : DateTime.Now;
 
@@ -240,6 +244,30 @@ namespace MedicineAssistAI.Patient
                     lblAlertMessage.Text = "Displaying analysis for saved report: " + repName + " (scanned on " + scanDate.ToString("dd MMM yyyy, hh:mm tt") + ").";
 
                     DisplayAnalysisResult(analysis);
+
+                    if (!string.IsNullOrWhiteSpace(filePath))
+                    {
+                        try
+                        {
+                            string physicalPath = Server.MapPath(filePath);
+                            if (File.Exists(physicalPath))
+                            {
+                                ShowFilePreview(filePath, Path.GetExtension(filePath));
+                            }
+                            else
+                            {
+                                pnlFilePreview.Visible = false;
+                            }
+                        }
+                        catch
+                        {
+                            pnlFilePreview.Visible = false;
+                        }
+                    }
+                    else
+                    {
+                        pnlFilePreview.Visible = false;
+                    }
                 }
                 else
                 {

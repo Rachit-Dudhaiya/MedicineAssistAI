@@ -708,12 +708,12 @@
                     <button type="button" class="btn-primary btn-sm" onclick="openAdminExtraModal();" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;border:none;background:#0b63e5;color:#ffffff;">
                         <span class="material-symbols-outlined" style="font-size:16px;">badge</span> Supplementary Details
                     </button>
-                    <asp:Button ID="btnSaveDetails" runat="server" Text="Save Details" CssClass="btn-secondary btn-sm"
+                    <asp:Button ID="btnSaveDetails" runat="server" Text="Save Details" ValidationGroup="AdminProfileGroup" CssClass="btn-secondary btn-sm"
                         OnClick="btnSaveDetails_Click" />
                 </div>
             </div>
 
-            <asp:ValidationSummary ID="vsSummary" runat="server" CssClass="alert-warning" DisplayMode="BulletList"
+            <asp:ValidationSummary ID="vsSummary" runat="server" ValidationGroup="AdminProfileGroup" CssClass="alert-warning" DisplayMode="BulletList"
                 HeaderText="Please fix the following errors:" style="margin-bottom:16px;" />
             <asp:Label ID="lblSaveMessage" runat="server" Visible="false" CssClass="alert-success"
                 style="display:block;margin-bottom:16px;"></asp:Label>
@@ -723,7 +723,7 @@
                     <label class="form-label">Full Name</label>
                     <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" placeholder="Your full name">
                     </asp:TextBox>
-                    <asp:RequiredFieldValidator ID="rfvFullName" runat="server" ControlToValidate="txtFullName"
+                    <asp:RequiredFieldValidator ID="rfvFullName" runat="server" ControlToValidate="txtFullName" ValidationGroup="AdminProfileGroup"
                         ErrorMessage="Full Name is required." CssClass="validation-error" Display="Dynamic">
                     </asp:RequiredFieldValidator>
                 </div>
@@ -738,10 +738,10 @@
                     <label class="form-label">Email Address</label>
                     <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" placeholder="your@example.com"
                         TextMode="Email"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail"
+                    <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="AdminProfileGroup"
                         ErrorMessage="Email is required." CssClass="validation-error" Display="Dynamic">
                     </asp:RequiredFieldValidator>
-                    <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtEmail"
+                    <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="AdminProfileGroup"
                         ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*"
                         ErrorMessage="Enter a valid email address." CssClass="validation-error" Display="Dynamic">
                     </asp:RegularExpressionValidator>
@@ -1054,7 +1054,7 @@
                 </div>
                 <div style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:12px;">
                     <button type="button" onclick="closeAdminExtraModal();" style="background:#ffffff;border:1px solid #cbd5e1;color:#475569;padding:9px 18px;border-radius:10px;font-weight:700;cursor:pointer;">Cancel</button>
-                    <asp:Button ID="btnSaveExtraAdmin" runat="server" Text="Save Supplementary Details" OnClick="btnSaveExtraAdmin_Click" style="background:#0b63e5;color:#ffffff;border:none;padding:9px 22px;border-radius:10px;font-weight:700;cursor:pointer;" />
+                    <asp:Button ID="btnSaveExtraAdmin" runat="server" Text="Save Supplementary Details" CausesValidation="false" OnClick="btnSaveExtraAdmin_Click" style="background:#0b63e5;color:#ffffff;border:none;padding:9px 22px;border-radius:10px;font-weight:700;cursor:pointer;" />
                 </div>
             </div>
         </div>

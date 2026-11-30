@@ -661,7 +661,7 @@
             </div>
 
             <div class="logs-footer">
-                <div>Showing 4 of 2,451 records processed today</div>
+                <div><asp:Label ID="lblLogsCount" runat="server" Text="Showing 0 scan records"></asp:Label></div>
                 <div class="pagination-btns">
                     <button type="button" class="page-arrow-btn">&lt;</button>
                     <button type="button" class="page-arrow-btn">&gt;</button>

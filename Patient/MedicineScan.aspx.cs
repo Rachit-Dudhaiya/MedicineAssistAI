@@ -72,7 +72,7 @@ namespace MedicineAssistAI.Patient
                         if (candidates.Count > 0)
                             detectedName = candidates[0];
                     }
-                    catch (Exception ocrEx)
+                    catch (Exception)
                     {
                         ocrRaw = string.Empty;
                     }
@@ -290,7 +290,7 @@ namespace MedicineAssistAI.Patient
             try
             {
                 string query = @"INSERT INTO MedicineReminders 
-                                (UserID, MedicineName, Dosage, ReminderTime, Frequency, StartDate, IsActive, CreatedDate) 
+                                (UserID, MedicineName, Dosage, ReminderTime, Frequency, StartDate, IsActive, CreatedAt) 
                                 VALUES (@UserID, @MedicineName, @Dosage, @ReminderTime, @Frequency, @StartDate, 1, GETDATE())";
 
                 SqlParameter[] parameters = new SqlParameter[]

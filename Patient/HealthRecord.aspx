@@ -818,10 +818,17 @@
                                     </div>
 
                                     <div>
-                                        <%# (bool)Eval("CanDelete")
-                                            ? "<asp:LinkButton ID='btnDelRecord' runat='server' CommandName='DeleteRecord' CommandArgument='" + Eval("RecordID") + "' CssClass='btn-del-record'><span class='material-symbols-outlined' style='font-size:14px;'>delete</span> Delete</asp:LinkButton>"
-                                            : "<a href='ReportScan.aspx' style='font-size:11px;color:#0b63e5;text-decoration:none;font-weight:700;'>Scan Details &rsaquo;</a>"
-                                        %>
+                                        <asp:LinkButton ID="btnDelRecord" runat="server" CommandName="DeleteRecord"
+                                            CommandArgument='<%# Eval("RecordID") %>'
+                                            Visible='<%# (bool)Eval("CanDelete") %>'
+                                            CausesValidation="false"
+                                            CssClass="btn-del-record">
+                                            <span class="material-symbols-outlined" style="font-size:14px;">delete</span> Delete
+                                        </asp:LinkButton>
+                                        <asp:HyperLink ID="lnkScanDetails" runat="server"
+                                            NavigateUrl='<%# "ReportScan.aspx?reportId=" + Eval("RecordID") %>'
+                                            Visible='<%# !(bool)Eval("CanDelete") %>'
+                                            style="font-size:11px;color:#0b63e5;text-decoration:none;font-weight:700;">Scan Details &rsaquo;</asp:HyperLink>
                                     </div>
                                 </div>
                             </div>

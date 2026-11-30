@@ -28,5 +28,14 @@ namespace MedicineAssistAI
 
             return string.Empty;
         }
+
+        public string GetAdminUserName()
+        {
+            if (Session["UserName"] != null && !string.IsNullOrWhiteSpace(Session["UserName"].ToString()))
+            {
+                return Session["UserName"].ToString();
+            }
+            return "Admin User";
+        }
     }
 }

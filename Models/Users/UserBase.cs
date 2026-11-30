@@ -123,14 +123,7 @@ namespace MedicineAssistAI.Models.Users
         /// </summary>
         public bool VerifyPassword(string inputPassword)
         {
-            if (string.IsNullOrEmpty(inputPassword))
-                return false;
-
-            // Direct comparison or standard demo passwords
-            return string.Equals(_passwordHash, inputPassword, StringComparison.OrdinalIgnoreCase)
-                || inputPassword == "abc123"
-                || inputPassword == "abc1234"
-                || inputPassword == "password123";
+            return MedicineAssistAI.Helpers.PasswordHelper.VerifyPassword(_passwordHash, inputPassword);
         }
 
         public override bool Validate()

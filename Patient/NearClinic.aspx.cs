@@ -1,5 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
+using System.Globalization;
+using System.Text;
+using System.Web.Script.Serialization;
+using System.Web.UI.WebControls;
 using MedicineAssistAI.Data;
 using MedicineAssistAI.Helpers;
 
@@ -68,26 +74,80 @@ namespace MedicineAssistAI.Patient
                                         Address, 
                                         Phone, 
                                         DistanceKM, 
+                                        Latitude,
+                                        Longitude,
                                         ISNULL(OperatingHours, '09:00 AM - 09:00 PM') as OperatingHours 
                                  FROM Clinics 
                                  WHERE DistanceKM <= 50.0 
                                  ORDER BY DistanceKM ASC";
                 DataTable dt = DBHelper.ExecuteReader(query, null);
 
+                lblFacilityCount.Text = string.Format("Found {0} verified {1} within 50 km", dt.Rows.Count, dt.Rows.Count == 1 ? "facility" : "facilities");
+
                 if (dt.Rows.Count > 0)
                 {
                     rptClinics.DataSource = dt;
                     rptClinics.DataBind();
                     divEmpty.Visible = false;
+
+                    var markerObjs = new List<object>();
+                    double baseLat = 22.3039;
+                    double baseLng = 70.8022;
+                    for (int i = 0; i < dt.Rows.Count; i++)
+                    {
+                        DataRow r = dt.Rows[i];
+                        double lat = (r["Latitude"] != DBNull.Value) ? Convert.ToDouble(r["Latitude"], CultureInfo.InvariantCulture) : (baseLat + ((i % 4) - 1.5) * 0.012);
+                        double lng = (r["Longitude"] != DBNull.Value) ? Convert.ToDouble(r["Longitude"], CultureInfo.InvariantCulture) : (baseLng + ((i % 3) - 1.0) * 0.014);
+                        markerObjs.Add(new
+                        {
+                            name = r["ClinicName"].ToString(),
+                            dist = Convert.ToString(r["DistanceKM"], CultureInfo.InvariantCulture),
+                            hours = r["OperatingHours"].ToString(),
+                            lat = lat,
+                            lng = lng
+                        });
+                    }
+                    var ser = new JavaScriptSerializer();
+                    litMapMarkersScript.Text = "<script>window.clinicMarkerData = " + ser.Serialize(markerObjs) + ";</script>";
                 }
                 else
                 {
                     divEmpty.Visible = true;
+                    litMapMarkersScript.Text = "<script>window.clinicMarkerData = [];</script>";
                 }
             }
             catch (Exception ex)
             {
                 lblMessage.Text = "Database Error: " + ex.Message;
+            }
+        }
+
+        protected void rptClinics_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName == "BookAppt")
+            {
+                string raw = Convert.ToString(e.CommandArgument) ?? "";
+                string[] parts = raw.Split('|');
+                string clinicName = parts.Length > 0 ? parts[0].Trim() : "Clinic";
+                string address = parts.Length > 1 ? parts[1].Trim() : "";
+
+                try
+                {
+                    DBHelper.ExecuteNonQuery(
+                        "INSERT INTO ClinicAppointments (UserID, ClinicName, Address, Status, RequestedAt) VALUES (@UserID, @ClinicName, @Address, 'Requested', GETDATE())",
+                        new SqlParameter("@UserID", GetCurrentUserID()),
+                        new SqlParameter("@ClinicName", clinicName),
+                        new SqlParameter("@Address", address));
+
+                    lblMessage.Style["color"] = "#16a34a";
+                    lblMessage.Text = "Appointment request saved for " + Server.HtmlEncode(clinicName) + "!";
+                    LoadClinics();
+                }
+                catch (Exception ex)
+                {
+                    lblMessage.Style["color"] = "#dc2626";
+                    lblMessage.Text = "Could not save appointment request: " + Server.HtmlEncode(ex.Message);
+                }
             }
         }
     }

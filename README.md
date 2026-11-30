@@ -6,13 +6,13 @@
 
 [![Framework](https://img.shields.io/badge/.NET%20Framework-v4.7.2-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![C#](https://img.shields.io/badge/C%23-ASP.NET%20Web%20Forms-239120?style=for-the-badge&logo=c-sharp&logoColor=white)](https://docs.microsoft.com/en-us/aspnet/)
-[![Database](https://img.shields.io/badge/Database-MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Database](https://img.shields.io/badge/Database-SQL%20Server%20%2F%20LocalDB-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/en-us/sql-server)
 [![IDE](https://img.shields.io/badge/IDE-Visual%20Studio-5C2D91?style=for-the-badge&logo=visual-studio&logoColor=white)](https://visualstudio.microsoft.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.style=for-the-badge?style=for-the-badge)](#license)
 
 <br />
 
-> **MedicineAssist AI** is a comprehensive, intelligent healthcare assistance web application designed to bridge the gap between patients, medical data, and clinical insights. Built with **ASP.NET Framework Web Forms**, **C#**, and **MySQL**, it provides AI-driven medicine identification, lab report scanning, health analytics, smart medication reminders, and administrative management.
+> **MedicineAssist AI** is a comprehensive, intelligent healthcare assistance web application designed to bridge the gap between patients, medical data, and clinical insights. Built with **ASP.NET Framework Web Forms**, **C#**, **SQL Server / LocalDB**, and **local Tesseract OCR**, it provides offline medicine identification, lab report scanning, health analytics, smart medication reminders, and administrative management.
 
 <br />
 
@@ -194,7 +194,7 @@ flowchart TD
 
 * **Frontend & UI**: ASP.NET Web Forms controls (`.aspx`), HTML5, CSS3, JavaScript, Web Forms Master Pages (`Site.Master`, `Site1.Master`).
 * **Backend Core**: C# (.NET Framework 4.7.2), Code-behind (`.aspx.cs`).
-* **Database**: MySQL Server with parameterized ADO.NET query execution.
+* **Database**: SQL Server / LocalDB (`System.Data.SqlClient`) with parameterized ADO.NET query execution.
 * **Validation**: ASP.NET Web Forms validation suite (`RequiredFieldValidator`, `RegularExpressionValidator`, `CompareValidator`, `CustomValidator`, `ValidationSummary`).
 * **IDE & Server**: Visual Studio 2022 / IIS Express.
 
@@ -232,7 +232,7 @@ MedicineAssistAI/
 Ensure you have the following installed on your machine:
 1. **[Visual Studio 2019 / 2022](https://visualstudio.microsoft.com/)** with `.NET Desktop Development` and `ASP.NET and web development` workloads.
 2. **[.NET Framework 4.7.2 SDK](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net472)**.
-3. **[MySQL Server 8.0+](https://dev.mysql.com/downloads/mysql/)** & **MySQL Workbench**.
+3. **[SQL Server Express LocalDB](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-express-localdb)** (included with Visual Studio) and **[Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki)** for local scanning.
 
 ### Installation & Setup
 
@@ -243,21 +243,15 @@ Ensure you have the following installed on your machine:
    ```
 
 2. **Database Setup**
-   * Open MySQL Workbench or MySQL Command Line.
-   * Create the project database:
-     ```sql
-     CREATE DATABASE MedicineAssistDB;
-     ```
-   * Execute your database initialization scripts (tables for Users, Reminders, HealthRecords, Clinics, Contacts).
+   * `Data/DBHelper.cs` automatically initializes tables and seed data on first run, or you can run `Database_Setup.sql` / `App_Data/schema_sqlserver.sql` in SQL Server Management Studio / LocalDB.
 
 3. **Configure Database Connection**
-   * Open `Web.config` in Visual Studio.
-   * Update the connection string with your local MySQL credentials:
+   * Open `Web.config` in Visual Studio and verify the `SqlConnection` string:
      ```xml
      <connectionStrings>
-       <add name="MedicineAssistDB" 
-            connectionString="Server=localhost;Database=MedicineAssistDB;Uid=root;Pwd=your_password;" 
-            providerName="MySql.Data.MySqlClient" />
+       <add name="SqlConnection"
+            connectionString="Server=(localdb)\mssqllocaldb;Database=MedicineAssist;Trusted_Connection=True;Connect Timeout=30;"
+            providerName="System.Data.SqlClient" />
      </connectionStrings>
      ```
 
@@ -273,7 +267,7 @@ Ensure you have the following installed on your machine:
 
 ## 🔒 Security & Validation
 
-* **Parameterized MySQL Queries**: Prevents SQL Injection vulnerabilities across all form inputs and data adapters.
+* **Parameterized SQL Queries**: Prevents SQL Injection vulnerabilities across all form inputs and data adapters.
 * **Server-Side Validation Guard**: Every form submission evaluates `Page.IsValid` in the code-behind before executing business logic or database operations.
 * **Input Validation Controls**: Built-in ASP.NET controls enforce regex pattern matching, required fields, and type constraints on the client and server.
 * **Master Page Architecture**: Uniform layout enforcement and clean separation between Public and Authenticated sessions.

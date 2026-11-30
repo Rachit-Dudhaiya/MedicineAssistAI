@@ -175,7 +175,7 @@
         <a href="ReportScan.aspx" class="scanner-tab">Report Scanner</a>
     </div>
 
-    <asp:ValidationSummary ID="valSummary" runat="server" CssClass="error" HeaderText="Please fix the following errors:" />
+    <asp:ValidationSummary ID="valSummary" runat="server" ValidationGroup="ScanMedGroup" CssClass="error" HeaderText="Please fix the following errors:" />
     <asp:Label ID="lblMessage" runat="server"></asp:Label>
 
     <!-- Main Content Grid -->
@@ -247,11 +247,11 @@
                 <div style="max-width: 320px; margin: 16px auto 0; text-align: left;">
                     <div style="margin-bottom: 16px;">
                         <asp:FileUpload ID="fileUploadMedicine" runat="server" style="display:none;" />
-                        <asp:RequiredFieldValidator ID="reqFile" runat="server" ControlToValidate="fileUploadMedicine" ErrorMessage="Please select a file to upload." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
-                        <asp:CustomValidator ID="cvFile" runat="server" ControlToValidate="fileUploadMedicine" ErrorMessage="Invalid file type. Only .jpg, .jpeg, and .png are allowed." CssClass="error" Display="Dynamic" OnServerValidate="cvFile_ServerValidate"></asp:CustomValidator>
+                        <asp:RequiredFieldValidator ID="reqFile" runat="server" ControlToValidate="fileUploadMedicine" ValidationGroup="ScanMedGroup" ErrorMessage="Please select a file to upload." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
+                        <asp:CustomValidator ID="cvFile" runat="server" ControlToValidate="fileUploadMedicine" ValidationGroup="ScanMedGroup" ErrorMessage="Invalid file type. Only .jpg, .jpeg, and .png are allowed." CssClass="error" Display="Dynamic" OnServerValidate="cvFile_ServerValidate"></asp:CustomValidator>
                     </div>
 
-                    <asp:Button ID="btnScan" runat="server" Text="Upload & Scan Medicine" CssClass="btn-add-medicine" OnClick="btnScan_Click" />
+                    <asp:Button ID="btnScan" runat="server" Text="Upload & Scan Medicine" CssClass="btn-add-medicine" ValidationGroup="ScanMedGroup" OnClick="btnScan_Click" />
                 </div>
             </div>
         </div>
@@ -381,7 +381,7 @@
             <asp:HiddenField ID="hdnScannedMedName" runat="server" />
             <asp:HiddenField ID="hdnScannedDose" runat="server" />
 
-            <asp:Button ID="btnAddCabinet" runat="server" CssClass="btn-add-medicine" Text="Add to My Medicines" OnClick="btnAddCabinet_Click" />
+            <asp:Button ID="btnAddCabinet" runat="server" CssClass="btn-add-medicine" Text="Add to My Medicines" CausesValidation="false" OnClick="btnAddCabinet_Click" />
             <asp:Label ID="lblCabinetFeedback" runat="server" Visible="false"></asp:Label>
         </div>
     </div>

@@ -84,11 +84,11 @@ namespace MedicineAssistAI.Guest
                     }
 
                     // Generate cryptographically secure 6-digit OTP code (100000 - 999999)
-                    Random rnd = new Random();
-                    string otpCode = rnd.Next(100000, 1000000).ToString("D6");
+                    string otpCode = GenerateSecureOtp();
 
                     Session["ResetEmail"] = email;
                     Session["ResetOTP"] = otpCode;
+                    Session["ResetOTPAttempts"] = 0;
                     Session["ResetExpiry"] = DateTime.Now.AddMinutes(10);
                     Session["ResetFullName"] = fullName;
 
@@ -114,11 +114,8 @@ namespace MedicineAssistAI.Guest
                     }
                     else
                     {
-                        // User-friendly message without technical exception text
-                        string friendlyMsg = "We have sent a 6-digit verification code to " + email 
-                            + ". Please check your inbox (and spam folder). "
-                            + "(Tip: If testing locally or offline, your code is also saved in App_Data/Email_Dispatch_Log.txt)";
-                        ShowMessage(friendlyMsg, "status-success");
+                        string friendlyMsg = "Could not send verification email to " + email + ". Please verify SMTP configuration (Web.config or SMTP_PASSWORD environment variable) and try again.";
+                        ShowMessage(friendlyMsg, "status-error");
                     }
                 }
                 else
@@ -153,6 +150,7 @@ namespace MedicineAssistAI.Guest
                 
                 // Invalidate OTP so it cannot be reused
                 Session.Remove("ResetOTP");
+                Session.Remove("ResetOTPAttempts");
 
                 ShowMessage("OTP code verified successfully! Please configure your new password below.", "status-success");
 
@@ -163,7 +161,22 @@ namespace MedicineAssistAI.Guest
             }
             else
             {
-                ShowMessage("Invalid OTP code. Please enter the correct 6-digit verification code sent to your email.", "status-error");
+                int attempts = (Session["ResetOTPAttempts"] is int) ? (int)Session["ResetOTPAttempts"] + 1 : 1;
+                Session["ResetOTPAttempts"] = attempts;
+
+                if (attempts >= 5)
+                {
+                    Session.Remove("ResetOTP");
+                    Session.Remove("ResetExpiry");
+                    Session.Remove("ResetOTPAttempts");
+                    ShowMessage("Too many invalid OTP attempts. Please request a new verification code.", "status-error");
+                    pnlStep1.Visible = true;
+                    pnlStep2.Visible = false;
+                    pnlStep3.Visible = false;
+                    return;
+                }
+
+                ShowMessage("Invalid OTP code (" + attempts + "/5 attempts). Please enter the correct 6-digit verification code.", "status-error");
             }
         }
 
@@ -208,7 +221,7 @@ namespace MedicineAssistAI.Guest
                 object currentHashObj = DBHelper.ExecuteScalar(checkQuery, checkParams);
                 string currentPassword = currentHashObj != null ? currentHashObj.ToString() : string.Empty;
 
-                if (!string.IsNullOrEmpty(currentPassword) && string.Equals(newPass, currentPassword, StringComparison.Ordinal))
+                if (!string.IsNullOrEmpty(currentPassword) && PasswordHelper.VerifyPassword(currentPassword, newPass))
                 {
                     ShowMessage("New and old password are the same. Please try using a different new password.", "status-error");
                     return;
@@ -222,10 +235,11 @@ namespace MedicineAssistAI.Guest
 
             try
             {
+                string hashedNewPass = PasswordHelper.HashPassword(newPass);
                 string query = "UPDATE Users SET PasswordHash = @Password WHERE Email = @Email";
                 SqlParameter[] parameters = new SqlParameter[]
                 {
-                    new SqlParameter("@Password", newPass),
+                    new SqlParameter("@Password", hashedNewPass),
                     new SqlParameter("@Email", email)
                 };
 
@@ -256,6 +270,17 @@ namespace MedicineAssistAI.Guest
             {
                 ShowMessage("Database Error: " + ex.Message, "status-error");
             }
+        }
+
+        private static string GenerateSecureOtp()
+        {
+            byte[] bytes = new byte[4];
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(bytes);
+            }
+            uint num = BitConverter.ToUInt32(bytes, 0) % 900000u + 100000u;
+            return num.ToString("D6");
         }
 
         private void ShowMessage(string text, string alertClass)

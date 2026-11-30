@@ -183,8 +183,69 @@ BEGIN
         [Dosage] VARCHAR(50) NULL,
         [Frequency] VARCHAR(50) NULL,
         [ReminderTime] VARCHAR(50) NOT NULL,
+        [Instructions] VARCHAR(100) NULL,
+        [StartDate] DATE NULL,
+        [EndDate] DATE NULL,
         [IsActive] BIT NOT NULL DEFAULT 1,
         [CreatedAt] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[MedicineReminders]') AND name = 'StartDate')
+    ALTER TABLE [dbo].[MedicineReminders] ADD [StartDate] DATE NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[MedicineReminders]') AND name = 'EndDate')
+    ALTER TABLE [dbo].[MedicineReminders] ADD [EndDate] DATE NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[MedicineReminders]') AND name = 'Instructions')
+    ALTER TABLE [dbo].[MedicineReminders] ADD [Instructions] VARCHAR(100) NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'FamilyMembers')
+BEGIN
+    CREATE TABLE [dbo].[FamilyMembers]
+    (
+        [MemberID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        [UserID] INT NOT NULL,
+        [FullName] VARCHAR(100) NOT NULL,
+        [Relationship] VARCHAR(50) NOT NULL,
+        [DateOfBirth] DATE NULL,
+        [Notes] NVARCHAR(500) NULL,
+        [CreatedAt] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'AdminProfiles')
+BEGIN
+    CREATE TABLE [dbo].[AdminProfiles]
+    (
+        [AdminProfileID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        [UserID] INT NOT NULL UNIQUE,
+        [Department] VARCHAR(150) NULL,
+        [BadgeID] VARCHAR(50) NULL,
+        [SecurityClearance] VARCHAR(50) NULL,
+        [EmergencyEscalationPhone] VARCHAR(30) NULL,
+        [UpdatedAt] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ClinicAppointments')
+BEGIN
+    CREATE TABLE [dbo].[ClinicAppointments]
+    (
+        [AppointmentID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        [UserID] INT NOT NULL,
+        [ClinicName] VARCHAR(150) NOT NULL,
+        [Address] NVARCHAR(255) NULL,
+        [Status] VARCHAR(50) NOT NULL DEFAULT 'Requested',
+        [RequestedAt] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'SystemSettings')
+BEGIN
+    CREATE TABLE [dbo].[SystemSettings]
+    (
+        [SettingKey] VARCHAR(100) NOT NULL PRIMARY KEY,
+        [SettingValue] NVARCHAR(MAX) NULL,
+        [UpdatedAt] DATETIME NOT NULL DEFAULT GETDATE()
     );
 END
 
@@ -308,7 +369,7 @@ BEGIN
 END
 ELSE
 BEGIN
-    UPDATE [dbo].[Users] SET [PasswordHash] = 'abc123', [IsActive] = 1 WHERE [Email] = 'dudhaiyarachit45@gmail.com';
+    UPDATE [dbo].[Users] SET [PasswordHash] = 'abc123', [Role] = 'Admin', [IsActive] = 1 WHERE [Email] = 'dudhaiyarachit45@gmail.com';
 END
 
 -- Ensure kanhaimetaliya2@gmail.com with password abc123 is verified and active

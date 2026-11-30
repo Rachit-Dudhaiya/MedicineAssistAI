@@ -80,7 +80,7 @@
     <div class="clinic-header-row">
         <div>
             <h1 class="clinic-page-title">Nearby Clinics</h1>
-            <p class="clinic-page-sub">Found 12 facilities in your area</p>
+            <p class="clinic-page-sub"><asp:Label ID="lblFacilityCount" runat="server" Text="Loading facilities..."></asp:Label></p>
         </div>
 
         <button type="button" class="btn-use-location" onclick="getLocation();">
@@ -90,14 +90,12 @@
     </div>
 
     <!-- Filters Bar -->
-    <div class="filters-bar">
-        <a href="javascript:void(0);" class="filter-pill active">
-            <span>Open Now</span>
-            <span class="material-symbols-outlined" style="font-size: 14px; font-weight: 700; vertical-align: middle;">close</span>
-        </a>
-        <a href="javascript:void(0);" class="filter-pill">Accepting New</a>
-        <a href="javascript:void(0);" class="filter-pill">Specialty <span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle;">expand_more</span></a>
-        <a href="javascript:void(0);" class="filter-pill">Wait Time <span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle;">expand_more</span></a>
+    <div class="filters-bar" id="clinicFilterBar">
+        <a href="javascript:void(0);" class="filter-pill active" data-filter="all" onclick="filterClinics('all', this);">All Facilities</a>
+        <a href="javascript:void(0);" class="filter-pill" data-filter="hospital" onclick="filterClinics('hospital', this);">Hospitals</a>
+        <a href="javascript:void(0);" class="filter-pill" data-filter="clinic" onclick="filterClinics('clinic', this);">Clinics</a>
+        <a href="javascript:void(0);" class="filter-pill" data-filter="pharmacy" onclick="filterClinics('pharmacy', this);">Pharmacies</a>
+        <a href="javascript:void(0);" class="filter-pill" data-filter="24/7" onclick="filterClinics('24/7', this);">Open 24/7</a>
     </div>
 
     <asp:Label ID="lblMessage" runat="server" CssClass="error" Style="color: #dc2626; font-weight: bold; margin-bottom: 16px; display: block;"></asp:Label>
@@ -107,30 +105,30 @@
         <!-- Left: Clinic Cards -->
         <div class="clinic-cards-list">
             <!-- ASP.NET Repeater for Dynamic Database Data -->
-            <asp:Repeater ID="rptClinics" runat="server">
+            <asp:Repeater ID="rptClinics" runat="server" OnItemCommand="rptClinics_ItemCommand">
                 <ItemTemplate>
-                    <div class="clinic-card">
+                    <div class="clinic-card" data-category='<%# Eval("Category").ToString().ToLowerInvariant() %>' data-hours='<%# Eval("OperatingHours").ToString().ToLowerInvariant() %>'>
                         <div class="card-top">
                             <div>
-                                <h3 class="clinic-name"><%# Eval("ClinicName") %></h3>
+                                <h3 class="clinic-name"><%# Server.HtmlEncode(Eval("ClinicName").ToString()) %></h3>
                                 <div style="display:inline-block;margin-top:4px;">
-                                    <span class="badge-open" style="background:#eff6ff;color:#0b63e5;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;"><%# Eval("Category").ToString().ToUpper() %></span>
+                                    <span class="badge-open" style="background:#eff6ff;color:#0b63e5;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;"><%# Server.HtmlEncode(Eval("Category").ToString().ToUpper()) %></span>
                                 </div>
                             </div>
                             <div style="text-align: right;">
                                 <span class="clinic-dist" style="font-size:14px;font-weight:800;color:#0b63e5;"><%# Eval("DistanceKM") %> km</span>
-                                <div style="margin-top: 2px;"><span class="badge-open">OPEN NOW</span></div>
+                                <div style="margin-top: 2px;"><span class="badge-open">OPEN</span></div>
                             </div>
                         </div>
-                        <div class="clinic-specs" style="margin-top:8px;"><%# Eval("Address") %> &bull; <%# Eval("OperatingHours") %></div>
+                        <div class="clinic-specs" style="margin-top:8px;"><%# Server.HtmlEncode(Eval("Address").ToString()) %> &bull; <%# Server.HtmlEncode(Eval("OperatingHours").ToString()) %></div>
 
                         <div class="card-actions" style="margin-top:14px;">
-                            <button type="button" class="btn-book" onclick="showToast('Scheduling appointment at <%# Eval("ClinicName") %>');">Book Appt</button>
+                            <asp:LinkButton ID="btnBookAppt" runat="server" CssClass="btn-book" CommandName="BookAppt" CommandArgument='<%# Eval("ClinicName") + "|" + Eval("Address") %>' CausesValidation="false">Book Appt</asp:LinkButton>
                             <a href='https://www.google.com/maps/search/?api=1&query=<%# Server.UrlEncode(Eval("ClinicName").ToString() + " " + Eval("Address").ToString()) %>' target="_blank" class="btn-dir">
                                 <span class="material-symbols-outlined" style="font-size: 16px;">explore</span>
                                 <span>Directions</span>
                             </a>
-                            <a href='tel:<%# Eval("Phone") %>' class="btn-phone" title='Call <%# Eval("Phone") %>'>
+                            <a href='tel:<%# Server.HtmlEncode(Eval("Phone").ToString()) %>' class="btn-phone" title='Call <%# Server.HtmlEncode(Eval("Phone").ToString()) %>'>
                                 <span class="material-symbols-outlined" style="font-size: 18px;">call</span>
                             </a>
                         </div>
@@ -159,31 +157,63 @@
 
     <!-- Leaflet Map JS Script -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <asp:Literal ID="litMapMarkersScript" runat="server"></asp:Literal>
     <script>
+        var clinicMapInstance = null;
         document.addEventListener('DOMContentLoaded', function () {
-            // Initialize map centered at Rajkot/City center coordinates
-            var map = L.map('clinicMap').setView([22.3039, 70.8022], 13);
+            var markers = window.clinicMarkerData || [];
+            var centerLat = markers.length > 0 ? markers[0].lat : 22.3039;
+            var centerLng = markers.length > 0 ? markers[0].lng : 70.8022;
+
+            clinicMapInstance = L.map('clinicMap').setView([centerLat, centerLng], 12);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '&copy; OpenStreetMap contributors'
-            }).addTo(map);
+            }).addTo(clinicMapInstance);
 
-            // Add pins for clinics
-            var marker1 = L.marker([22.3080, 70.8000]).addTo(map)
-                .bindPopup('<b>City Health Urgent Care</b><br>1.2 mi &bull; High Availability')
-                .openPopup();
-
-            var marker2 = L.marker([22.2950, 70.8150]).addTo(map)
-                .bindPopup('<b>Metro Pediatrics Clinic</b><br>2.4 mi &bull; Moderate');
-
-            var marker3 = L.marker([22.2850, 70.7900]).addTo(map)
-                .bindPopup('<b>Westside General Hospital</b><br>5.1 mi &bull; Closed');
+            markers.forEach(function (c, idx) {
+                var m = L.marker([c.lat, c.lng]).addTo(clinicMapInstance)
+                    .bindPopup('<b>' + c.name + '</b><br>' + c.dist + ' km &bull; ' + c.hours);
+                if (idx === 0) m.openPopup();
+            });
         });
+
+        function filterClinics(filterType, btn) {
+            document.querySelectorAll('#clinicFilterBar .filter-pill').forEach(function (p) {
+                p.classList.remove('active');
+            });
+            if (btn) btn.classList.add('active');
+
+            var cards = document.querySelectorAll('.clinic-card');
+            var visibleCount = 0;
+            cards.forEach(function (card) {
+                var cat = (card.getAttribute('data-category') || '').toLowerCase();
+                var hours = (card.getAttribute('data-hours') || '').toLowerCase();
+                var match = false;
+                if (filterType === 'all') match = true;
+                else if (filterType === '24/7') match = (hours.indexOf('24/7') >= 0 || hours.indexOf('24 hours') >= 0);
+                else match = (cat.indexOf(filterType) >= 0);
+
+                card.style.display = match ? '' : 'none';
+                if (match) visibleCount++;
+            });
+
+            var emptyEl = document.getElementById('<%= divEmpty.ClientID %>');
+            if (emptyEl) emptyEl.style.display = (visibleCount === 0) ? 'block' : 'none';
+        }
 
         function getLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(function (position) {
-                    showToast("Location updated: Lat " + position.coords.latitude.toFixed(4) + ", Lon " + position.coords.longitude.toFixed(4));
+                    var lat = position.coords.latitude;
+                    var lng = position.coords.longitude;
+                    if (clinicMapInstance) {
+                        clinicMapInstance.setView([lat, lng], 13);
+                        L.marker([lat, lng]).addTo(clinicMapInstance).bindPopup('<b>Your Current Location</b>').openPopup();
+                    }
+                    showToast("Map centered on your location (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")");
+                }, function () {
+                    showToast("Unable to retrieve your location. Please allow location access.");
                 });
             } else {
                 showToast("Geolocation is not supported by this browser.");

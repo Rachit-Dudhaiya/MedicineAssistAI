@@ -195,11 +195,14 @@ namespace MedicineAssistAI.Helpers
                 }
 
                 string logPath = Path.Combine(logDir, "Email_Dispatch_Log.txt");
+                string maskedOtp = !string.IsNullOrEmpty(otpCode) && otpCode.Length >= 2
+                    ? new string('*', otpCode.Length - 2) + otpCode.Substring(otpCode.Length - 2)
+                    : "******";
                 string logEntry = string.Format(
                     "[{0:yyyy-MM-dd HH:mm:ss}] Recipient: {1} | OTP: {2} | Success: {3} | Details: {4}{5}",
                     DateTime.Now,
                     toEmail,
-                    otpCode,
+                    maskedOtp,
                     success ? "YES" : "NO",
                     details,
                     Environment.NewLine

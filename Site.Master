@@ -99,18 +99,18 @@
                     <!-- Top Search -->
                     <div class="auth-search-wrap" style="margin:0 12px;">
                         <span class="material-symbols-outlined auth-search-icon" style="font-size:20px;">search</span>
-                        <input type="text" class="auth-search-input header-search-rounded" placeholder="Search medical records, symptoms..." />
+                        <input type="text" id="patientTopSearch" class="auth-search-input header-search-rounded" placeholder="Search medical records, medicines, clinics..." />
                     </div>
 
                     <!-- Right Icons + User -->
                     <div class="auth-topbar-actions">
-                        <button type="button" class="topbar-icon-btn" title="Notifications">
+                        <button type="button" id="patientNotifyBtn" class="topbar-icon-btn" title="Reminders & Notifications">
                             <span class="material-symbols-outlined" style="font-size:22px;">notifications</span>
                         </button>
-                        <button type="button" class="topbar-icon-btn" title="Theme">
+                        <button type="button" id="patientThemeBtn" class="topbar-icon-btn" title="Toggle Theme">
                             <span class="material-symbols-outlined" style="font-size:22px;">dark_mode</span>
                         </button>
-                        <button type="button" class="topbar-icon-btn" title="Calendar">
+                        <button type="button" id="patientCalBtn" class="topbar-icon-btn" title="Medicine Schedule">
                             <span class="material-symbols-outlined" style="font-size:22px;">calendar_month</span>
                         </button>
 
@@ -366,6 +366,39 @@
                     }
                 }
             });
+
+            // Patient topbar interactive controls
+            var pSearch = document.getElementById('patientTopSearch');
+            if (pSearch) {
+                pSearch.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        var q = pSearch.value.trim().toLowerCase();
+                        if (!q) return;
+                        if (q.indexOf('clinic') >= 0 || q.indexOf('hospital') >= 0) window.location.href = '<%= ResolveUrl("~/Patient/NearClinic.aspx") %>';
+                        else if (q.indexOf('remind') >= 0 || q.indexOf('dose') >= 0) window.location.href = '<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>';
+                        else if (q.indexOf('report') >= 0 || q.indexOf('lab') >= 0) window.location.href = '<%= ResolveUrl("~/Patient/ReportScan.aspx") %>';
+                        else if (q.indexOf('med') >= 0 || q.indexOf('scan') >= 0) window.location.href = '<%= ResolveUrl("~/Patient/MedicineScan.aspx") %>';
+                        else if (q.indexOf('analytic') >= 0 || q.indexOf('bp') >= 0 || q.indexOf('glucose') >= 0) window.location.href = '<%= ResolveUrl("~/Patient/HealthAnalytics.aspx") %>';
+                        else if (q.indexOf('chat') >= 0 || q.indexOf('symptom') >= 0) window.location.href = '<%= ResolveUrl("~/Patient/ChatBot.aspx") %>';
+                        else window.location.href = '<%= ResolveUrl("~/Patient/HealthRecord.aspx") %>';
+                    }
+                });
+            }
+            var pNotify = document.getElementById('patientNotifyBtn');
+            if (pNotify) pNotify.addEventListener('click', function () { window.location.href = '<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>'; });
+            var pCal = document.getElementById('patientCalBtn');
+            if (pCal) pCal.addEventListener('click', function () { window.location.href = '<%= ResolveUrl("~/Patient/MedicineReminder.aspx") %>'; });
+            var pTheme = document.getElementById('patientThemeBtn');
+            if (pTheme) {
+                if (localStorage.getItem('medassist_theme') === 'dark') document.body.style.filter = 'invert(0.92) hue-rotate(180deg)';
+                pTheme.addEventListener('click', function () {
+                    var dark = localStorage.getItem('medassist_theme') === 'dark';
+                    localStorage.setItem('medassist_theme', dark ? 'light' : 'dark');
+                    document.body.style.filter = dark ? '' : 'invert(0.92) hue-rotate(180deg)';
+                    showToast(dark ? 'Light theme active' : 'Dark theme active');
+                });
+            }
 
             // Auto-dismiss alert notifications after 4 seconds
             setTimeout(function () {

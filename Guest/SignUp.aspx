@@ -120,10 +120,7 @@
                     <asp:CompareValidator ID="cmpPassword" runat="server" ControlToValidate="txtConfirmPassword" ControlToCompare="txtPassword" ErrorMessage="Passwords do not match." CssClass="error-msg" Display="Dynamic"></asp:CompareValidator>
                 </div>
 
-                <div class="auth-row-options">
-                    <label class="auth-checkbox-label">
-                        <input type="checkbox" checked="checked" /> Remember Me
-                    </label>
+                <div class="auth-row-options" style="justify-content:flex-end;">
                     <a href="ForgotPassword.aspx" class="auth-link-forgot">Forgot Password?</a>
                 </div>
 

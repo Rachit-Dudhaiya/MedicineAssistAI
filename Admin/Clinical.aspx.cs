@@ -32,52 +32,96 @@ namespace MedicineAssistAI.Admin
 
             try
             {
-                // Query real scans and diagnostic records from database
-                string query = @"SELECT TOP 10 r.ScanDate, r.UserID, r.ReportName, ISNULL(r.ReportType, 'Diagnostic') as ReportType, 
-                                        ISNULL(r.ExtractedMetrics, 'AI Summary Verified') as ExtractedMetrics
-                                 FROM ReportScans r 
-                                 ORDER BY r.ScanDate DESC";
+                string query = @"SELECT TOP 15 ScanDate, UserID, ItemName, Category, SummaryText
+                                 FROM (
+                                     SELECT r.ScanDate, r.UserID, r.ReportName AS ItemName, ISNULL(r.ReportType, 'Lab Report') AS Category,
+                                            ISNULL(r.ExtractedMetrics, 'Extracted Report Text') AS SummaryText
+                                     FROM ReportScans r
+                                     UNION ALL
+                                     SELECT m.ScanDate, m.UserID, ISNULL(m.MedicineName, 'Medicine Scan') AS ItemName, 'Pharmacy OCR' AS Category,
+                                            ISNULL(m.DosageInstruction, 'Dosage Analyzed') AS SummaryText
+                                     FROM MedicineScans m
+                                 ) AS Combined
+                                 ORDER BY ScanDate DESC";
                 DataTable dt = MedicineAssistAI.Data.DBHelper.ExecuteReader(query, null);
                 foreach (DataRow row in dt.Rows)
                 {
                     DateTime dtScan = Convert.ToDateTime(row["ScanDate"]);
                     int uId = Convert.ToInt32(row["UserID"]);
-                    string reportName = row["ReportName"].ToString();
-                    string metrics = row["ExtractedMetrics"].ToString();
-                    if (metrics.Length > 28) metrics = metrics.Substring(0, 25) + "...";
+                    string itemName = row["ItemName"].ToString();
+                    string summary = row["SummaryText"].ToString().Replace("\r", " ").Replace("\n", " ").Trim();
+                    if (summary.Length > 36) summary = summary.Substring(0, 33) + "...";
 
                     logs.Add(new AnalysisLogItem
                     {
-                        Timestamp = dtScan.ToString("HH:mm:ss"),
+                        Timestamp = dtScan.ToString("dd MMM HH:mm"),
                         PatientID = "#PX-" + uId.ToString("D4"),
-                        Specialty = row["ReportType"].ToString(),
-                        AISuggestion = reportName,
-                        GroundTruth = metrics,
-                        Confidence = "98.5%",
+                        Specialty = row["Category"].ToString(),
+                        AISuggestion = itemName,
+                        GroundTruth = string.IsNullOrWhiteSpace(summary) ? "OCR Recorded" : summary,
+                        Confidence = "OCR Local",
                         Status = "Matched"
                     });
                 }
             }
-            catch { }
-
-            // Ensure baseline clinical benchmarks are always available
-            if (logs.Count < 4)
+            catch (Exception ex)
             {
-                logs.Add(new AnalysisLogItem { Timestamp = "14:22:15", PatientID = "#PX-9921", Specialty = "Cardiology", AISuggestion = "Atrial Fibrillation", GroundTruth = "Atrial Fibrillation", Confidence = "99.8%", Status = "Matched" });
-                logs.Add(new AnalysisLogItem { Timestamp = "14:18:42", PatientID = "#PX-8812", Specialty = "Oncology", AISuggestion = "Benign Cyst", GroundTruth = "Benign Cyst", Confidence = "94.2%", Status = "Matched" });
-                logs.Add(new AnalysisLogItem { Timestamp = "14:15:01", PatientID = "#PX-7110", Specialty = "Neurology", AISuggestion = "Ischemic Stroke", GroundTruth = "TIA (Minor)", Confidence = "82.1%", Status = "Review Required" });
-                logs.Add(new AnalysisLogItem { Timestamp = "14:02:55", PatientID = "#PX-9005", Specialty = "Radiology", AISuggestion = "Pneumonia", GroundTruth = "Pneumonia", Confidence = "97.5%", Status = "Matched" });
+                lblMessage.Text = "Could not load clinical scan logs: " + Server.HtmlEncode(ex.Message);
+                lblMessage.CssClass = "alert-warning";
+                lblMessage.Visible = true;
             }
 
             rptLogs.DataSource = logs;
             rptLogs.DataBind();
+            lblLogsCount.Text = logs.Count == 0
+                ? "No OCR medicine or lab report scans recorded yet."
+                : string.Format("Showing {0} latest database scan {1}", logs.Count, logs.Count == 1 ? "record" : "records");
         }
 
         protected void btnViewReport_Click(object sender, EventArgs e)
         {
-            lblMessage.Text = "Detailed AI performance benchmark report requested.";
-            lblMessage.CssClass = "alert-info";
-            lblMessage.Visible = true;
+            try
+            {
+                DataTable dt = MedicineAssistAI.Data.DBHelper.ExecuteReader(
+                    @"SELECT 'LabReport' AS ScanKind, ReportID AS ID, UserID, ReportName AS Title, ISNULL(ReportType, 'Diagnostic') AS Category, ScanDate
+                      FROM ReportScans
+                      UNION ALL
+                      SELECT 'Medicine' AS ScanKind, ScanID AS ID, UserID, ISNULL(MedicineName, 'Unknown') AS Title, 'Pharmacy OCR' AS Category, ScanDate
+                      FROM MedicineScans
+                      ORDER BY ScanDate DESC", null);
+
+                Response.Clear();
+                Response.Buffer = true;
+                Response.AddHeader("content-disposition", "attachment;filename=Clinical_Scan_Audit_Report.csv");
+                Response.Charset = "utf-8";
+                Response.ContentType = "text/csv";
+
+                var sb = new System.Text.StringBuilder();
+                sb.AppendLine("ScanKind,ID,UserID,Title,Category,ScanDate");
+                foreach (DataRow r in dt.Rows)
+                {
+                    sb.AppendLine(string.Format("\"{0}\",{1},{2},\"{3}\",\"{4}\",\"{5}\"",
+                        r["ScanKind"],
+                        r["ID"],
+                        r["UserID"],
+                        r["Title"].ToString().Replace("\"", "\"\""),
+                        r["Category"].ToString().Replace("\"", "\"\""),
+                        Convert.ToDateTime(r["ScanDate"]).ToString("yyyy-MM-dd HH:mm:ss")));
+                }
+
+                Response.Output.Write(sb.ToString());
+                Response.Flush();
+                Response.End();
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+            }
+            catch (Exception ex)
+            {
+                lblMessage.Text = "Report Export Error: " + Server.HtmlEncode(ex.Message);
+                lblMessage.CssClass = "alert-warning";
+                lblMessage.Visible = true;
+            }
         }
 
         public string GetConfidenceBadgeClass(string confidence)

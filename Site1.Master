@@ -85,26 +85,26 @@
                 <!-- Search Input -->
                 <div class="auth-search-wrap">
                     <span class="material-symbols-outlined auth-search-icon" style="font-size:18px;">search</span>
-                    <input type="text" class="auth-search-input header-search-rounded" placeholder="Search system resources..." />
+                    <input type="text" id="adminTopSearch" class="auth-search-input header-search-rounded" placeholder="Search users, inquiries, clinical..." />
                 </div>
 
                 <!-- Header Actions & Admin User -->
                 <div class="auth-topbar-actions">
-                    <button type="button" class="topbar-icon-btn" title="Notifications">
+                    <button type="button" id="adminNotifyBtn" class="topbar-icon-btn" title="Notifications">
                         <span class="material-symbols-outlined" style="font-size:20px;">notifications</span>
                     </button>
-                    <button type="button" class="topbar-icon-btn" title="Calendar">
+                    <button type="button" id="adminCalBtn" class="topbar-icon-btn" title="Clinical Logs">
                         <span class="material-symbols-outlined" style="font-size:20px;">calendar_month</span>
                     </button>
-                    <button type="button" class="topbar-icon-btn" title="Theme">
+                    <button type="button" id="adminThemeBtn" class="topbar-icon-btn" title="Toggle Theme">
                         <span class="material-symbols-outlined" style="font-size:20px;">dark_mode</span>
                     </button>
                     
                     <div class="header-v-divider"></div>
 
                     <a href='<%= ResolveUrl("~/Admin/Profile.aspx") %>' class="topbar-user" title="Admin Profile">
-                        <span class="topbar-user-name">Admin User</span>
-                        <div class="topbar-avatar">A</div>
+                        <span class="topbar-user-name"><%= Server.HtmlEncode(GetAdminUserName()) %></span>
+                        <div class="topbar-avatar"><%= Server.HtmlEncode(GetAdminUserName().Substring(0, 1).ToUpper()) %></div>
                     </a>
                 </div>
             </div>
@@ -246,6 +246,36 @@
                         adminBackdrop.classList.remove('show');
                     });
                 }
+            }
+
+            // Admin topbar interactive controls
+            var adminSearch = document.getElementById('adminTopSearch');
+            if (adminSearch) {
+                adminSearch.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        var q = adminSearch.value.trim().toLowerCase();
+                        if (!q) return;
+                        if (q.indexOf('contact') >= 0 || q.indexOf('inquir') >= 0) window.location.href = '<%= ResolveUrl("~/Admin/ContactManagement.aspx") %>';
+                        else if (q.indexOf('clin') >= 0 || q.indexOf('scan') >= 0) window.location.href = '<%= ResolveUrl("~/Admin/Clinical.aspx") %>';
+                        else if (q.indexOf('prof') >= 0) window.location.href = '<%= ResolveUrl("~/Admin/Profile.aspx") %>';
+                        else window.location.href = '<%= ResolveUrl("~/Admin/UserManagement.aspx") %>';
+                    }
+                });
+            }
+            var adminNotify = document.getElementById('adminNotifyBtn');
+            if (adminNotify) adminNotify.addEventListener('click', function () { window.location.href = '<%= ResolveUrl("~/Admin/ContactManagement.aspx") %>'; });
+            var adminCal = document.getElementById('adminCalBtn');
+            if (adminCal) adminCal.addEventListener('click', function () { window.location.href = '<%= ResolveUrl("~/Admin/Clinical.aspx") %>'; });
+            var adminTheme = document.getElementById('adminThemeBtn');
+            if (adminTheme) {
+                if (localStorage.getItem('medassist_theme') === 'dark') document.body.style.filter = 'invert(0.92) hue-rotate(180deg)';
+                adminTheme.addEventListener('click', function () {
+                    var dark = localStorage.getItem('medassist_theme') === 'dark';
+                    localStorage.setItem('medassist_theme', dark ? 'light' : 'dark');
+                    document.body.style.filter = dark ? '' : 'invert(0.92) hue-rotate(180deg)';
+                    showToast(dark ? 'Light theme active' : 'Dark theme active');
+                });
             }
 
             // Auto-dismiss alert notifications after 4 seconds

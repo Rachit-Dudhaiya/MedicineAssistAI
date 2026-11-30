@@ -393,7 +393,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <asp:ValidationSummary ID="valSummary" runat="server" CssClass="error" HeaderText="Please fix the following errors:" />
+    <asp:ValidationSummary ID="valSummary" runat="server" ValidationGroup="PatientProfileGroup" CssClass="error" HeaderText="Please fix the following errors:" />
     <asp:Label ID="lblMessage" runat="server"></asp:Label>
 
     <div class="profile-page-grid">
@@ -416,7 +416,7 @@
                             <span><span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle; color: #0b63e5;">verified_user</span> ID: <asp:Label ID="lblHeroID" runat="server" Text="-"></asp:Label></span>
                             <asp:Panel ID="pnlStatusBadge" runat="server" style="display:inline-flex;align-items:center;gap:6px;">
                                 <asp:Label ID="lblAccountStatus" runat="server" style="padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:#ecfdf5;color:#16a34a;" Text="Active"></asp:Label>
-                                <asp:Button ID="btnVerifyEmail" runat="server" Text="Verify Email" OnClick="btnVerifyEmail_Click" style="background:#eff6ff;color:#0b63e5;border:1px solid #bfdbfe;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;" />
+                                <asp:Button ID="btnVerifyEmail" runat="server" Text="Verify Email" CausesValidation="false" OnClick="btnVerifyEmail_Click" style="background:#eff6ff;color:#0b63e5;border:1px solid #bfdbfe;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;" />
                             </asp:Panel>
                         </div>
                     </div>
@@ -580,14 +580,14 @@
                     <span class="material-symbols-outlined" style="color:#0b63e5;">person</span>
                     Profile & Personal Information
                 </h3>
-                <asp:Button ID="btnUpdate" runat="server" Text="Save Details" CssClass="btn-save-details" OnClick="btnUpdate_Click" />
+                <asp:Button ID="btnUpdate" runat="server" Text="Save Details" ValidationGroup="PatientProfileGroup" CssClass="btn-save-details" OnClick="btnUpdate_Click" />
             </div>
 
             <div class="form-grid-2">
                 <div>
                     <label class="field-lbl">Full Name</label>
                     <asp:TextBox ID="txtName" runat="server" CssClass="input-pill"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtName" ErrorMessage="Name is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
+                    <asp:RequiredFieldValidator ID="reqName" runat="server" ControlToValidate="txtName" ValidationGroup="PatientProfileGroup" ErrorMessage="Name is required." CssClass="error" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
                 <div>
                     <label class="field-lbl">Date of Birth</label>
@@ -738,27 +738,30 @@
                 </div>
 
                 <!-- Dynamic Extra Family Members -->
-                <asp:Repeater ID="rptFamilyMembers" runat="server">
+                <asp:Repeater ID="rptFamilyMembers" runat="server" OnItemCommand="rptFamilyMembers_ItemCommand">
                     <ItemTemplate>
                         <div class="family-member-card">
                             <div>
                                 <div class="family-avatar-header">
                                     <div class="fam-avatar-img" style="background:#0284c7;"><%# Eval("Avatar") %></div>
-                                    <div>
-                                        <h4 class="fam-name"><%# Eval("FullName") %></h4>
-                                        <span class="badge-relation" style="background:#eff6ff;color:#0b63e5;"><%# Eval("Relationship").ToString().ToUpper() %></span>
+                                    <div style="flex:1;">
+                                        <h4 class="fam-name"><%# Server.HtmlEncode(Eval("FullName").ToString()) %></h4>
+                                        <span class="badge-relation" style="background:#eff6ff;color:#0b63e5;"><%# Server.HtmlEncode(Eval("Relationship").ToString().ToUpper()) %></span>
                                     </div>
+                                    <asp:LinkButton ID="btnRemoveFamily" runat="server" CommandName="DeleteFamily" CommandArgument='<%# Eval("MemberID") %>' CausesValidation="false" title="Remove member" style="color:#94a3b8;text-decoration:none;">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                    </asp:LinkButton>
                                 </div>
                                 <div class="fam-status-row">
                                     <span style="color:#64748b;">DOB / Condition</span>
-                                    <span style="font-weight:700;color:#0f172a;"><%# Eval("Notes") %></span>
+                                    <span style="font-weight:700;color:#0f172a;"><%# Server.HtmlEncode(Eval("Notes").ToString()) %></span>
                                 </div>
                                 <div class="fam-status-row">
                                     <span style="color:#64748b;">Record Status</span>
                                     <span style="font-weight:700;color:#16a34a;">Linked</span>
                                 </div>
                             </div>
-                            <a href="#" class="btn-switch-profile" onclick="showToast('Active profile set to <%# Eval("FullName") %>'); return false;">Switch to Profile</a>
+                            <a href="#" class="btn-switch-profile" onclick="showToast('Active profile set to <%# Server.HtmlEncode(Eval("FullName").ToString()).Replace("'", "\\'") %>'); return false;">Switch to Profile</a>
                         </div>
                     </ItemTemplate>
                 </asp:Repeater>
@@ -813,7 +816,7 @@
             </div>
             <div style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:12px;">
                 <button type="button" onclick="closeFamilyModal();" style="background:#ffffff;border:1px solid #cbd5e1;color:#475569;padding:9px 18px;border-radius:10px;font-weight:700;cursor:pointer;">Cancel</button>
-                <asp:Button ID="btnSaveFamilyMember" runat="server" Text="Save Member" OnClick="btnSaveFamilyMember_Click" style="background:#0b63e5;color:#ffffff;border:none;padding:9px 22px;border-radius:10px;font-weight:700;cursor:pointer;" />
+                <asp:Button ID="btnSaveFamilyMember" runat="server" Text="Save Member" CausesValidation="false" OnClick="btnSaveFamilyMember_Click" style="background:#0b63e5;color:#ffffff;border:none;padding:9px 22px;border-radius:10px;font-weight:700;cursor:pointer;" />
             </div>
         </div>
     </div>

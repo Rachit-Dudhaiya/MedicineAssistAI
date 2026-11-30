@@ -7,6 +7,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -132,6 +133,14 @@ namespace MedicineAssistAI.Helpers
             if (!isImage && !isPdf)
                 throw new InvalidOperationException("OCR supports JPG, PNG, TIF, BMP and PDF files only.");
 
+            if (isPdf)
+            {
+                string pdfText = ExtractTextFromPdf(filePath);
+                if (string.IsNullOrWhiteSpace(pdfText))
+                    throw new InvalidOperationException("No text could be read from this PDF. Tesseract cannot OCR scanned/image-only PDFs directly—please upload it as JPG or PNG (or use a text-based PDF).");
+                return pdfText;
+            }
+
             string exe = GetTesseractExePath();
             string lang = GetTesseractLanguage();
             int psm = GetTesseractPsm();
@@ -179,9 +188,6 @@ namespace MedicineAssistAI.Helpers
                     catch { }
                 }
 
-                if (isPdf && string.IsNullOrWhiteSpace(output))
-                    throw new InvalidOperationException("No text could be read from this PDF. If it is a scanned physical report, please upload it as JPG/PNG (or a text-based PDF).");
-
                 return output ?? string.Empty;
             }
             finally
@@ -192,6 +198,160 @@ namespace MedicineAssistAI.Helpers
                     try { File.Delete(tempPreprocessed); } catch { }
                 }
             }
+        }
+
+        /// <summary>
+        /// Pure-.NET extractor for text-based PDFs (handles uncompressed and FlateDecode content streams
+        /// without external libraries or APIs). Returns empty string for scanned image-only PDFs.
+        /// </summary>
+        private static string ExtractTextFromPdf(string pdfPath)
+        {
+            byte[] bytes = File.ReadAllBytes(pdfPath);
+            string latin1 = Encoding.GetEncoding("ISO-8859-1").GetString(bytes);
+            StringBuilder extracted = new StringBuilder();
+
+            MatchCollection streamMatches = Regex.Matches(latin1, @"stream\r?\n(.*?)\r?\nendstream", RegexOptions.Singleline);
+            foreach (Match m in streamMatches)
+            {
+                int startIdx = m.Groups[1].Index;
+                int length = m.Groups[1].Length;
+                if (length <= 0) continue;
+
+                string headerWindow = latin1.Substring(Math.Max(0, m.Index - 200), Math.Min(200, m.Index));
+                bool isFlate = headerWindow.IndexOf("/FlateDecode", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                string contentText = null;
+                if (isFlate)
+                {
+                    contentText = TryDecompressPdfStream(bytes, startIdx, length);
+                }
+                else
+                {
+                    contentText = m.Groups[1].Value;
+                }
+
+                if (!string.IsNullOrEmpty(contentText))
+                {
+                    ExtractPdfTextOperators(contentText, extracted);
+                }
+            }
+
+            if (extracted.Length == 0)
+            {
+                // Fallback for simple uncompressed PDFs without strict newline delimiters
+                ExtractPdfTextOperators(latin1, extracted);
+            }
+
+            return extracted.ToString().Trim();
+        }
+
+        private static string TryDecompressPdfStream(byte[] pdfBytes, int offset, int length)
+        {
+            try
+            {
+                if (offset + length > pdfBytes.Length || length < 2) return null;
+                // zlib header is 2 bytes (CMF/FLG) followed by raw deflate stream
+                int deflateOffset = (pdfBytes[offset] == 0x78) ? offset + 2 : offset;
+                int deflateLen = length - (deflateOffset - offset);
+                if (deflateLen <= 0) return null;
+
+                using (var ms = new MemoryStream(pdfBytes, deflateOffset, deflateLen))
+                using (var ds = new DeflateStream(ms, CompressionMode.Decompress))
+                using (var outMs = new MemoryStream())
+                {
+                    ds.CopyTo(outMs);
+                    return Encoding.GetEncoding("ISO-8859-1").GetString(outMs.ToArray());
+                }
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static void ExtractPdfTextOperators(string streamContent, StringBuilder sb)
+        {
+            if (string.IsNullOrEmpty(streamContent)) return;
+
+            MatchCollection btBlocks = Regex.Matches(streamContent, @"\bBT\b(.*?)\bET\b", RegexOptions.Singleline);
+            foreach (Match bt in btBlocks)
+            {
+                string block = bt.Groups[1].Value;
+                StringBuilder line = new StringBuilder();
+
+                MatchCollection tokens = Regex.Matches(block, @"\(((?:\\.|[^\\()])*)\)\s*Tj|\[(.*?)\]\s*TJ|\bT[dDm]\b|\bT\*|(?<=[\s\]\)])T\*", RegexOptions.Singleline);
+                foreach (Match tk in tokens)
+                {
+                    if (tk.Groups[1].Success)
+                    {
+                        line.Append(UnescapePdfLiteral(tk.Groups[1].Value));
+                    }
+                    else if (tk.Groups[2].Success)
+                    {
+                        MatchCollection parts = Regex.Matches(tk.Groups[2].Value, @"\(((?:\\.|[^\\()])*)\)");
+                        foreach (Match p in parts)
+                        {
+                            line.Append(UnescapePdfLiteral(p.Groups[1].Value));
+                        }
+                    }
+                    else
+                    {
+                        if (line.Length > 0 && line[line.Length - 1] != '\n')
+                        {
+                            line.AppendLine();
+                        }
+                    }
+                }
+
+                string blockText = line.ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(blockText))
+                {
+                    sb.AppendLine(blockText);
+                }
+            }
+        }
+
+        private static string UnescapePdfLiteral(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return string.Empty;
+            StringBuilder res = new StringBuilder(raw.Length);
+            for (int i = 0; i < raw.Length; i++)
+            {
+                char c = raw[i];
+                if (c == '\\' && i + 1 < raw.Length)
+                {
+                    char next = raw[++i];
+                    switch (next)
+                    {
+                        case 'n': res.Append('\n'); break;
+                        case 'r': res.Append('\r'); break;
+                        case 't': res.Append('\t'); break;
+                        case 'b': res.Append('\b'); break;
+                        case 'f': res.Append('\f'); break;
+                        case '(': res.Append('('); break;
+                        case ')': res.Append(')'); break;
+                        case '\\': res.Append('\\'); break;
+                        default:
+                            if (next >= '0' && next <= '7')
+                            {
+                                string oct = next.ToString();
+                                if (i + 1 < raw.Length && raw[i + 1] >= '0' && raw[i + 1] <= '7') oct += raw[++i];
+                                if (i + 1 < raw.Length && raw[i + 1] >= '0' && raw[i + 1] <= '7') oct += raw[++i];
+                                res.Append((char)Convert.ToInt32(oct, 8));
+                            }
+                            else
+                            {
+                                res.Append(next);
+                            }
+                            break;
+                    }
+                }
+                else
+                {
+                    res.Append(c);
+                }
+            }
+            return res.ToString();
         }
 
         /// <summary>

@@ -1,5 +1,6 @@
 using System;
 using MedicineAssistAI.Data;
+using MedicineAssistAI.Helpers;
 using System.Data.SqlClient;
 
 namespace MedicineAssistAI.Guest
@@ -14,8 +15,17 @@ namespace MedicineAssistAI.Guest
         {
             if (Page.IsValid)
             {
+                string rawPassword = txtPassword.Text != null ? txtPassword.Text.Trim() : string.Empty;
+                if (rawPassword.Length < 6)
+                {
+                    lblMessage.Text = "Password must be at least 6 characters long.";
+                    return;
+                }
+
                 try
                 {
+                    string passwordHash = PasswordHelper.HashPassword(rawPassword);
+
                     // Parameterized Query to prevent SQL Injection
                     string query = @"
 IF COLUMNPROPERTY(OBJECT_ID('Users'), 'Id', 'IsIdentity') = 1
@@ -34,7 +44,7 @@ END";
                     {
                         new SqlParameter("@Name", txtName.Text.Trim()),
                         new SqlParameter("@Email", txtEmail.Text.Trim()),
-                        new SqlParameter("@Password", txtPassword.Text) // Note: In production, store a hashed password instead of plain text!
+                        new SqlParameter("@Password", passwordHash)
                     };
 
                     int rowsAffected = DBHelper.ExecuteNonQuery(query, parameters);
@@ -49,10 +59,22 @@ END";
                         lblMessage.Text = "An error occurred while creating your account. Please try again.";
                     }
                 }
+                catch (SqlException sqlEx)
+                {
+                    // SQL Server unique constraint / duplicate key (2627 or 2601)
+                    if (sqlEx.Number == 2627 || sqlEx.Number == 2601)
+                    {
+                        lblMessage.Text = "This email address is already registered.";
+                    }
+                    else
+                    {
+                        lblMessage.Text = "Database Error: " + sqlEx.Message;
+                    }
+                }
                 catch (Exception ex)
                 {
-                    // Handle duplicate email (MySQL error for UNIQUE constraint)
-                    if (ex.Message.Contains("Duplicate entry"))
+                    if (ex.Message.IndexOf("UNIQUE KEY", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        ex.Message.IndexOf("duplicate key", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         lblMessage.Text = "This email address is already registered.";
                     }

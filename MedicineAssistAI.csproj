@@ -138,6 +138,7 @@
     <Compile Include="Helpers\MedicineKnowledgeHelper.cs" />
     <Compile Include="Helpers\LabKnowledgeHelper.cs" />
     <Compile Include="Helpers\EmailHelper.cs" />
+    <Compile Include="Helpers\PasswordHelper.cs" />
     <Compile Include="Data\DBHelper.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
