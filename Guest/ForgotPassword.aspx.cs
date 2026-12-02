@@ -63,7 +63,7 @@ namespace MedicineAssistAI.Guest
             try
             {
                 // Query user table to verify account existence and obtain account holder name
-                string query = "SELECT TOP 1 * FROM Users WHERE Email = @Email";
+                string query = "SELECT TOP 1 * FROM Users WHERE LOWER(Email) = LOWER(@Email)";
                 SqlParameter[] parameters = new SqlParameter[]
                 {
                     new SqlParameter("@Email", email)
@@ -92,30 +92,42 @@ namespace MedicineAssistAI.Guest
                     Session["ResetExpiry"] = DateTime.Now.AddMinutes(10);
                     Session["ResetFullName"] = fullName;
 
-                    // Send OTP to user's email inbox via SMTP
-                    string mailError;
-                    bool emailSent = EmailHelper.SendPasswordResetOtp(email, fullName, otpCode, out mailError);
-
-                    // Show Step 2 (OTP Verification Panel)
-                    pnlStep1.Visible = false;
-                    pnlStep2.Visible = true;
-                    pnlStep3.Visible = false;
-                    pnlStep4.Visible = false;
-
-                    lblTargetEmail.Text = email;
+                    lblTargetEmail.Text = Server.HtmlEncode(email);
                     txtOTP.Text = string.Empty;
 
-                    if (emailSent)
+                    if (EmailHelper.IsSmtpConfigured())
                     {
-                        string msg = isResend 
-                            ? "A fresh 6-digit verification code has been sent to " + email + ". Please check your inbox and spam folder."
-                            : "A 6-digit verification code has been sent to your email (" + email + "). Please check your inbox and spam folder.";
-                        ShowMessage(msg, "status-success");
+                        string mailError;
+                        bool emailSent = EmailHelper.SendPasswordResetOtp(email, fullName, otpCode, out mailError);
+
+                        if (emailSent)
+                        {
+                            pnlStep1.Visible = false;
+                            pnlStep2.Visible = true;
+                            pnlStep3.Visible = false;
+                            pnlStep4.Visible = false;
+
+                            string msg = isResend
+                                ? "A fresh 6-digit verification code has been sent to " + Server.HtmlEncode(email) + ". Please check your inbox and spam folder."
+                                : "A 6-digit verification code has been sent to your email (" + Server.HtmlEncode(email) + "). Please check your inbox and spam folder.";
+                            ShowMessage(msg, "status-success");
+                        }
+                        else
+                        {
+                            pnlStep1.Visible = true;
+                            pnlStep2.Visible = false;
+                            pnlStep3.Visible = false;
+                            pnlStep4.Visible = false;
+                            ShowMessage("Could not send verification email to " + Server.HtmlEncode(email) + ". SMTP Error: " + Server.HtmlEncode(mailError), "status-error");
+                        }
                     }
                     else
                     {
-                        string friendlyMsg = "Could not send verification email to " + email + ". Please verify SMTP configuration (Web.config or SMTP_PASSWORD environment variable) and try again.";
-                        ShowMessage(friendlyMsg, "status-error");
+                        pnlStep1.Visible = true;
+                        pnlStep2.Visible = false;
+                        pnlStep3.Visible = false;
+                        pnlStep4.Visible = false;
+                        ShowMessage("SMTP App Password is missing. Paste your 16-character Gmail App Password into Web.secrets.config (SmtpSenderPassword) or set the SMTP_PASSWORD environment variable, then try again.", "status-error");
                     }
                 }
                 else
@@ -212,7 +224,7 @@ namespace MedicineAssistAI.Guest
             // Verify that the new password is not the same as the user's current (old) password
             try
             {
-                string checkQuery = "SELECT TOP 1 PasswordHash FROM Users WHERE Email = @Email";
+                string checkQuery = "SELECT TOP 1 PasswordHash FROM Users WHERE LOWER(Email) = LOWER(@Email)";
                 SqlParameter[] checkParams = new SqlParameter[]
                 {
                     new SqlParameter("@Email", email)
@@ -236,7 +248,7 @@ namespace MedicineAssistAI.Guest
             try
             {
                 string hashedNewPass = PasswordHelper.HashPassword(newPass);
-                string query = "UPDATE Users SET PasswordHash = @Password WHERE Email = @Email";
+                string query = "UPDATE Users SET PasswordHash = @Password WHERE LOWER(Email) = LOWER(@Email)";
                 SqlParameter[] parameters = new SqlParameter[]
                 {
                     new SqlParameter("@Password", hashedNewPass),

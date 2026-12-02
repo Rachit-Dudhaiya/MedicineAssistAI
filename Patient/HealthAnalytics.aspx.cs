@@ -28,28 +28,22 @@ namespace MedicineAssistAI.Patient
             {
                 CurrentTimeframe = "30";
                 txtLogDate.Text = DateTime.Now.ToString("yyyy-MM-ddTHH:mm");
-                LoadAnalytics();
+                LoadAnalytics(true);
             }
         }
 
         protected void ddlTimeframe_SelectedIndexChanged(object sender, EventArgs e)
         {
             CurrentTimeframe = ddlTimeframe.SelectedValue;
-            LoadAnalytics();
+            LoadAnalytics(false);
         }
 
-        public void LoadAnalytics()
+        public void LoadAnalytics(bool autoExpandIfEmpty = false)
         {
             int userId = GetCurrentUserID();
 
             try
             {
-                // Ensure dropdown matches ViewState
-                if (ddlTimeframe.Items.FindByValue(CurrentTimeframe) != null)
-                {
-                    ddlTimeframe.SelectedValue = CurrentTimeframe;
-                }
-
                 // 1. Calculate Date Cutoff (use 1753-01-01 min for SQL Server DATETIME when "all" is chosen)
                 bool filterByDate = true;
                 DateTime cutoffDate = new DateTime(1753, 1, 1);
@@ -90,6 +84,25 @@ namespace MedicineAssistAI.Patient
                 DataTable dtHistory = DBHelper.ExecuteReader(historyQuery,
                     new SqlParameter("@UserID", userId));
 
+                // If initial load has no records in the last 30 days but older logs exist,
+                // automatically switch to "All Recorded" so Blood Pressure, Pulse & charts show real data.
+                if (autoExpandIfEmpty && filterByDate && dtVitals.Rows.Count == 0 && dtHistory.Rows.Count > 0)
+                {
+                    CurrentTimeframe = "all";
+                    dtVitals = DBHelper.ExecuteReader(
+                        @"SELECT VitalID, SystolicBP, DiastolicBP, BloodGlucose, WeightKg, HeartRate, MealContext, Notes, RecordedDate 
+                          FROM HealthAnalytics 
+                          WHERE UserID = @UserID 
+                          ORDER BY RecordedDate ASC",
+                        new SqlParameter("@UserID", userId));
+                }
+
+                // Ensure dropdown matches ViewState
+                if (ddlTimeframe.Items.FindByValue(CurrentTimeframe) != null)
+                {
+                    ddlTimeframe.SelectedValue = CurrentTimeframe;
+                }
+
                 // 3. Query Patient Profile (Height & Weight)
                 DataTable dtProfile = DBHelper.ExecuteReader(
                     "SELECT TOP 1 HeightCm, WeightKg FROM PatientProfiles WHERE UserID = @UserID",
@@ -114,8 +127,8 @@ namespace MedicineAssistAI.Patient
                 // 4. Render Glucose Analytics & Visual Chart
                 RenderGlucoseCard(dtVitals);
 
-                // 5. Render Blood Pressure & Heart Rate
-                RenderBloodPressureCard(dtVitals);
+                // 5. Render Blood Pressure & Heart Rate (falls back to latest history if none in timeframe)
+                RenderBloodPressureCard(dtVitals, dtHistory);
 
                 // 6. Render BMI & Weight Composition
                 RenderBmiCard(dtVitals, profileHeight, profileWeight);
@@ -144,7 +157,7 @@ namespace MedicineAssistAI.Patient
 
         private void RenderGlucoseCard(DataTable dtVitals)
         {
-            DataRow[] glucoseRows = dtVitals.Select("BloodGlucose IS NOT NULL AND BloodGlucose > 0");
+            DataRow[] glucoseRows = dtVitals.Select("BloodGlucose IS NOT NULL AND BloodGlucose > 0", "RecordedDate ASC, VitalID ASC");
 
             if (glucoseRows.Length > 0)
             {
@@ -250,25 +263,55 @@ namespace MedicineAssistAI.Patient
             }
         }
 
-        private void RenderBloodPressureCard(DataTable dtVitals)
+        private void RenderBloodPressureCard(DataTable dtVitals, DataTable dtHistory)
         {
-            DataRow[] bpRows = dtVitals.Select("SystolicBP IS NOT NULL AND DiastolicBP IS NOT NULL AND SystolicBP > 0");
+            const string bpFilter = "SystolicBP IS NOT NULL AND DiastolicBP IS NOT NULL AND SystolicBP > 0 AND DiastolicBP > 0";
+            const string pulseFilter = "HeartRate IS NOT NULL AND HeartRate > 0";
+            const string sortOrder = "RecordedDate ASC, VitalID ASC";
+
+            DataRow[] bpRows = dtVitals.Select(bpFilter, sortOrder);
+            bool usingFallbackBp = false;
+            if (bpRows.Length == 0 && dtHistory != null && dtHistory.Rows.Count > 0)
+            {
+                bpRows = dtHistory.Select(bpFilter, sortOrder);
+                usingFallbackBp = bpRows.Length > 0;
+            }
+
+            DataRow[] pulseRows = dtVitals.Select(pulseFilter, sortOrder);
+            if (pulseRows.Length == 0 && dtHistory != null && dtHistory.Rows.Count > 0)
+            {
+                pulseRows = dtHistory.Select(pulseFilter, sortOrder);
+            }
+
+            // Resolve latest Pulse independently so Pulse always shows accurately (even without BP on same row)
+            int? latestPulse = null;
+            if (bpRows.Length > 0 && bpRows[bpRows.Length - 1]["HeartRate"] != DBNull.Value && Convert.ToInt32(bpRows[bpRows.Length - 1]["HeartRate"]) > 0)
+            {
+                latestPulse = Convert.ToInt32(bpRows[bpRows.Length - 1]["HeartRate"]);
+            }
+            else if (pulseRows.Length > 0)
+            {
+                latestPulse = Convert.ToInt32(pulseRows[pulseRows.Length - 1]["HeartRate"]);
+            }
+
+            lblPulseNum.Text = latestPulse.HasValue ? latestPulse.Value.ToString() : "--";
 
             if (bpRows.Length > 0)
             {
                 DataRow latest = bpRows[bpRows.Length - 1];
                 int sys = Convert.ToInt32(latest["SystolicBP"]);
                 int dia = Convert.ToInt32(latest["DiastolicBP"]);
-
-                int pulse = 72;
-                if (latest["HeartRate"] != DBNull.Value && Convert.ToInt32(latest["HeartRate"]) > 0)
-                    pulse = Convert.ToInt32(latest["HeartRate"]);
+                DateTime latestDate = Convert.ToDateTime(latest["RecordedDate"]);
 
                 lblBpNum.Text = string.Format("{0}/{1}", sys, dia);
-                lblPulseNum.Text = pulse.ToString();
 
-                // Delta vs previous reading
-                if (bpRows.Length > 1)
+                // Delta vs previous reading (or clearly show date if outside selected glucose window)
+                if (usingFallbackBp)
+                {
+                    lblBpTrend.Text = string.Format("Last logged: {0:dd MMM}", latestDate);
+                    lblBpTrend.CssClass = "trend-pill trend-neutral";
+                }
+                else if (bpRows.Length > 1)
                 {
                     DataRow prev = bpRows[bpRows.Length - 2];
                     int prevSys = Convert.ToInt32(prev["SystolicBP"]);
@@ -295,37 +338,40 @@ namespace MedicineAssistAI.Patient
                     lblBpTrend.CssClass = "trend-pill trend-neutral";
                 }
 
-                // Classification
+                // Clinical Classification + Stroke Color
+                string strokeColor = "#10b981";
                 if (sys < 120 && dia < 80)
                 {
                     lblBpCategory.Text = "Optimal (Normal)";
                     lblBpCategory.CssClass = "badge-status-normal";
-                    litBpSvgWave.Text = "<path d='M0,25 Q25,8 50,25 T100,25 T150,12 T200,25' fill='none' stroke='#10b981' stroke-width='3' stroke-linecap='round' />";
+                    strokeColor = "#10b981";
                 }
                 else if (sys <= 129 && dia < 80)
                 {
                     lblBpCategory.Text = "Elevated";
                     lblBpCategory.CssClass = "badge-status-warning";
-                    litBpSvgWave.Text = "<path d='M0,25 Q25,5 50,25 T100,25 T150,8 T200,25' fill='none' stroke='#f59e0b' stroke-width='3' stroke-linecap='round' />";
+                    strokeColor = "#f59e0b";
                 }
                 else if (sys <= 139 || dia <= 89)
                 {
                     lblBpCategory.Text = "Stage 1 Hypertension";
                     lblBpCategory.CssClass = "badge-status-alert";
-                    litBpSvgWave.Text = "<path d='M0,25 Q25,3 50,25 T100,25 T150,5 T200,25' fill='none' stroke='#f97316' stroke-width='3' stroke-linecap='round' />";
+                    strokeColor = "#f97316";
                 }
                 else
                 {
                     lblBpCategory.Text = "Stage 2 Hypertension";
                     lblBpCategory.CssClass = "badge-status-alert";
-                    litBpSvgWave.Text = "<path d='M0,25 Q25,2 50,25 T100,25 T150,3 T200,25' fill='none' stroke='#dc2626' stroke-width='3' stroke-linecap='round' />";
+                    strokeColor = "#dc2626";
                 }
+
+                // Build real data-driven SVG trend sparkline from recorded BP readings
+                litBpSvgWave.Text = BuildBpSvgSparkline(bpRows, strokeColor);
             }
             else
             {
                 lblBpNum.Text = "--/--";
-                lblPulseNum.Text = "--";
-                lblBpTrend.Text = "No logs";
+                lblBpTrend.Text = latestPulse.HasValue ? "Pulse Only" : "No logs";
                 lblBpTrend.CssClass = "trend-pill trend-neutral";
                 lblBpCategory.Text = "No BP logged";
                 lblBpCategory.CssClass = "badge-status-neutral";
@@ -333,10 +379,62 @@ namespace MedicineAssistAI.Patient
             }
         }
 
+        private string BuildBpSvgSparkline(DataRow[] bpRows, string strokeColor)
+        {
+            if (bpRows == null || bpRows.Length == 0)
+                return "<path d='M0,25 L200,25' fill='none' stroke='#cbd5e1' stroke-width='2' stroke-dasharray='4' />";
+
+            if (bpRows.Length == 1)
+            {
+                int s = Convert.ToInt32(bpRows[0]["SystolicBP"]);
+                int d = Convert.ToInt32(bpRows[0]["DiastolicBP"]);
+                DateTime dt = Convert.ToDateTime(bpRows[0]["RecordedDate"]);
+                string tip = Server.HtmlEncode(string.Format("{0:dd MMM}: {1}/{2} mmHg", dt, s, d));
+                return string.Format(
+                    "<line x1='8' y1='20' x2='192' y2='20' stroke='{0}' stroke-width='2.5' stroke-dasharray='4,3' opacity='0.6' />" +
+                    "<circle cx='100' cy='20' r='4.5' fill='{0}'><title>{1}</title></circle>",
+                    strokeColor, tip);
+            }
+
+            int minSys = int.MaxValue;
+            int maxSys = int.MinValue;
+            foreach (DataRow row in bpRows)
+            {
+                int s = Convert.ToInt32(row["SystolicBP"]);
+                if (s < minSys) minSys = s;
+                if (s > maxSys) maxSys = s;
+            }
+
+            int span = Math.Max(10, maxSys - minSys);
+            StringBuilder points = new StringBuilder();
+            StringBuilder dots = new StringBuilder();
+
+            for (int i = 0; i < bpRows.Length; i++)
+            {
+                int s = Convert.ToInt32(bpRows[i]["SystolicBP"]);
+                int d = Convert.ToInt32(bpRows[i]["DiastolicBP"]);
+                DateTime dt = Convert.ToDateTime(bpRows[i]["RecordedDate"]);
+
+                double x = 8.0 + (184.0 * i / (bpRows.Length - 1));
+                double y = 32.0 - (24.0 * (s - minSys) / span);
+
+                if (i > 0) points.Append(" ");
+                points.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "{0:0.#},{1:0.#}", x, y);
+
+                string tip = Server.HtmlEncode(string.Format("{0:dd MMM}: {1}/{2} mmHg", dt, s, d));
+                dots.AppendFormat(System.Globalization.CultureInfo.InvariantCulture,
+                    "<circle cx='{0:0.#}' cy='{1:0.#}' r='3.5' fill='#ffffff' stroke='{2}' stroke-width='2'><title>{3}</title></circle>",
+                    x, y, strokeColor, tip);
+            }
+
+            return string.Format("<polyline points='{0}' fill='none' stroke='{1}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' />{2}",
+                points.ToString(), strokeColor, dots.ToString());
+        }
+
         private void RenderBmiCard(DataTable dtVitals, decimal profileHeight, decimal profileWeight)
         {
             decimal weight = profileWeight;
-            DataRow[] weightRows = dtVitals.Select("WeightKg IS NOT NULL AND WeightKg > 0");
+            DataRow[] weightRows = dtVitals.Select("WeightKg IS NOT NULL AND WeightKg > 0", "RecordedDate ASC, VitalID ASC");
             if (weightRows.Length > 0)
             {
                 weight = Convert.ToDecimal(weightRows[weightRows.Length - 1]["WeightKg"]);
@@ -488,8 +586,8 @@ namespace MedicineAssistAI.Patient
 
         private void RenderAiInsights(DataTable dtVitals, decimal profileHeight, decimal profileWeight, int userId)
         {
-            DataRow[] glucoseRows = dtVitals.Select("BloodGlucose IS NOT NULL AND BloodGlucose > 0");
-            DataRow[] bpRows = dtVitals.Select("SystolicBP IS NOT NULL AND DiastolicBP IS NOT NULL AND SystolicBP > 0");
+            DataRow[] glucoseRows = dtVitals.Select("BloodGlucose IS NOT NULL AND BloodGlucose > 0", "RecordedDate ASC, VitalID ASC");
+            DataRow[] bpRows = dtVitals.Select("SystolicBP IS NOT NULL AND DiastolicBP IS NOT NULL AND SystolicBP > 0 AND DiastolicBP > 0", "RecordedDate ASC, VitalID ASC");
 
             StringBuilder sb = new StringBuilder();
 
@@ -505,7 +603,7 @@ namespace MedicineAssistAI.Patient
                     sb.Append("• Excellent glycemic control! Your blood glucose (" + latestG.ToString("0.#") + " mg/dL) is well within optimal fasting limits.<br/><br/>");
             }
 
-            // BP check
+            // BP & Pulse check
             if (bpRows.Length > 0)
             {
                 DataRow latestBp = bpRows[bpRows.Length - 1];
@@ -516,7 +614,19 @@ namespace MedicineAssistAI.Patient
                 else if (s >= 130 || d >= 80)
                     sb.Append("• Blood pressure is running slightly elevated (" + s + "/" + d + " mmHg). Ensure adequate sleep and regular cardio activity.<br/><br/>");
                 else
-                    sb.Append("• Cardiovascular metrics are optimal. Normal blood pressure protects renal and vascular function.<br/><br/>");
+                    sb.Append("• Cardiovascular metrics are optimal (" + s + "/" + d + " mmHg). Normal blood pressure protects renal and vascular function.<br/><br/>");
+            }
+
+            DataRow[] pulseInsightRows = dtVitals.Select("HeartRate IS NOT NULL AND HeartRate > 0", "RecordedDate ASC, VitalID ASC");
+            if (pulseInsightRows.Length > 0)
+            {
+                int hr = Convert.ToInt32(pulseInsightRows[pulseInsightRows.Length - 1]["HeartRate"]);
+                if (hr > 100)
+                    sb.Append("• Resting pulse is elevated (" + hr + " bpm). Rest, hydrate, and consult a clinician if tachycardia persists.<br/><br/>");
+                else if (hr < 60)
+                    sb.Append("• Resting pulse is low (" + hr + " bpm). Normal for trained athletes, otherwise mention at your next checkup.<br/><br/>");
+                else
+                    sb.Append("• Resting pulse is healthy at " + hr + " bpm (normal adult range: 60–100 bpm).<br/><br/>");
             }
 
             if (sb.Length == 0)
@@ -644,6 +754,13 @@ namespace MedicineAssistAI.Patient
 
                 string mealContext = ddlLogContext.SelectedValue;
                 string notes = txtLogNotes.Text.Trim();
+
+                if (systolic.HasValue != diastolic.HasValue)
+                {
+                    lblMessage.CssClass = "analytics-alert alert-error";
+                    lblMessage.Text = "<span class='material-symbols-outlined'>warning</span> Please enter both Systolic and Diastolic values when logging Blood Pressure.";
+                    return;
+                }
 
                 if (!glucose.HasValue && !systolic.HasValue && !weight.HasValue && !heartRate.HasValue)
                 {

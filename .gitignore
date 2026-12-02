@@ -362,6 +362,10 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
+# Local secrets & local dev email pickups
+Web.secrets.config
+App_Data/LocalEmails/
+
 # ==============================================================================
 # Terraform & Infrastructure
 # ==============================================================================

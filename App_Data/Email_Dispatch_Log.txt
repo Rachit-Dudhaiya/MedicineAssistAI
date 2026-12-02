@@ -16,3 +16,15 @@
 [2026-10-15 19:44:18] Recipient: dudhaiyarachit45@gmail.com | OTP: 986472 | Success: NO | Details: Delivery Exception: The operation has timed out.
 [2026-10-15 19:44:27] Recipient: dudhaiyarachit45@gmail.com | OTP: 107183 | Success: NO | Details: Delivery Exception: The operation has timed out.
 [2026-10-15 19:52:26] Recipient: apixgamer40@gmail.com | OTP: 473261 | Success: YES | Details: Dispatched successfully via smtp.gmail.com:587
+[2026-12-02 19:32:17] Recipient: dudhaiyarachit45@gmail.com | OTP: ****73 | Success: NO | Details: SMTP sender password is not configured in Web.config (<add key="SmtpSenderPassword" value="..." />).
+[2026-12-02 19:33:04] Recipient: apixgamer40@gmail.com | OTP: ****75 | Success: NO | Details: SMTP sender password is not configured in Web.config (<add key="SmtpSenderPassword" value="..." />).
+[2026-12-02 19:33:45] Recipient: apixgamer40@gmail.com | OTP: ****17 | Success: NO | Details: SMTP sender password is not configured in Web.config (<add key="SmtpSenderPassword" value="..." />).
+[2026-12-02 19:38:47] Recipient: apixgamer40@gmail.com | OTP: ****71 | Success: YES | Details: Saved local dev pickup email: OTP_20261202_193847.eml
+[2026-12-02 19:40:04] Recipient: apixgamer40@gmail.com | OTP: ****20 | Success: YES | Details: Saved local dev pickup email: OTP_20261202_194004.eml
+[2026-12-02 19:55:42] Recipient: apixgamer40@gmail.com | OTP: ****22 | Success: NO | Details: Delivery Exception: Failure sending mail.
+[2026-12-02 19:56:37] Recipient: apixgamer40@gmail.com | OTP: ****28 | Success: NO | Details: Delivery Exception: Failure sending mail. -> Unable to read data from the transport connection: net_io_connectionclosed.
+[2026-12-02 20:02:32] Recipient: apixgamer40@gmail.com | OTP: ****15 | Success: NO | Details: Delivery Exception: Failure sending mail. -> Unable to read data from the transport connection: net_io_connectionclosed.
+[2026-12-02 20:04:50] Recipient: apixgamer40@gmail.com | OTP: ****55 | Success: NO | Details: Delivery Exception: 535-5.7.8 Username and Password not accepted. For more information, go to | 535 5.7.8  https://support.google.com/mail/?p=BadCredentials 5a478bee46e88-385666e96bdsm111373507eec.7 - gsmtp
+[2026-12-02 20:05:23] Recipient: apixgamer40@gmail.com | OTP: ****76 | Success: NO | Details: Delivery Exception: 535-5.7.8 Username and Password not accepted. For more information, go to | 535 5.7.8  https://support.google.com/mail/?p=BadCredentials 5a478bee46e88-386aaae4960sm83774371eec.18 - gsmtp
+[2026-12-02 20:07:28] Recipient: apixgamer40@gmail.com | OTP: ****01 | Success: YES | Details: Dispatched successfully via SMTP
+[2026-12-02 20:08:21] Recipient: apixgamer40@gmail.com | OTP: ****95 | Success: YES | Details: Dispatched successfully via SMTP
